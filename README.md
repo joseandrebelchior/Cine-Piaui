@@ -1,4 +1,4 @@
-# Palpites do José Belchior
+# Cine Piauí: palpites do José Belchior
 
 Site com os meus palpites para a temporada de prêmios 2027 (Critics' Choice, Globo de Ouro, BAFTA, Actor Awards e Oscar).
 
