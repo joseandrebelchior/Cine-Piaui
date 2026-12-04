@@ -1,7 +1,7 @@
 /* Dados do site: palpites, premiações, filmes e datas. */
 /* Palpites: [nome, detalhe, % indicação, % vitória, justificativa, link da imagem, indicado?] */
 const P={
-filme:[['A Odisseia','Christopher Nolan',97,38,'Exemplo de texto: é o filme a ser batido. Lidera as cotações e passou de US$ 1,8 bilhão nas bilheterias.'],['A Bola Preta','Javier Calvo e Javier Ambrossi',96,22,'Exemplo de texto: ganhou o prêmio do público em Toronto e deu a Los Javis o prêmio de direção em Cannes. Pra mim, é o maior rival de A Odisseia.'],['Tudo Pode Ser Visto','Nathan Fielder e Lance Oppenheim',92,12,'Exemplo de texto: pode virar o primeiro documentário indicado a Melhor Filme da história.'],['Wild Horse Nine','Martin McDonagh',95,9,'Exemplo de texto: os dois últimos filmes do McDonagh foram indicados a Melhor Filme.'],['Devoradores de Estrelas','Phil Lord e Christopher Miller',92,6],['A Grande Estreia','Jesse Eisenberg',90,4],['Duna: Parte Três','Denis Villeneuve',89,4,'Exemplo de texto: ainda nem estreou, mas os dois primeiros foram indicados a Melhor Filme.'],['O Convite','Olivia Wilde',89,2],['All of a Sudden','Ryusuke Hamaguchi',50,1],['Artificial','Luca Guadagnino',45,1],['Obsessão','Curry Barker',41,.5],['I Play Rocky','Peter Farrelly',24,.3],['Elsinore','Simon Stone',13,.2],['Fjord','Cristian Mungiu',12,.2],['Digger','Alejandro G. Iñárritu',8,.1],['Possible Love','Lee Chang-dong',7,.1],['Club Kid','Jordan Firstman',6,.1]],
+filme:[['A Odisseia','Christopher Nolan',97,38],['A Bola Preta','Javier Calvo e Javier Ambrossi',96,22],['Tudo Pode Ser Visto','Nathan Fielder e Lance Oppenheim',92,12],['Wild Horse Nine','Martin McDonagh',95,9],['Devoradores de Estrelas','Phil Lord e Christopher Miller',92,6],['A Grande Estreia','Jesse Eisenberg',90,4],['Duna: Parte Três','Denis Villeneuve',89,4],['O Convite','Olivia Wilde',89,2],['All of a Sudden','Ryusuke Hamaguchi',50,1],['Artificial','Luca Guadagnino',45,1],['Obsessão','Curry Barker',41,.5],['I Play Rocky','Peter Farrelly',24,.3],['Elsinore','Simon Stone',13,.2],['Fjord','Cristian Mungiu',12,.2],['Digger','Alejandro G. Iñárritu',8,.1],['Possible Love','Lee Chang-dong',7,.1],['Club Kid','Jordan Firstman',6,.1]],
 direcao:[['Christopher Nolan','A Odisseia',96,55],['Javier Calvo e Javier Ambrossi','A Bola Preta',90,25],['Nathan Fielder e Lance Oppenheim','Tudo Pode Ser Visto',75,8],['Martin McDonagh','Wild Horse Nine',60,6],['Ryusuke Hamaguchi','All of a Sudden',45,3],['Olivia Wilde','O Convite',40,2],['Denis Villeneuve','Duna: Parte Três',35,1]],
 ator:[['John Malkovich','Wild Horse Nine',96,40],['Matt Damon','A Odisseia',94,30],['Andrew Scott','Elsinore',70,12],['Robert Pattinson','Primetime',45,6],['Tom Cruise','Digger',31,5],['Pedro Pascal','Behemoth!',35,4],['Ryan Gosling','Devoradores de Estrelas',25,3]],
 atriz:[['Julianne Moore','A Grande Estreia',96,50],['Olivia Wilde','O Convite',90,15],['Sandra Hüller','Rose',73,13],['Inde Navarrette','Obsessão',87,12],['Jessica Lange',"Long Day's Journey into Night",40,5],['Emily Blunt','Disclosure Day',25,3],['Zendaya','Duna: Parte Três',17,2]],
@@ -33,41 +33,44 @@ const GD=[['A Odisseia',96.6],['A Bola Preta',95.9],['Wild Horse Nine',94.8],['T
 const F=[
 ['A Odisseia','The Odyssey','Christopher Nolan','filme direcao atuacao roteiro tec','digital','Compra digital desde 18/nov no Prime Video, Apple TV, Google TV/YouTube e Claro TV+. Aluguel no Vivo Play a partir de 23/dez.'],
 ['A Bola Preta','La Bola Negra','Javier Calvo e Javier Ambrossi','filme direcao atuacao roteiro intl tec','breve','Estreia nos cinemas em 21/jan/2027, pela Paris Filmes.'],
-['Wild Horse Nine','','Martin McDonagh','filme direcao atuacao roteiro','tbd','Ainda sem data de estreia no Brasil.'],
+['Wild Horse Nine','','Martin McDonagh','filme direcao atuacao roteiro','tbd','Sem data de estreia no Brasil.'],
 ['Tudo Pode Ser Visto','You Can See Everything','Nathan Fielder e Lance Oppenheim','filme direcao atuacao doc','cinema','Em cartaz desde 26/nov.'],
 ['Devoradores de Estrelas','Project Hail Mary','Phil Lord e Christopher Miller','filme atuacao roteiro tec','stream','No catálogo do Prime Video. Também dá pra alugar.'],
 ['A Grande Estreia','The Debut','Jesse Eisenberg','filme atuacao roteiro tec','breve','Estreia nos cinemas em 28/jan/2027, pela Imagem Filmes.'],
 ['O Convite','The Invite','Olivia Wilde','filme direcao atuacao roteiro','tbd','Passou nos cinemas a partir de 9/jul. Lançamento digital a confirmar.'],
 ['Duna: Parte Três','Dune: Part Three','Denis Villeneuve','filme direcao atuacao roteiro tec','breve','Estreia nos cinemas em 17/dez, com sessões antecipadas em 15 e 16/dez.'],
-['All of a Sudden','','Ryusuke Hamaguchi','filme direcao atuacao roteiro intl','tbd','Ainda vou confirmar.'],
+['All of a Sudden','','Ryusuke Hamaguchi','filme direcao atuacao roteiro intl','tbd',''],
 ['Artificial','','Luca Guadagnino','filme atuacao roteiro tec','breve','Estreia nos cinemas em 21/jan/2027, pela Paris Filmes.'],
 ['Obsessão','Obsession','Curry Barker','filme atuacao roteiro','stream','No catálogo do Prime Video desde 14/nov. Também dá pra alugar.'],
-['I Play Rocky','','Peter Farrelly','filme atuacao','tbd','Ainda vou confirmar.'],
-['Elsinore','','Simon Stone','filme atuacao','tbd','Ainda vou confirmar.'],
+['I Play Rocky','','Peter Farrelly','filme atuacao','tbd',''],
+['Elsinore','','Simon Stone','filme atuacao','tbd',''],
 ['Fjord','','Cristian Mungiu','filme atuacao roteiro intl','breve','Estreia nos cinemas em 4/fev/2027, pela Diamond Films.'],
 ['Digger','','Alejandro G. Iñárritu','filme atuacao tec','tbd','Passou nos cinemas a partir de 1º/out. Lançamento digital a confirmar.'],
-['Possible Love','','Lee Chang-dong','filme atuacao roteiro intl','tbd','Ainda vou confirmar.'],
-['Club Kid','','Jordan Firstman','filme roteiro','tbd','Ainda vou confirmar.'],
-['Wildwood','','Laika','filme anim tec','tbd','Ainda vou confirmar.'],
-['Being Heumann','','Sian Heder','filme atuacao','tbd','Ainda vou confirmar.'],
-['A Terra do Meu Pai','Fatherland','Paweł Pawlikowski','filme atuacao intl','tbd','Ainda vou confirmar.'],
-['Cliff Booth','The Further Mis-Adventures of Cliff Booth','roteiro de Quentin Tarantino','roteiro atuacao tec','tbd','Ainda vou confirmar.'],
+['Possible Love','','Lee Chang-dong','filme atuacao roteiro intl','tbd',''],
+['Club Kid','','Jordan Firstman','filme roteiro','tbd',''],
+['Wildwood','','Laika','filme anim tec','tbd',''],
+['Being Heumann','','Sian Heder','filme atuacao','tbd',''],
+['A Terra do Meu Pai','Fatherland','Paweł Pawlikowski','filme atuacao intl','tbd',''],
+['Cliff Booth','The Further Mis-Adventures of Cliff Booth','roteiro de Quentin Tarantino','roteiro atuacao tec','tbd',''],
 ['Michael','','Antoine Fuqua','atuacao tec','digital','Compra e aluguel no Prime Video.'],
-['Tender Loving Care','','Mike Leigh','atuacao roteiro','tbd','Ainda vou confirmar.'],
-['Primetime','','Lance Oppenheim','atuacao','tbd','Ainda vou confirmar.'],
-['Rose','','com Sandra Hüller','atuacao intl tec','tbd','Ainda vou confirmar.'],
-['Behemoth!','','Tony Gilroy','atuacao tec','tbd','Ainda vou confirmar.'],
-['Disclosure Day','','Steven Spielberg','atuacao tec','tbd','Ainda vou confirmar.'],
-["Long Day's Journey into Night",'','com Jessica Lange','atuacao','tbd','Ainda vou confirmar.'],
-['Minotaur','','Andrey Zvyagintsev','intl roteiro','tbd','Ainda vou confirmar.'],
+['Tender Loving Care','','Mike Leigh','atuacao roteiro','tbd',''],
+['Primetime','','Lance Oppenheim','atuacao','tbd',''],
+['Rose','','com Sandra Hüller','atuacao intl tec','tbd',''],
+['Behemoth!','','Tony Gilroy','atuacao tec','tbd',''],
+['Disclosure Day','','Steven Spielberg','atuacao tec','tbd',''],
+["Long Day's Journey into Night",'','com Jessica Lange','atuacao','tbd',''],
+['Minotaur','','Andrey Zvyagintsev','intl roteiro','tbd',''],
 ['Covarde','Coward','Lukas Dhont','intl','breve','Estreia nos cinemas em 31/dez.'],
-['Feito Pipa','','Allan Deberton','intl','tbd','Representante do Brasil. Ainda vou confirmar onde ver.'],
-['Toy Story 5','','Pixar','anim','tbd','Ainda vou confirmar.'],
-['Ray Gunn','','Netflix','anim','tbd','Ainda vou confirmar.'],
-['NAZA','','documentário','doc','tbd','Ainda vou confirmar.'],
-['Werwulf','','Robert Eggers','tec','tbd','Ainda vou confirmar.'],
-['Godzilla Minus Zero','','Takashi Yamazaki','tec','tbd','Ainda vou confirmar.']
+['Feito Pipa','','Allan Deberton','intl','tbd','Representante do Brasil no Oscar.'],
+['Toy Story 5','','Pixar','anim','tbd',''],
+['Ray Gunn','','Netflix','anim','tbd',''],
+['NAZA','','documentário','doc','tbd',''],
+['Werwulf','','Robert Eggers','tec','tbd',''],
+['Godzilla Minus Zero','','Takashi Yamazaki','tec','tbd','']
 ].map(r=>({t:r[0],o:r[1],d:r[2],tags:r[3].split(' '),s:r[4],w:r[5],img:r[6]||'',id:(r[1]||r[0]).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')}));
 const TG={todos:'Todos',filme:'Melhor Filme',direcao:'Direção',atuacao:'Atuação',roteiro:'Roteiro',intl:'Internacional',anim:'Animação',doc:'Documentário',tec:'Técnicas'};
 const WS={stream:'Streaming',digital:'Compra ou aluguel',cinema:'Nos cinemas',breve:'Estreia marcada',tbd:'A confirmar'};
 const CAL=[['2026-12-04',"Critics' Choice anuncia os indicados",'A cerimônia é em 3 de janeiro.'],['2026-12-07','Globo de Ouro anuncia os indicados','A cerimônia é em 10 de janeiro.'],['2026-12-15','Oscar divulga as pré-listas','Efeitos visuais e outras categorias técnicas caem para os finalistas.'],['2027-01-03',"Cerimônia do Critics' Choice",''],['2027-01-07','BAFTA divulga a lista longa',''],['2027-01-10','Cerimônia do Globo de Ouro',''],['2027-01-19','BAFTA anuncia os indicados',''],['2027-01-21','Oscar anuncia os indicados',''],['2027-02-21','Cerimônia do BAFTA','Em Londres.'],['2027-02-28','Cerimônia do Actor Awards','O antigo SAG Awards, com transmissão pela Netflix. As indicações saem em janeiro.'],['2027-03-14','Cerimônia do Oscar','A 99ª edição.']];
+
+/* Distribuidora de cada filme, quando confirmada */
+const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features'};
