@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   // A chave do TMDB fica como Segredo no painel da Cloudflare, não aqui.
   "vars": {},
+  // Onde ficam as fotos coladas no painel. A Cloudflare cria sozinha na primeira implantação.
+  "kv_namespaces": [{ "binding": "DADOS" }],
   "assets": {
     "directory": "./site",
     "binding": "ASSETS"

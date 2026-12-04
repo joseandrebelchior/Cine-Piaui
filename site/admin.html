@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel · Cine Piauí</title>
+<meta name="theme-color" content="#c8102e">
+<style>
+@font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(a/oswald-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:500;font-display:swap;src:url(a/oswald-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:400;font-display:swap;src:url(a/roboto-condensed-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:700;font-display:swap;src:url(a/roboto-condensed-latin-700-normal.woff2) format('woff2')}
+:root{--red:#c8102e;--cr:#f4e8d0;--bg:#f7f2e9;--ink:#1b1411;--mut:#6d5d50;--ln:#e3d8c4;--ok:#2f7a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 'Roboto Condensed',system-ui,sans-serif;padding-bottom:80px}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+.hd{background:var(--red);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+.hd b{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;letter-spacing:.01em}
+.hd span{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cr);margin-left:8px}
+.in{max-width:760px;margin:0 auto;padding:0 16px}
+h1{font-family:Oswald,sans-serif;font-weight:600;font-size:30px;text-transform:uppercase;line-height:1.1;margin-top:20px}
+.intro{margin-top:8px;color:var(--ink)}
+.intro ol{margin:8px 0 0;padding-left:22px}
+.intro li{margin:2px 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.cnt{font-family:Oswald,sans-serif;font-weight:600;font-size:22px}
+.cnt small{font-family:'Roboto Condensed',sans-serif;font-weight:400;font-size:15px;color:var(--mut)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--red);margin:0}
+.pl{list-style:none;margin:0;padding:0}
+a{color:inherit}
+.pl>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.ph{width:64px;aspect-ratio:2/3;border-radius:4px;background:#d9ccb4;overflow:hidden;position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
+.sb{font-size:14px;color:var(--mut)}
+.act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.act a,.act button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:4px;border:1px solid var(--ink);background:#fff;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+.act .paste{background:var(--ink);color:#fff}
+.act .rm{border-color:var(--ln);color:var(--mut)}
+.fld{width:100%;margin-top:8px;min-height:42px;border:1px solid var(--ln);border-radius:4px;padding:8px 10px;background:#fff;font-size:15px}
+.msg{font-size:14px;margin-top:4px}
+.msg.bad{color:var(--red);font-weight:700}
+.msg.good{color:var(--ok);font-weight:700}
+.st{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--cr);text-align:center;padding:12px 16px;font-weight:700;font-size:15px}
+.st.err{background:var(--red);color:#fff}
+.lock{background:#fff;border:1px solid var(--ln);border-radius:6px;padding:18px;margin-top:24px}
+.lock .fld{margin-top:10px}
+.lock button{margin-top:10px;min-height:44px;padding:0 16px;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:700;text-transform:uppercase;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="hd"><b>Cine Piauí</b><span>Painel</span></header>
+<main class="in" id="app"></main>
+<div class="st" id="st" hidden></div>
+
+<script src="dados.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* a chave chega pelo link (#chave) e fica guardada só neste aparelho */
+if(location.hash.length>10){store.set('jb-admin',location.hash.slice(1));history.replaceState(null,'',location.pathname)}
+let key=store.get('jb-admin','');
+
+/* todas as pessoas das categorias de atuação e direção, sem repetir */
+const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante'};
+const people=new Map();
+for(const k of Object.keys(LAB))for(const r of (P[k]||[])){const e=people.get(r[0])||{cats:[],films:[]};if(!e.cats.includes(LAB[k]))e.cats.push(LAB[k]);if(!e.films.includes(r[1]))e.films.push(r[1]);people.set(r[0],e)}
+
+let fotos={},soFalta=false,timer=null;
+const okLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(u);
+const pageLink=u=>/themoviedb\.org\/(person|search)/i.test(u);
+
+function status(t,err){const s=$('#st');s.hidden=!t;s.textContent=t||'';s.classList.toggle('err',!!err)}
+
+function lockScreen(msg){
+  $('#app').innerHTML=`<h1>Painel</h1><div class="lock"><p>${esc(msg||'Pra editar, abra o painel pelo link que tem a chave. Ou cole a chave aqui:')}</p><input class="fld" id="k" autocomplete="off" placeholder="Chave do painel"><button id="kok">Entrar</button></div>`;
+}
+
+function draw(){
+  const names=[...people.keys()];
+  for(const n of Object.keys(fotos))if(!people.has(n))names.push(n);
+  const feitos=names.filter(n=>fotos[n]).length;
+  const list=soFalta?names.filter(n=>!fotos[n]):names;
+  $('#app').innerHTML=`<h1>Fotos de atores e diretores</h1>
+  <div class="intro">Cada foto entra uma vez e vale pra todas as categorias e premiações.<ol><li>Toque em <b>Buscar no TMDB</b>.</li><li>Segure o dedo na foto da pessoa e toque em <b>Copiar endereço da imagem</b>.</li><li>Volte aqui e toque em <b>Colar</b>. Salva sozinho.</li></ol></div>
+  <div class="bar"><span class="cnt">${feitos}/${names.length} <small>com foto</small></span><label class="tog"><input type="checkbox" id="falta"${soFalta?' checked':''}> Só os que faltam</label></div>
+  <ul class="pl">${list.map(n=>{const e=people.get(n)||{cats:[],films:[]};const u=fotos[n]||'';return `<li data-n="${esc(n)}"><span class="ph">${u?`<img src="${esc(u)}" alt="">`:''}</span><div><p class="nm">${esc(n)}</p><p class="sb">${esc([e.cats.join(', '),e.films.join(', ')].filter(Boolean).join(' · '))}</p><div class="act"><a href="https://www.themoviedb.org/search/person?query=${encodeURIComponent(n.split(' e ')[0])}" target="_blank" rel="noopener">Buscar no TMDB</a><button class="paste" data-a="paste">Colar</button>${u?'<button class="rm" data-a="rm">Tirar foto</button>':''}</div><input class="fld" inputmode="url" autocomplete="off" placeholder="Ou cole o link aqui" value="${esc(u)}"><p class="msg"></p></div></li>`}).join('')}</ul>`;
+}
+
+function setLink(li,u){
+  const n=li.dataset.n,msg=li.querySelector('.msg');
+  u=(u||'').trim();
+  if(!u){delete fotos[n];save();draw();return}
+  if(pageLink(u)){msg.className='msg bad';msg.textContent='Esse é o link da página, não da foto. Segure o dedo na foto e escolha Copiar endereço da imagem.';return}
+  if(!okLink(u)){msg.className='msg bad';msg.textContent='Isso não parece um link de foto. Ele precisa começar com https://';return}
+  const img=new Image();
+  img.onload=()=>{fotos[n]=u;save();draw()};
+  img.onerror=()=>{msg.className='msg bad';msg.textContent='Esse link não abriu como imagem. Tenta copiar de novo, segurando o dedo em cima da foto.'};
+  msg.className='msg';msg.textContent='Conferindo a foto...';
+  img.src=u;
+}
+
+function save(){
+  clearTimeout(timer);status('Salvando...');
+  timer=setTimeout(async()=>{
+    try{
+      const r=await fetch('/api/fotos',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify(fotos)});
+      const d=await r.json().catch(()=>({}));
+      if(r.status===401){status('A chave do painel não confere. Abra pelo link certo.',true);return}
+      if(!r.ok){status('Não salvou: '+(d.erro||'erro '+r.status),true);return}
+      status('Salvo. No site, aparece em até 1 minuto.');setTimeout(()=>status(''),3500);
+    }catch(e){status('Sem conexão. Tenta de novo.',true)}
+  },400);
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='kok'){const v=$('#k').value.trim();if(v){key=v;store.set('jb-admin',v);start()}return}
+  const li=b.closest('li');if(!li)return;
+  if(b.dataset.a==='rm'){setLink(li,'')}
+  else if(b.dataset.a==='paste'){
+    try{const t=await navigator.clipboard.readText();li.querySelector('.fld').value=t;setLink(li,t)}
+    catch(err){const f=li.querySelector('.fld');f.focus();const m=li.querySelector('.msg');m.className='msg';m.textContent='Segure o dedo no campo acima e toque em Colar.'}
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='falta'){soFalta=e.target.checked;draw();return}
+  const li=e.target.closest('li');if(li&&e.target.classList.contains('fld'))setLink(li,e.target.value);
+});
+document.addEventListener('paste',e=>{
+  const f=e.target.closest&&e.target.closest('.fld');const li=f&&f.closest('li');if(!li)return;
+  const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();f.value=t;setLink(li,t)}
+});
+
+async function start(){
+  if(!key){lockScreen();return}
+  try{const r=await fetch('/api/fotos',{cache:'no-store'});fotos=r.ok?await r.json():{}}catch(e){fotos={}}
+  draw();
+}
+start();
+}
+</script>
+</body>
+</html>
