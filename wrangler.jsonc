@@ -3,6 +3,8 @@
   "name": "cine-piaui",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // A chave do TMDB fica como Segredo no painel da Cloudflare, não aqui.
+  "vars": {},
   "assets": {
     "directory": "./site",
     "binding": "ASSETS"
