@@ -101,6 +101,14 @@ a{color:inherit}
 .ht small{display:block;font-size:.3em;letter-spacing:.05em;color:var(--hfg,#fff);opacity:.85;margin-top:8px;font-weight:500}
 .hm{font-size:15px;margin-top:12px;opacity:.9}
 .hm b{color:var(--red)}
+.hp{font-family:Oswald,sans-serif;font-weight:500;font-size:20px;margin-top:10px}
+.hp:empty{display:none}
+.hp b{color:var(--red);font-weight:600}
+#v-palpites[data-th=cc] .hp b{color:#e9c8ff}
+.tag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:3px;padding:1px 7px}
+.tag.hit{color:var(--on-acc,#fff);background:var(--red);border-color:var(--red)}
+.rw.miss .n{color:var(--mut)}
+.meta b{color:var(--red)}
 #v-palpites .tabs{background:var(--pa);border-color:var(--ln)}
 #v-palpites .cat{background:var(--pa);border-color:var(--ln);color:var(--ink)}
 #v-palpites .cat:hover{border-color:var(--ink)}
@@ -268,7 +276,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 <main>
 <section id="v-palpites" class="view">
   <div class="tabs"><div class="in" id="aws" role="tablist" aria-label="Premiação"></div></div>
-  <div class="hero"><div class="in"><p class="ht" id="ht"></p><p class="hm" id="hm"></p></div></div>
+  <div class="hero"><div class="in"><p class="ht" id="ht"></p><p class="hm" id="hm"></p><p class="hp" id="hp"></p></div></div>
   <div class="in">
     <div class="cols">
       <div>
@@ -325,7 +333,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=n=>n<1?'<1%':Math.round(n)+'%';
+const pct=n=>!n?'0%':n<1?'<1%':Math.round(n)+'%';
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=s=>pd(s).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
 const today=new Date();today.setHours(0,0,0,0);
@@ -373,7 +381,30 @@ if(!AWm[st.aw])st.aw='oscar';
 /* palpites: o que eu salvo no painel vale primeiro, depois os publicados em dados.js; sem nada, entram nomes de exemplo */
 let PV={};
 const pal=(aid,key)=>(PV[aid]&&PV[aid][key])||(PALPITES[aid]&&PALPITES[aid][key])||null;
-const faseOf=a=>(PV[a.id]&&PV[a.id].fase)||(PALPITES[a.id]&&PALPITES[a.id].fase)||a.fase;
+const faseOf=a=>OFICIAIS[a.id]?'indicados':(PV[a.id]&&PV[a.id].fase)||(PALPITES[a.id]&&PALPITES[a.id].fase)||a.fase;
+/* indicados oficiais x meus palpites */
+const FILMKEYS=k=>!PEOPLE.has(k)&&k!=='song';
+const sameFilm=(a,b)=>{if(!a||!b)return false;if(norm(a)===norm(b))return true;const fa=findFilm(a),fb=findFilm(b);return !!(fa&&fb&&fa===fb)};
+const samePerson=(a,b)=>{if(norm(a)===norm(b))return true;const x=splitNames(a).map(norm).sort().join('|'),y=splitNames(b).map(norm).sort().join('|');return !!x&&x===y};
+const sameEntry=(key,n1,s1,n2,s2)=>FILMKEYS(key)?sameFilm(n1,n2):samePerson(n1,n2)&&(!s1||!s2||sameFilm(s1,s2));
+const findMine=(rows,key,n,s)=>rows.find(r=>sameEntry(key,r.n,r.s,n,s))||(FILMKEYS(key)?null:rows.find(r=>samePerson(r.n,n)));
+function nominees(aid,key){
+  const of=OFICIAIS[aid]&&OFICIAIS[aid][key];if(!of)return null;
+  const G=getRows(aid,key),mine=G.real?G.rows:[],prev=(PREVISTOS[aid]&&PREVISTOS[aid][key])||null;
+  return of.map(([n,s])=>{const m=findMine(mine,key,n,s);return {n:m?m.n:n,s:key==='filme'&&m&&m.s?m.s:s,i:m?m.i:0,v:m?m.v:0,j:m?m.j:'',o:m?m.o:'',img:'',ok:true,hit:prev?prev.some(p=>sameEntry(key,p[0],p[1],n,s)):null}});
+}
+function acertos(aid,key){
+  const of=OFICIAIS[aid]&&OFICIAIS[aid][key],prev=PREVISTOS[aid]&&PREVISTOS[aid][key];if(!of||!prev)return null;
+  const hits=prev.filter(p=>of.some(([n,s])=>sameEntry(key,p[0],p[1],n,s)));
+  const miss=prev.filter(p=>!hits.includes(p));
+  const fora=((PREVISTOS[aid].foraDaConta)||[]).includes(key);
+  return {hits:hits.length,prev:prev.length,vagas:of.length,miss,fora};
+}
+function placar(aid){
+  let h=0,t=0;const a=AWm[aid];if(!a||!PREVISTOS[aid]||!OFICIAIS[aid])return null;
+  for(const c of a.cats){const x=acertos(aid,c[1]);if(x&&!x.fora){h+=x.hits;t+=x.vagas}}
+  return t?{h,t}:null;
+}
 const row=r=>({n:r[0],s:r[1],i:r[2],v:r[3],j:r[4]||J,img:r[5]||'',ok:r[6]});
 const fromObj=r=>({n:r.n,s:r.s||'',i:+r.i||0,v:+r.v||0,j:r.j||'',img:'',ok:!!r.ok,o:r.o||''});
 const getRows=(aid,key)=>{const p=pal(aid,key);return p&&p.rows&&p.rows.length?{rows:p.rows.map(fromObj),real:true,upd:p.upd}:{rows:(P[key]||[]).map(row),real:false}};
@@ -382,6 +413,7 @@ const ordered=(rows,nom)=>nom?rows.filter(r=>r.ok).sort((x,y)=>y.v-x.v||y.i-x.i)
 const fav=(rows,nom)=>(nom?rows.filter(r=>r.ok):rows).slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0];
 const fmtLong=s=>pd(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 const status=a=>{
+  if(typeof OFICIAIS!=='undefined'&&OFICIAIS[a.id])return{t:'Cerimônia em '+fmt(a.cer),live:true};
   if(!a.ind)return{t:'Indicações em '+a.indTxt,live:false};
   const n=pd(a.ind),c=pd(a.cer);
   if(today>c)return{t:'Vencedores definidos',live:false};
@@ -400,23 +432,32 @@ function drawPalpites(){
   if(!a.cats.some(c=>c[0]===st.cat))st.cat=a.cats[0][0];
   $('#cir').innerHTML=a.cats.map(c=>`<button class="cat" data-cat="${esc(c[0])}" aria-pressed="${c[0]===st.cat}">${esc(c[0])}</button>`).join('');
   const cat=a.cats.find(c=>c[0]===st.cat),key=cat[1],slots=cat[2]||a.vagas;
-  const G=getRows(a.id,key),rows=ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
+  const NOMS=nominees(a.id,key),AC=acertos(a.id,key);
+  const G=getRows(a.id,key),rows=NOMS?NOMS.slice().sort((x,y)=>y.v-x.v||y.i-x.i):ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
   const s=status(a);
   $('#v-palpites').dataset.th=a.id;
   $('#ht').innerHTML=`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
-  $('#hm').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}`;
+  const PL=placar(a.id);
+  $('#hm').innerHTML=OFICIAIS[a.id]?`Indicados anunciados em ${esc(fmt(OFICIAIS[a.id].anunciado||a.ind))} · Cerimônia em ${esc(fmt(a.cer))}`:`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}`;
+  $('#hp').innerHTML=PL?`Acertei <b>${PL.h} de ${PL.t}</b> indicados (${Math.round(PL.h/PL.t*100)}%)`:'';
   $('#big').textContent=st.cat;
-  $('#meta').textContent=G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
-  $('#intro').textContent=!G.real?'Ainda não publiquei os meus palpites nesta categoria. Os nomes e números abaixo são só de exemplo.':nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, do mais garantido ao que corre mais risco.`;
-  $('#intro').classList.toggle('ex',!G.real);
-  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}${!PEOPLE.has(key)&&key!=='song'&&studioOf(r.n)?` · ${esc(studioOf(r.n))}`:''}</span>${nums(r,nom)}</button>`}).join('');
-  $('#fora').style.display=rest.length?'':'none';
+  $('#meta').innerHTML=AC?(AC.fora?`Acertei ${AC.hits} dos ${AC.prev} que eu cotei. Não entra na conta geral, porque eu não cotei as ${AC.vagas} vagas.`:`Acertei <b>${AC.hits} de ${AC.vagas}</b> nesta categoria`):G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
+  $('#intro').textContent=NOMS?(G.real?'Os indicados, em ordem de quem eu acho que tem mais chance de levar. Meu palpite de vencedor sai mais perto da cerimônia.':'Os indicados oficiais. Ainda não dei palpite nesta categoria.'):!G.real?'Ainda não publiquei os meus palpites nesta categoria. Os nomes e números abaixo são só de exemplo.':nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, do mais garantido ao que corre mais risco.`;
+  $('#intro').classList.toggle('ex',!G.real&&!NOMS);
+  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}${!PEOPLE.has(key)&&key!=='song'&&studioOf(r.n)?` · ${esc(studioOf(r.n))}`:''}</span>${nums(r,nom)}${r.hit===true?'<span class="tag hit">✓ Acertei</span>':r.hit===false?'<span class="tag">Não previ</span>':''}</button>`}).join('');
+  const MISS=AC?AC.miss:[];
+  $('#fora').style.display=rest.length||MISS.length?'':'none';
+  $('#fora h2').textContent=MISS.length?'Previ, mas ficaram de fora':'Correndo por fora';
+  $('#fora .sub').textContent=MISS.length?'Estavam nos meus indicados e não entraram.':'Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.';
+  if(MISS.length){const mine=G.real?G.rows:[];$('#fgrid').innerHTML=MISS.map(p=>{const m=findMine(mine,key,p[0],p[1])||{n:p[0],s:p[1]||'',i:0,v:0,j:'',img:''};return `<li><button class="rw miss" data-o="${remember(m,st.cat,key)}"><span class="n">✗</span>${poster(imgOf(key,m),filmOf(key,m))}<span class="tx"><b>${esc(m.n)}</b><em>${esc(m.s)}</em></span><span class="nums"><span>Ind.<b>${pct(m.i)}</b></span></span></button></li>`}).join('')}
+  else
   $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
   $('#awn').textContent=a.note||'';
   $('#tkh').textContent=`Quem eu acho que leva o ${a.nome}`;
   const reais=a.cats.filter(c=>getRows(a.id,c[1]).real),lista=reais.length?reais:a.cats;
+  const favOf=c=>{const ns=nominees(a.id,c[1]);return ns?ns.slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0]:fav(getRows(a.id,c[1]).rows,nom)};
   $('#tksub').textContent=reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
-  $('#tkr').innerHTML=lista.map(c=>{const r=fav(getRows(a.id,c[1]).rows,nom);if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
+  $('#tkr').innerHTML=lista.map(c=>{const r=favOf(c);if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
   hydrate();
 }
 

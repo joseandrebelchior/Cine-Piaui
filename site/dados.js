@@ -117,3 +117,37 @@ const CARREIRA={
   'Anne Hathaway':[2,1],'Penélope Cruz':[4,1],'Amanda Seyfried':[1,0],'Samantha Morton':[2,0],
   'Tao Okamoto':[0,0],"Kate O'Flynn":[0,0]
 };
+
+/* Indicados oficiais. Quando uma premiação tem lista aqui, a aba dela passa a mostrar os indicados de verdade.
+   Cada linha: [nome, detalhe]. Fonte: lista do Critics Choice Association de 4/dez/2026. */
+const OFICIAIS={
+  cc:{
+    anunciado:'2026-12-04',
+    filme:[['Duna: Parte Três','Denis Villeneuve'],['Elsinore','Simon Stone'],['I Play Rocky','Peter Farrelly'],['O Convite','Olivia Wilde'],['La Bola Negra','Javier Calvo e Javier Ambrossi'],['A Odisseia','Christopher Nolan'],['Possible Love','Lee Chang-dong'],['Devoradores de Estrelas','Phil Lord e Christopher Miller'],['Wild Horse Nine','Martin McDonagh'],['Tudo Pode Ser Visto','Nathan Fielder e Lance Oppenheim']],
+    direcao:[['Javier Calvo e Javier Ambrossi','A Bola Preta'],['Nathan Fielder e Lance Oppenheim','Tudo Pode Ser Visto'],['Martin McDonagh','Wild Horse Nine'],['Christopher Nolan','A Odisseia'],['Denis Villeneuve','Duna: Parte Três'],['Olivia Wilde','O Convite']],
+    ator:[['Matt Damon','A Odisseia'],['Ryan Gosling','Devoradores de Estrelas'],['Anthony Ippolito','I Play Rocky'],['John Malkovich','Wild Horse Nine'],['Andrew Scott','Elsinore'],['John Turturro','O Último Batedor de Carteiras']],
+    atriz:[['Emily Blunt','Disclosure Day'],['Sandra Hüller','Rose'],['Jeon Do-yeon','Possible Love'],['Julianne Moore','A Grande Estreia'],['Inde Navarrette','Obsessão'],['Olivia Wilde','O Convite']],
+    coator:[['Andrew Garfield','Artificial'],['Paul Giamatti','A Grande Estreia'],['Guitarricadelafuente','A Bola Preta'],['John Leguizamo','A Odisseia'],['Robert Pattinson','A Odisseia'],['Sam Rockwell','Wild Horse Nine']],
+    coatriz:[['Penélope Cruz','O Convite'],['Anne Hathaway','A Odisseia'],['Samantha Morton','A Odisseia'],['Tao Okamoto','All of a Sudden'],['Sophie Okonedo','Mouse'],['Amanda Seyfried','Tudo Pode Ser Visto']],
+    rorig:[['Obsessão','Curry Barker'],['A Grande Estreia','Jesse Eisenberg'],['Club Kid','Jordan Firstman'],['I Play Rocky','Peter Gamble'],['Wild Horse Nine','Martin McDonagh'],['Artificial','Simon Rich']],
+    radap:[['A Bola Preta','Javier Calvo, Javier Ambrossi e Alberto Conejero'],['Devoradores de Estrelas','Drew Goddard'],['All of a Sudden','Ryusuke Hamaguchi e Léa Le Dimna'],['O Convite','Will McCormack e Rashida Jones'],['A Odisseia','Christopher Nolan'],['Duna: Parte Três','Denis Villeneuve e Brian K. Vaughan']],
+    elenco:[['Being Heumann','Bernard Telsey e Adam Caldwell'],['Club Kid','Carmen Cuba'],['I Play Rocky','Rick Montgomery'],['A Bola Preta','Eva Leira e Yolanda Serrano'],['A Odisseia','John Papsidera'],['Wild Horse Nine','Sarah Halley Finn']]
+  }
+};
+
+/* O que eu tinha cravado antes do anúncio: os que estavam dentro das vagas na véspera. Serve pra contar os acertos.
+   foraDaConta: categorias em que eu não dei porcentagem pra todas as vagas. */
+const PREVISTOS={
+  cc:{
+    foraDaConta:['elenco'],
+    filme:[['A Odisseia'],['Tudo Pode Ser Visto'],['La Bola Negra'],['O Convite'],['Wild Horse Nine'],['Duna: Parte Três'],['Devoradores de Estrelas'],['A Estreia'],['Artificial'],['Obsessão']],
+    direcao:[['Christopher Nolan','A Odisseia'],['Nathan Fielder e Lance Oppenheim','Tudo Pode Ser Visto'],['Javier Calvo e Javier Ambrossi','A Bola Preta'],['Olivia Wilde','O Convite'],['Denis Villeneuve','Duna: Parte Três'],['Phil Lord, Christopher Miller','Devoradores de Estrelas']],
+    ator:[['John Malkovich','Wild Horse Nine'],['Matt Damon','A Odisseia'],['Andrew Scott','Elsinore'],['Ryan Gosling','Devoradores de Estrelas'],['Anthony Ippolito','I Play Rocky'],['Tom Cruise','Digger']],
+    atriz:[['Julianne Moore','A Grande Estreia'],['Inde Navarrette','Obsessão'],['Olivia Wilde','O Convite'],['Ruth Madeley','A Arte de Ser Heumann'],['Jeon Do-yeon','Possible Love'],['Emily Blunt','Disclosure Day']],
+    coator:[['Andrew Garfield','Artificial'],['Paul Giamatti','A Grande Estreia'],['Edward Norton','O Convite'],['Sam Rockwell','Wild Horse Nine'],['Guitarricadelafuente','A Bola Preta'],['Robert Pattinson','A Odisseia']],
+    coatriz:[['Anne Hathaway','A Odisseia'],['Penélope Cruz','O Convite'],['Samantha Morton','A Odisseia'],['Amanda Seyfried','Tudo Pode Ser Visto'],['Sandra Hüller','Devoradores de Estrelas'],['Penélope Cruz','A Bola Preta']],
+    rorig:[['Wild Horse Nine'],['A Grande Estreia'],['Obsessão'],['Artificial'],['Club Kid'],['I Play Rocky']],
+    radap:[['O Convite'],['A Odisseia'],['A Bola Preta'],['Devoradores de Estrelas'],['All of a Sudden'],['Duna: Parte Três']],
+    elenco:[['A Odisseia'],['A Bola Preta'],['Wild Horse Nine'],['I Play Rocky']]
+  }
+};

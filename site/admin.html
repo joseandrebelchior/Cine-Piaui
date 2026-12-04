@@ -143,11 +143,19 @@ const awObj=()=>AW.find(a=>a.id===awSel)||AW[0];
 const catsOf=a=>{const seen=new Set();return a.cats.filter(c=>!seen.has(c[1])&&seen.add(c[1]))};
 const curCat=()=>{const a=awObj(),cs=catsOf(a);let k=catSel[a.id];if(!cs.some(c=>c[1]===k))k=cs[0][1];catSel[a.id]=k;return cs.find(c=>c[1]===k)};
 const saved=(aw,k)=>(pv[aw]&&pv[aw][k])||(PALPITES[aw]&&PALPITES[aw][k])||null;
-const faseOf=aw=>(pv[aw]&&pv[aw].fase)||(PALPITES[aw]&&PALPITES[aw].fase)||(AW.find(a=>a.id===aw)||{}).fase||'cotados';
+const faseOf=aw=>OFICIAIS[aw]?'indicados':(pv[aw]&&pv[aw].fase)||(PALPITES[aw]&&PALPITES[aw].fase)||(AW.find(a=>a.id===aw)||{}).fase||'cotados';
+/* com indicados oficiais, a lista é a dos indicados e eu só ajusto a chance de vitória e o porquê */
+const FILMKEYS=k=>!PEOPLE_KEYS.has(k)&&k!=='song';
+const sameFilm=(a,b)=>{if(!a||!b)return false;if(norm(a)===norm(b))return true;const fa=findFilm(a),fb=findFilm(b);return !!(fa&&fb&&fa===fb)};
+const samePerson=(a,b)=>{if(norm(a)===norm(b))return true;const x=splitNames(a).map(norm).sort().join('|'),y=splitNames(b).map(norm).sort().join('|');return !!x&&x===y};
+const sameEntry=(key,n1,s1,n2,s2)=>FILMKEYS(key)?sameFilm(n1,n2):samePerson(n1,n2)&&(!s1||!s2||sameFilm(s1,s2));
+const findMine=(rs,key,n,s)=>rs.find(r=>sameEntry(key,r.n,r.s,n,s))||(FILMKEYS(key)?null:rs.find(r=>samePerson(r.n,n)));
+const oficial=(aw,k)=>OFICIAIS[aw]&&OFICIAIS[aw][k];
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0};
 
 function loadRows(){
-  const a=awObj(),c=curCat(),s=saved(a.id,c[1]);
+  const a=awObj(),c=curCat(),s=saved(a.id,c[1]),of=oficial(a.id,c[1]);
+  if(of){const mine=s&&s.rows?s.rows:[];rows=of.map(([n,d])=>{const m=findMine(mine,c[1],n,d);return {n:m?m.n:n,s:c[1]==='filme'&&m&&m.s?m.s:d,i:m?m.i:0,v:m?m.v:'',j:m?m.j||'':'',o:m?m.o||'':'',ok:true}});starter=false;return}
   if(s&&s.rows&&s.rows.length){rows=s.rows.map(r=>({...r}));starter=false}
   else{rows=(P[c[1]]||[]).map(r=>({n:r[0],s:r[1],i:'',v:''}));starter=true}
 }
@@ -191,23 +199,23 @@ function parseList(text){
 function drawPalpites(){
   const a=awObj(),c=curCat(),nom=faseOf(a.id)==='indicados';
   const doneKeys=new Set(catsOf(a).filter(x=>{const s=saved(a.id,x[1]);return s&&s.rows&&s.rows.length}).map(x=>x[1]));
-  const isFilmCat=!PEOPLE_KEYS.has(c[1])&&c[1]!=='song';
+  const isFilmCat=!PEOPLE_KEYS.has(c[1])&&c[1]!=='song',OF=!!oficial(a.id,c[1]);
   $('#app').innerHTML=`<h1>Meus palpites</h1>
   <p class="lab">Premiação</p><div class="chips">${AW.map(x=>`<button class="chip" data-aw="${x.id}" aria-pressed="${x.id===a.id}">${esc(x.nome)}</button>`).join('')}</div>
   <p class="lab">Categoria</p><div class="chips">${catsOf(a).map(x=>`<button class="chip${doneKeys.has(x[1])?' done':''}" data-cat="${x[1]}" aria-pressed="${x[1]===c[1]}">${esc(x[0])}</button>`).join('')}</div>
-  <p class="lab">Fase do ${esc(a.nome)}</p><div class="seg"><button data-fase="cotados" aria-pressed="${!nom}">Antes das indicações</button><button data-fase="indicados" aria-pressed="${nom}">Indicados já saíram</button></div>
-  <p class="note">${nom?'Marque quem foi indicado. No site, os indicados aparecem em ordem de chance de vitória.':'No site, a lista sai em ordem de chance de indicação, e empate fica na ordem daqui. Os primeiros ocupam as vagas e o resto vai pra "Correndo por fora".'}</p>
+  ${OFICIAIS[a.id]?`<p class="note">Os indicados oficiais do ${esc(a.nome)} já estão no site, com os meus acertos marcados. Aqui eu só ajusto a chance de vitória e o porquê de cada um.</p>`:`<p class="lab">Fase do ${esc(a.nome)}</p><div class="seg"><button data-fase="cotados" aria-pressed="${!nom}">Antes das indicações</button><button data-fase="indicados" aria-pressed="${nom}">Indicados já saíram</button></div>
+  <p class="note">${nom?'Marque quem foi indicado. No site, os indicados aparecem em ordem de chance de vitória.':'No site, a lista sai em ordem de chance de indicação, e empate fica na ordem daqui. Os primeiros ocupam as vagas e o resto vai pra "Correndo por fora".'}</p>`}
   ${starter?`<p class="note">Lista inicial com os nomes de exemplo que já estavam no site. Troque, apague ou cole a sua lista. Só salva quando você mexer.</p>`:''}
-  <div class="tools"><button class="btn dark" data-a="paste">Colar lista</button><a class="btn" href="/#palpites" target="_blank" rel="noopener">Ver no site</a></div>
+  <div class="tools">${OF?'':'<button class="btn dark" data-a="paste">Colar lista</button>'}<a class="btn" href="/#palpites" target="_blank" rel="noopener">Ver no site</a></div>
   ${showPaste?`<div class="paste"><p>Cole no mesmo formato que você manda no chat, um por linha:<br>1. A Odisseia (100/42)<br>11. Possible Love (38%)<br>Se quiser, escreva o porquê depois do parêntese.</p><textarea id="pt" placeholder="1. A Odisseia (100/42)"></textarea><div class="tools"><button class="btn red" data-a="replace">Trocar a lista por esta</button><button class="btn" data-a="append">Juntar no fim</button></div></div>`:''}
   <div class="rows">${rows.map((r,k)=>{const known=!isFilmCat||!String(r.n||'').trim()||r.o||findFilm(r.n);return `<div class="row" data-k="${k}">
-    <div class="r1"><span class="k">${k+1}</span><input class="f" data-f="n" value="${esc(r.n)}" placeholder="${isFilmCat?'Filme':'Nome'}"><button class="mini" data-a="up" aria-label="Subir">↑</button><button class="mini" data-a="down" aria-label="Descer">↓</button><button class="mini" data-a="del" aria-label="Apagar">✕</button></div>
-    <input class="f dt" data-f="s" value="${esc(r.s)}" placeholder="${isFilmCat?'Direção':'Filme'}">
-    <div class="r2"><label>Indicação <input class="f n" data-f="i" inputmode="decimal" value="${esc(r.i)}">%</label><label>Vitória <input class="f n" data-f="v" inputmode="decimal" value="${esc(r.v)}">%</label>${nom?`<label class="okl"><input type="checkbox" data-f="ok"${r.ok?' checked':''}> Indicado</label>`:''}</div>
+    <div class="r1"><span class="k">${k+1}</span>${OF?`<input class="f" value="${esc(r.n)}" readonly>`:`<input class="f" data-f="n" value="${esc(r.n)}" placeholder="${isFilmCat?'Filme':'Nome'}"><button class="mini" data-a="up" aria-label="Subir">↑</button><button class="mini" data-a="down" aria-label="Descer">↓</button><button class="mini" data-a="del" aria-label="Apagar">✕</button>`}</div>
+    ${OF?`<p class="hint" style="margin:4px 0 0 32px;font-size:14px;color:var(--mut)">${esc(r.s)}</p>`:`<input class="f dt" data-f="s" value="${esc(r.s)}" placeholder="${isFilmCat?'Direção':'Filme'}">`}
+    <div class="r2">${OF?'':`<label>Indicação <input class="f n" data-f="i" inputmode="decimal" value="${esc(r.i)}">%</label>`}<label>Vitória <input class="f n" data-f="v" inputmode="decimal" value="${esc(r.v)}">%</label>${nom&&!OF?`<label class="okl"><input type="checkbox" data-f="ok"${r.ok?' checked':''}> Indicado</label>`:''}</div>
     ${known?'':`<p class="warn">Não achei esse filme. Pro pôster aparecer, escreva o título original em "Porquê e mais".</p>`}
     <details${r.j||r.o?' open':''}><summary>Porquê${isFilmCat?' e mais':''}</summary><textarea data-f="j" placeholder="Por que eu acho isso">${esc(r.j||'')}</textarea>${isFilmCat?`<input class="f" data-f="o" value="${esc(r.o||'')}" placeholder="Título original, só se o pôster não aparecer">`:''}</details>
   </div>`}).join('')}
-  <button class="btn add" data-a="add">+ Adicionar ${isFilmCat?'filme':'nome'}</button></div>`;
+  ${OF?'':`<button class="btn add" data-a="add">+ Adicionar ${isFilmCat?'filme':'nome'}</button>`}</div>`;
 }
 
 /* ---------- fotos ---------- */
