@@ -74,3 +74,29 @@ const CAL=[['2026-12-04',"Critics' Choice anuncia os indicados",'A cerimônia é
 
 /* Distribuidora de cada filme, quando confirmada */
 const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features'};
+
+/* Meus palpites publicados. O painel (/admin) salva por cima destes.
+   Cada linha: n = nome, s = detalhe (direção ou filme), i = % indicação, v = % vitória, j = porquê, o = título original pro pôster */
+const PALPITES={
+  cc:{
+    filme:{upd:'2026-12-04',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:100,v:42},
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:100,v:35},
+      {n:'La Bola Negra',s:'Javier Calvo e Javier Ambrossi',i:100,v:12},
+      {n:'O Convite',s:'Olivia Wilde',i:97,v:1},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:92,v:2},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:92,v:8},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:90,v:0},
+      {n:'A Estreia',s:'Jesse Eisenberg',i:76,v:0,o:'The Debut'},
+      {n:'Artificial',s:'Luca Guadagnino',i:74,v:0},
+      {n:'Obsessão',s:'Curry Barker',i:61,v:0},
+      {n:'Club Kid',s:'Jordan Firstman',i:57,v:0},
+      {n:'All of a Sudden',s:'Ryusuke Hamaguchi',i:43,v:0},
+      {n:'Possible Love',s:'Lee Chang-dong',i:38,v:0},
+      {n:'Wildwood',s:'Laika',i:23,v:0},
+      {n:'I Play Rocky',s:'Peter Farrelly',i:21,v:0},
+      {n:'Elsinore',s:'Simon Stone',i:18,v:0},
+      {n:'Digger',s:'Alejandro G. Iñárritu',i:8,v:0}
+    ]}
+  }
+};

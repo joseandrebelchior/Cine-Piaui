@@ -86,6 +86,8 @@ a{color:inherit}
 .meta{font-size:15px;color:var(--mut);margin-top:6px}
 .meta b{color:var(--red);font-weight:700}
 .intro{font-size:18px;margin-top:10px;max-width:62ch}
+.intro.ex{font-size:16px;color:var(--mut);border-left:3px solid var(--ln);padding-left:10px}
+.intro:empty{display:none}
 .sh{font-family:Oswald,sans-serif;font-weight:600;font-size:21px;text-transform:uppercase;line-height:1.2;border-top:3px solid var(--ink);padding-top:10px}
 .sub{font-size:16px;color:var(--mut);margin-top:4px}
 
@@ -250,7 +252,6 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 </style>
 </head>
 <body>
-<p class="beta">Versão de teste: os números são de exemplo até eu publicar os meus palpites.</p>
 <header class="hd"><div class="in">
   <button class="burger" id="burger" aria-label="Abrir menu"><i></i><i></i><i></i></button>
   <a class="logo" href="#palpites"><b>Cine Piauí</b><small>Palpites do José Belchior</small></a>
@@ -271,7 +272,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
         <p class="awn" id="awn"></p>
         <section class="fora" id="fora"><h2 class="sh">Correndo por fora</h2><p class="sub">Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.</p><ol class="rows" id="fgrid"></ol></section>
       </div>
-      <aside class="side"><h2 class="sh" id="tkh"></h2><p class="sub">Meu favorito em cada categoria, hoje.</p><ol class="rows" id="tkr"></ol></aside>
+      <aside class="side"><h2 class="sh" id="tkh"></h2><p class="sub" id="tksub"></p><ol class="rows" id="tkr"></ol></aside>
     </div>
   </div>
 </section>
@@ -280,7 +281,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
   <header class="ph1"><h1>Meu termômetro</h1><p class="intro">Quem eu acho que está mais quente em cada categoria do Oscar. Toque num nome pra ver mais.</p></header>
   <div class="cats" id="tcats" role="group" aria-label="Categoria"></div>
   <div class="seg" role="group" aria-label="Medir"><button data-tm="v">Chance de vitória</button><button data-tm="i">Chance de indicação</button></div>
-  <ol class="rows tl" id="tl"></ol>
+  <p class="intro ex" id="tnote"></p><ol class="rows tl" id="tl"></ol>
   <section class="gd"><h2 class="sh">Pra comparar: Gold Derby</h2><p class="sub">A chance de indicação a Melhor Filme segundo o Gold Derby. Os dez primeiros ficariam com as vagas hoje.</p><ol class="gdl" id="gdl"></ol><p class="src">Fonte: Gold Derby, atualizações de 22/nov a 3/dez de 2026. Valores com ~ são aproximados.</p></section>
 </div></section>
 
@@ -331,12 +332,17 @@ const col=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h
 /* os dados ficam em dados.js */
 
 /* pôsteres: link colado tem prioridade; sem link, o site busca no TMDB pelo título original */
-const ORIG=Object.fromEntries(F.filter(f=>f.o).map(f=>[f.t,f.o]));
-const tq=t=>ORIG[t]||t;
-const filmOf=(key,r)=>PEOPLE.has(key)||key==='song'?r.s:r.n;
+/* acha o filme pelo título em português ou original, mesmo escrito diferente ("La Bola Negra", "A Estreia") */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const FIDX=F.map(f=>({f,keys:[norm(f.t),norm(f.o)].filter(Boolean)}));
+const findFilm=t=>{const k=norm(t);if(!k)return null;const ex=FIDX.find(x=>x.keys.includes(k));if(ex)return ex.f;const w=k.split(' ');const c=FIDX.filter(x=>x.keys.some(kk=>{const s=kk.split(' ');return w.every(p=>s.includes(p))}));return c.length===1?c[0].f:null};
+const tq=t=>{const f=findFilm(t);return f?(f.o||f.t):t};
+const studioOf=n=>STUDIO[n]||STUDIO[(findFilm(n)||{}).t]||'';
+const filmOf=(key,r)=>PEOPLE.has(key)||key==='song'?r.s:(r.o||r.n);
 /* fotos de atores e diretores: nome → link colado por mim. Uma vez só, vale em todas as categorias e premiações.
    Enquanto não tiver foto, aparece o pôster do filme da pessoa. */
 const FOTO={};
+const loadPal=()=>fetch('/api/palpites').then(r=>r.ok?r.json():{}).then(d=>{if(d&&typeof d==='object'&&Object.keys(d).length){PV=d;drawPalpites();drawThermo()}}).catch(()=>{});
 const loadFotos=()=>fetch('/api/fotos').then(r=>r.ok?r.json():{}).then(d=>{if(d&&typeof d==='object'&&Object.keys(d).length){Object.assign(FOTO,d);drawPalpites();drawThermo()}}).catch(()=>{});
 /* duplas ("A e B"): cada pessoa tem a sua foto e o card mostra as duas lado a lado */
 const imgOf=(key,r)=>{
@@ -355,8 +361,17 @@ function hydrate(){document.querySelectorAll('.pos[data-q]').forEach(el=>{const 
 
 const st={aw:'oscar',cat:'Melhor Filme',tcat:'filme',tm:'v',cf:'todos',wf:'todos',seen:new Set(store.get('jb-vistos',[]))};
 if(!AWm[st.aw])st.aw='oscar';
+/* palpites: o que eu salvo no painel vale primeiro, depois os publicados em dados.js; sem nada, entram nomes de exemplo */
+let PV={};
+const pal=(aid,key)=>(PV[aid]&&PV[aid][key])||(PALPITES[aid]&&PALPITES[aid][key])||null;
+const faseOf=a=>(PV[a.id]&&PV[a.id].fase)||(PALPITES[a.id]&&PALPITES[a.id].fase)||a.fase;
 const row=r=>({n:r[0],s:r[1],i:r[2],v:r[3],j:r[4]||J,img:r[5]||'',ok:r[6]});
-const sorted=(key,nom)=>{let a=P[key].map(row);if(nom)a=a.filter(r=>r.ok);return a.sort((x,y)=>y.v-x.v||y.i-x.i)};
+const fromObj=r=>({n:r.n,s:r.s||'',i:+r.i||0,v:+r.v||0,j:r.j||'',img:'',ok:!!r.ok,o:r.o||''});
+const getRows=(aid,key)=>{const p=pal(aid,key);return p&&p.rows&&p.rows.length?{rows:p.rows.map(fromObj),real:true,upd:p.upd}:{rows:(P[key]||[]).map(row),real:false}};
+/* antes das indicações: ordem de chance de indicação (empate fica na ordem que eu escrevi); depois: chance de vitória */
+const ordered=(rows,nom)=>nom?rows.filter(r=>r.ok).sort((x,y)=>y.v-x.v||y.i-x.i):rows.slice().sort((x,y)=>y.i-x.i);
+const fav=(rows,nom)=>(nom?rows.filter(r=>r.ok):rows).slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0];
+const fmtLong=s=>pd(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 const status=a=>{
   if(!a.ind)return{t:'Indicações em '+a.indTxt,live:false};
   const n=pd(a.ind),c=pd(a.cer);
@@ -371,25 +386,28 @@ const remember=(r,lab,key)=>{open.push({r,lab,key});return open.length-1};
 
 function drawPalpites(){
   open=[];
-  const a=AWm[st.aw],nom=a.fase==='indicados';
+  const a=AWm[st.aw],nom=faseOf(a)==='indicados';
   $('#aws').innerHTML=AW.map(x=>{const s=status(x);return `<button class="tab${s.live?' live':''}" role="tab" data-aw="${x.id}" aria-selected="${x.id===st.aw}"><b>${esc(x.nome)}</b><span>${esc(s.t)}</span></button>`}).join('');
   if(!a.cats.some(c=>c[0]===st.cat))st.cat=a.cats[0][0];
   $('#cir').innerHTML=a.cats.map(c=>`<button class="cat" data-cat="${esc(c[0])}" aria-pressed="${c[0]===st.cat}">${esc(c[0])}</button>`).join('');
   const cat=a.cats.find(c=>c[0]===st.cat),key=cat[1],slots=cat[2]||a.vagas;
-  const rows=sorted(key,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
+  const G=getRows(a.id,key),rows=ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
   const s=status(a);
   $('#v-palpites').dataset.th=a.id;
   $('#ht').innerHTML=`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
   $('#hm').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}`;
   $('#big').textContent=st.cat;
-  $('#meta').textContent=`Atualizado em ${UPD}`;
-  $('#intro').textContent=nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, em ordem de quem tem mais chance de levar.`;
-  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}${!PEOPLE.has(key)&&STUDIO[r.n]&&key!=='song'?` · ${esc(STUDIO[r.n])}`:''}</span>${nums(r,nom)}</button>`}).join('');
+  $('#meta').textContent=G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
+  $('#intro').textContent=!G.real?'Ainda não publiquei os meus palpites nesta categoria. Os nomes e números abaixo são só de exemplo.':nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, do mais garantido ao que corre mais risco.`;
+  $('#intro').classList.toggle('ex',!G.real);
+  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}${!PEOPLE.has(key)&&key!=='song'&&studioOf(r.n)?` · ${esc(studioOf(r.n))}`:''}</span>${nums(r,nom)}</button>`}).join('');
   $('#fora').style.display=rest.length?'':'none';
   $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
   $('#awn').textContent=a.note||'';
   $('#tkh').textContent=`Quem eu acho que leva o ${a.nome}`;
-  $('#tkr').innerHTML=a.cats.map(c=>{const r=sorted(c[1],nom)[0];if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
+  const reais=a.cats.filter(c=>getRows(a.id,c[1]).real),lista=reais.length?reais:a.cats;
+  $('#tksub').textContent=reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
+  $('#tkr').innerHTML=lista.map(c=>{const r=fav(getRows(a.id,c[1]).rows,nom);if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
   hydrate();
 }
 
@@ -398,7 +416,8 @@ let topen=[];
 function drawThermo(){
   $('#tcats').innerHTML=TC.map(c=>`<button class="cat" data-tc="${c[1]}" aria-pressed="${c[1]===st.tcat}">${c[0]}</button>`).join('');
   document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===st.tm));
-  const rows=P[st.tcat].map(row).sort((a,b)=>st.tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
+  const G=getRows('oscar',st.tcat),rows=G.rows.slice().sort((a,b)=>st.tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
+  $('#tnote').textContent=G.real?'':'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.';
   topen=rows;
   $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(st.tm==='v'?r.v:r.i)}</span></button></li>`).join('');
   $('#gdl').innerHTML=GD.map((g,k)=>`<li><span class="n">${k+1}</span><b>${esc(g[0])}</b><span class="p">${g[2]?'~':''}${String(g[1]).replace('.',',')}%</span></li>`).join('');
@@ -468,7 +487,7 @@ document.addEventListener('change',e=>{
 });
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 drawPalpites();drawThermo();drawCheck();drawWhere();drawCal();route();
-loadFotos();
+loadPal();loadFotos();
 }
 </script>
 </body>

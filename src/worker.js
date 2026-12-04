@@ -53,6 +53,56 @@ async function fotos(request, env) {
   return json({ erro: 'método não permitido' }, 405);
 }
 
+// Palpites: { premiação: { fase?: 'cotados'|'indicados', categoria: { upd, rows: [{n,s,i,v,j,ok,o}] } } }
+const PREMIOS = ['oscar', 'cc', 'gg', 'bafta', 'aa'];
+const txt = (v, max) => String(v ?? '').trim().slice(0, max);
+const pc = (v) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; };
+
+function limparPalpites(body) {
+  const out = { _t: Number(body._t) || Date.now() };
+  for (const aw of PREMIOS) {
+    const a = body[aw];
+    if (!a || typeof a !== 'object') continue;
+    const o = {};
+    if (a.fase === 'indicados' || a.fase === 'cotados') o.fase = a.fase;
+    for (const [key, cat] of Object.entries(a)) {
+      if (key === 'fase' || !/^[a-z_]{2,20}$/.test(key) || !cat || !Array.isArray(cat.rows)) continue;
+      const rows = cat.rows.slice(0, 80).map((r) => {
+        const x = { n: txt(r.n, 120), s: txt(r.s, 160), i: pc(r.i), v: pc(r.v) };
+        const j = txt(r.j, 3000); if (j) x.j = j;
+        const or = txt(r.o, 160); if (or) x.o = or;
+        if (r.ok) x.ok = true;
+        return x;
+      }).filter((r) => r.n);
+      o[key] = { upd: txt(cat.upd, 30), rows };
+    }
+    out[aw] = o;
+  }
+  return out;
+}
+
+async function palpites(request, env) {
+  if (!env.DADOS) return json({ erro: 'armazenamento não configurado' }, 500);
+  if (request.method === 'GET') {
+    // o painel pede ?fresco=1 pra não pegar a versão guardada em cache
+    const fresco = new URL(request.url).searchParams.has('fresco');
+    const d = await env.DADOS.get('palpites', fresco ? { type: 'json' } : { type: 'json', cacheTtl: 60 });
+    return json(d || {}, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
+  }
+  if (request.method === 'PUT') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    const raw = await request.text();
+    if (raw.length > 500000) return json({ erro: 'grande demais' }, 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ erro: 'formato inválido' }, 400); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ erro: 'formato inválido' }, 400);
+    const limpo = limparPalpites(body);
+    await env.DADOS.put('palpites', JSON.stringify(limpo));
+    return json({ ok: true });
+  }
+  return json({ erro: 'método não permitido' }, 405);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -60,6 +110,7 @@ export default {
       return poster({ request, env, waitUntil: (p) => ctx.waitUntil(p) });
     }
     if (url.pathname === '/api/fotos') return fotos(request, env);
+    if (url.pathname === '/api/palpites') return palpites(request, env);
     return env.ASSETS.fetch(request);
   },
 };
