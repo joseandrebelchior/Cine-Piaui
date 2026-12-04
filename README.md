@@ -8,3 +8,5 @@ Site com os meus palpites para a temporada de prêmios 2027 (Critics' Choice, Gl
 Hospedagem: Cloudflare Pages, com Build command `exit 0` e Build output directory `site`.
 
 Pôsteres: The Movie Database (TMDB). This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Também roda como Worker com arquivos estáticos: `wrangler.jsonc` aponta para `site/` e `src/worker.js` atende `/api/poster`. Comando de implantação: `npx wrangler deploy`.

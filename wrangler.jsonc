@@ -1,0 +1,10 @@
+{
+  // Configuração para rodar como Worker. Se o projeto for Pages, a Cloudflare ignora este arquivo.
+  "name": "cine-piaui",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS"
+  }
+}
