@@ -371,6 +371,10 @@ const CAL=[['2026-12-04',"Critics' Choice anuncia os indicados",'A cerimônia é
 const ORIG=Object.fromEntries(F.filter(f=>f.o).map(f=>[f.t,f.o]));
 const tq=t=>ORIG[t]||t;
 const filmOf=(key,r)=>PEOPLE.has(key)||key==='song'?r.s:r.n;
+/* fotos de atores e diretores: nome → link colado por mim. Uma vez só, vale em todas as categorias e premiações.
+   Enquanto não tiver foto, aparece o pôster do filme da pessoa. */
+const FOTO={};
+const imgOf=(key,r)=>r.img||(PEOPLE.has(key)&&FOTO[r.n])||'';
 const poster=(url,film)=>`<span class="pos" style="--c:${col(film)}"${url?'':` data-q="${esc(tq(film))}"`}><span class="ph"><b>${esc(film)}</b></span>${url?`<img src="${esc(url)}" alt="" loading="lazy">`:''}</span>`;
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 const PST=store.get('jb-pst',{}),pend={};
@@ -407,12 +411,12 @@ function drawPalpites(){
   $('#big').textContent=st.cat;
   $('#meta').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))} · Atualizado em ${UPD}`;
   $('#intro').textContent=nom?'Os indicados, do que eu acho que tem mais chance de ganhar ao que tem menos.':`Os ${main.length} que eu acho que vão ser indicados, em ordem de quem eu acho que leva.`;
-  $('#grid').innerHTML=main.map((r,k)=>`<button class="card" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(r.img,filmOf(key,r))}<span class="rb">${k+1}</span></span><span class="t">${esc(r.n)}</span><span class="d">${esc(r.s)}</span>${nums(r,nom)}</button>`).join('');
+  $('#grid').innerHTML=main.map((r,k)=>`<button class="card" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(imgOf(key,r),filmOf(key,r))}<span class="rb">${k+1}</span></span><span class="t">${esc(r.n)}</span><span class="d">${esc(r.s)}</span>${nums(r,nom)}</button>`).join('');
   $('#fora').style.display=rest.length?'':'none';
-  $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(r.img,filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
+  $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
   $('#awn').textContent=a.note||'';
   $('#tkh').textContent=`Quem eu acho que leva o ${a.nome}`;
-  $('#tkr').innerHTML=a.cats.map(c=>{const r=sorted(c[1],nom)[0];if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(r.img,filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
+  $('#tkr').innerHTML=a.cats.map(c=>{const r=sorted(c[1],nom)[0];if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
   hydrate();
 }
 
@@ -423,7 +427,7 @@ function drawThermo(){
   document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===st.tm));
   const rows=P[st.tcat].map(row).sort((a,b)=>st.tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
   topen=rows;
-  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(r.img,filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(st.tm==='v'?r.v:r.i)}</span></button></li>`).join('');
+  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(st.tm==='v'?r.v:r.i)}</span></button></li>`).join('');
   $('#gdl').innerHTML=GD.map((g,k)=>`<li><span class="n">${k+1}</span><b>${esc(g[0])}</b><span class="p">${g[2]?'~':''}${String(g[1]).replace('.',',')}%</span></li>`).join('');
   hydrate();
 }
@@ -453,7 +457,7 @@ function drawCal(){
 }
 
 function showRow(r,lab,key){
-  $('#mb').innerHTML=`<button class="x" id="mx" aria-label="Fechar">×</button><div>${poster(r.img,filmOf(key,r))}</div><div><p class="lbl">${esc(lab)}</p><h3>${esc(r.n)}</h3><p class="d">${esc(r.s)}</p>${nums(r,false)}</div><div class="why"><h4>Por que eu acho isso</h4><p>${esc(r.j)}</p></div>`;
+  $('#mb').innerHTML=`<button class="x" id="mx" aria-label="Fechar">×</button><div>${poster(imgOf(key,r),filmOf(key,r))}</div><div><p class="lbl">${esc(lab)}</p><h3>${esc(r.n)}</h3><p class="d">${esc(r.s)}</p>${nums(r,false)}</div><div class="why"><h4>Por que eu acho isso</h4><p>${esc(r.j)}</p></div>`;
   hydrate();
   const d=$('#dlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
 }
