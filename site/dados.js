@@ -22,11 +22,11 @@ elenco:[['A Odisseia','Universal',90,30],['A Grande Estreia','A24',85,25],['Wild
 const PEOPLE=new Set(['direcao','ator','atriz','coator','coatriz']);
 const OSC=[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro Original','rorig'],['Roteiro Adaptado','radap'],['Filme Internacional','intl'],['Animação','anim'],['Documentário','doc'],['Efeitos Visuais','vfx'],['Maquiagem','make'],['Canção Original','song']];
 const AW=[
+{id:'oscar',nome:'Oscar',ed:'99ª cerimônia',ind:'2027-01-21',cer:'2027-03-14',vagas:5,fase:'cotados',cats:OSC},
 {id:'cc',nome:"Critics' Choice",ind:'2026-12-04',cer:'2027-01-03',vagas:6,fase:'cotados',cats:[['Melhor Filme','filme',10]].concat(OSC.slice(1,8),[['Elenco','elenco']])},
 {id:'gg',nome:'Globo de Ouro',ind:'2026-12-07',cer:'2027-01-10',vagas:6,fase:'cotados',cats:[['Filme Drama','gdrama'],['Filme Comédia','gcom'],['Direção','direcao'],['Roteiro','rorig'],['Língua Não Inglesa','intl'],['Animação','anim']],note:'Tudo Pode Ser Visto não pode concorrer no Globo de Ouro.'},
 {id:'bafta',nome:'BAFTA',ind:'2027-01-19',cer:'2027-02-21',vagas:5,fase:'cotados',cats:[['Melhor Filme','filme',5]].concat(OSC.slice(1,11)),note:'A lista longa do BAFTA sai em 7 de janeiro.'},
-{id:'aa',nome:'Actor Awards',ind:null,indTxt:'janeiro',cer:'2027-02-28',vagas:5,fase:'cotados',cats:[['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Elenco','elenco']],note:'É o antigo SAG Awards. A data das indicações ainda não saiu.'},
-{id:'oscar',nome:'Oscar',ind:'2027-01-21',cer:'2027-03-14',vagas:5,fase:'cotados',cats:OSC}];
+{id:'aa',nome:'Actor Awards',ind:null,indTxt:'janeiro',cer:'2027-02-28',vagas:5,fase:'cotados',cats:[['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Elenco','elenco']],note:'É o antigo SAG Awards. A data das indicações ainda não saiu.'}];
 const AWm=Object.fromEntries(AW.map(a=>[a.id,a]));
 const GD=[['A Odisseia',96.6],['A Bola Preta',95.9],['Wild Horse Nine',94.8],['Tudo Pode Ser Visto',92.3],['Devoradores de Estrelas',91.8],['A Grande Estreia',90,1],['O Convite',89,1],['Duna: Parte Três',88.8],['All of a Sudden',50,1],['Artificial',45,1],['Obsessão',40.7],['I Play Rocky',24.2],['Elsinore',13.3],['Fjord',12],['Digger',8.2],['Possible Love',6.8],['Club Kid',5.6],['Wildwood',4.2],['A Terra do Meu Pai',2.2],['Being Heumann',2,1]];
 /* Filmes: título no Brasil, original, direção, categorias, situação, detalhe, link do pôster */

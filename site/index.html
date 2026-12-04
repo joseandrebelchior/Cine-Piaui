@@ -77,7 +77,7 @@ a{color:inherit}
 @media(min-width:960px){.cats{flex-wrap:wrap;margin-right:0}}
 .cat{flex:none;border:1px solid var(--ln);background:var(--pa);border-radius:4px;padding:0 13px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
 .cat:hover{border-color:var(--ink)}
-.cat[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cat[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--inv,#fff)}
 
 /* cabeçalho de página */
 .ph1{padding:22px 0 4px}
@@ -89,6 +89,28 @@ a{color:inherit}
 .sh{font-family:Oswald,sans-serif;font-weight:600;font-size:21px;text-transform:uppercase;line-height:1.2;border-top:3px solid var(--ink);padding-top:10px}
 .sub{font-size:16px;color:var(--mut);margin-top:4px}
 
+
+/* cada premiação abre com o seu próprio estilo (cores inspiradas em cada cerimônia, sem logos) */
+#v-palpites{background:var(--bg);color:var(--ink)}
+.hero{position:relative;overflow:hidden;background:var(--hero,var(--ink));color:var(--hfg,#fff);border-bottom:1px solid var(--ln)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 120% at 12% 0%,rgba(var(--acc-rgb,200,16,46),.22),transparent 60%);pointer-events:none}
+.hero .in{position:relative;padding-top:26px;padding-bottom:24px}
+.hk{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.ht{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(44px,9vw,92px);line-height:.95;text-transform:uppercase;letter-spacing:.02em;color:var(--red);margin-top:6px}
+.ht small{display:block;font-size:.3em;letter-spacing:.14em;color:var(--hfg,#fff);opacity:.85;margin-top:8px;font-weight:500}
+.hm{font-size:15px;margin-top:12px;opacity:.9}
+.hm b{color:var(--red)}
+#v-palpites .tabs{background:var(--pa);border-color:var(--ln)}
+#v-palpites .cat{background:var(--pa);border-color:var(--ln);color:var(--ink)}
+#v-palpites .cat:hover{border-color:var(--ink)}
+#v-palpites .cat[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--inv,#fff)}
+#v-palpites .nums>span+span{border-color:var(--ln)}
+#v-palpites[data-th=oscar]{--bg:#0d0b08;--pa:#17130d;--ink:#f3e9d2;--mut:#b5a585;--ln:#3a3122;--red:#d4af37;--acc-rgb:212,175,55;--on-acc:#17120a;--inv:#17120a;--hero:linear-gradient(160deg,#000 0%,#1c160b 100%);--hfg:#f3e9d2}
+#v-palpites[data-th=gg]{--bg:#0c1426;--pa:#121d35;--ink:#eef1f7;--mut:#a3aec4;--ln:#27344f;--red:#e8b84a;--acc-rgb:232,184,74;--on-acc:#0c1426;--inv:#0c1426;--hero:linear-gradient(160deg,#060c1a 0%,#16244a 100%);--hfg:#eef1f7}
+#v-palpites[data-th=cc]{--bg:#f6f1fa;--pa:#fff;--ink:#1e1029;--mut:#6b5a7a;--ln:#e2d6ec;--red:#7b2cbf;--acc-rgb:123,44,191;--on-acc:#fff;--inv:#fff;--hero:linear-gradient(160deg,#1e0b33 0%,#4a1a78 100%);--hfg:#f6eefc}
+#v-palpites[data-th=cc] .ht,#v-palpites[data-th=cc] .hm b{color:#e9c8ff}
+#v-palpites[data-th=bafta]{--bg:#141416;--pa:#1d1d20;--ink:#f2f2f2;--mut:#a7a9ad;--ln:#34343a;--red:#cfd3d9;--acc-rgb:207,211,217;--on-acc:#141416;--inv:#141416;--hero:linear-gradient(160deg,#08080a 0%,#26262c 100%);--hfg:#f2f2f2}
+#v-palpites[data-th=aa]{--bg:#0f2426;--pa:#163235;--ink:#eef4f2;--mut:#9db6b2;--ln:#25494c;--red:#d08a57;--acc-rgb:208,138,87;--on-acc:#0f2426;--inv:#0f2426;--hero:linear-gradient(160deg,#071517 0%,#1b3b3e 100%);--hfg:#eef4f2}
 /* palpites */
 .cols{display:grid;gap:36px;padding-bottom:56px}
 @media(min-width:1060px){.cols{grid-template-columns:minmax(0,1fr) 310px;gap:48px}}
@@ -103,7 +125,7 @@ a{color:inherit}
 .pos.duo img+img{left:50%;box-shadow:-1px 0 0 #fff}
 .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:10%}
 .ph b{font-family:Oswald,sans-serif;font-weight:500;font-size:clamp(14px,2.4vw,19px);line-height:1.1;text-transform:uppercase;color:rgba(255,255,255,.92);overflow-wrap:anywhere}
-.rb{position:absolute;top:0;left:0;min-width:34px;height:34px;padding:0 6px;background:var(--red);color:#fff;font-family:Oswald,sans-serif;font-weight:600;font-size:18px;display:grid;place-items:center;border-radius:4px 0 4px 0}
+.rb{position:absolute;top:0;left:0;min-width:34px;height:34px;padding:0 6px;background:var(--red);color:var(--on-acc,#fff);font-family:Oswald,sans-serif;font-weight:600;font-size:18px;display:grid;place-items:center;border-radius:4px 0 4px 0}
 .card .t{display:block;font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15;margin-top:10px}
 .card .d{display:block;font-size:15px;color:var(--mut);line-height:1.3;margin-top:2px}
 .nums{display:flex;gap:14px;margin-top:8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
@@ -238,6 +260,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 <main>
 <section id="v-palpites" class="view">
   <div class="tabs"><div class="in" id="aws" role="tablist" aria-label="Premiação"></div></div>
+  <div class="hero"><div class="in"><p class="hk">Palpites do José Belchior</p><p class="ht" id="ht"></p><p class="hm" id="hm"></p></div></div>
   <div class="in">
     <div class="cols">
       <div>
@@ -329,7 +352,7 @@ const look=q=>pend[q]||(pend[q]=fetch('/api/poster?y=2026&q='+encodeURIComponent
 const put=(el,u)=>{if(!u||el.querySelector('img'))return;const i=new Image();i.alt='';i.decoding='async';i.src=u;el.appendChild(i)};
 function hydrate(){document.querySelectorAll('.pos[data-q]').forEach(el=>{const q=el.dataset.q;el.removeAttribute('data-q');if(PST[q])put(el,PST[q]);else look(q).then(u=>put(el,u))})}
 
-const st={aw:store.get('jb-aw','oscar'),cat:'Melhor Filme',tcat:'filme',tm:'v',cf:'todos',wf:'todos',seen:new Set(store.get('jb-vistos',[]))};
+const st={aw:'oscar',cat:'Melhor Filme',tcat:'filme',tm:'v',cf:'todos',wf:'todos',seen:new Set(store.get('jb-vistos',[]))};
 if(!AWm[st.aw])st.aw='oscar';
 const row=r=>({n:r[0],s:r[1],i:r[2],v:r[3],j:r[4]||J,img:r[5]||'',ok:r[6]});
 const sorted=(key,nom)=>{let a=P[key].map(row);if(nom)a=a.filter(r=>r.ok);return a.sort((x,y)=>y.v-x.v||y.i-x.i)};
@@ -354,9 +377,12 @@ function drawPalpites(){
   const cat=a.cats.find(c=>c[0]===st.cat),key=cat[1],slots=cat[2]||a.vagas;
   const rows=sorted(key,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
   const s=status(a);
-  $('#kick').textContent=`${a.nome} 2027`;
+  $('#v-palpites').dataset.th=a.id;
+  $('#ht').innerHTML=`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
+  $('#hm').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}`;
+  $('#kick').textContent='Categoria';
   $('#big').textContent=st.cat;
-  $('#meta').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))} · Atualizado em ${UPD}`;
+  $('#meta').textContent=`Atualizado em ${UPD}`;
   $('#intro').textContent=nom?'Os indicados, do que eu acho que tem mais chance de ganhar ao que tem menos.':`Os ${main.length} que eu acho que vão ser indicados, em ordem de quem eu acho que leva.`;
   $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}</span>${nums(r,nom)}</button>`}).join('');
   $('#fora').style.display=rest.length?'':'none';
@@ -424,7 +450,7 @@ document.addEventListener('click',e=>{
   if(b.id==='burger')$('#drawer').classList.add('open');
   else if(b.id==='dclose')$('#drawer').classList.remove('open');
   else if(b.id==='mx')$('#dlg').close();
-  else if(b.dataset.aw){st.aw=b.dataset.aw;store.set('jb-aw',st.aw);drawPalpites()}
+  else if(b.dataset.aw){st.aw=b.dataset.aw;drawPalpites()}
   else if(b.dataset.cat){st.cat=b.dataset.cat;drawPalpites()}
   else if(b.dataset.o){const o=open[+b.dataset.o];showRow(o.r,o.lab,o.key)}
   else if(b.dataset.t){showRow(topen[+b.dataset.t],TC.find(c=>c[1]===st.tcat)[0],st.tcat)}
