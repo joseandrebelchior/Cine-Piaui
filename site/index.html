@@ -108,6 +108,13 @@ a{color:inherit}
 .nums b{display:block;font-family:Oswald,sans-serif;font-weight:600;font-size:21px;line-height:1.1;color:var(--ink);letter-spacing:0}
 .nums .v b{color:var(--red)}
 .nums>span+span{border-left:1px solid var(--ln);padding-left:14px}
+/* atores e diretores sem foto: o nome vai em destaque sobre o pôster do filme, estilo anúncio de campanha */
+.who{position:absolute;left:0;right:0;bottom:0;padding:46% 9% 9%;background:linear-gradient(to top,rgba(12,8,6,.94) 0%,rgba(12,8,6,.7) 45%,rgba(12,8,6,0) 100%);pointer-events:none}
+.who b{display:block;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(18px,2.5vw,24px);line-height:1.05;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+.who b::before{content:"";display:block;width:28px;height:3px;background:var(--red);margin-bottom:8px}
+.fyc .ph{display:none}
+.fyc .d{margin-top:10px;font-size:15px}
+.fyc:hover .who b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .card:hover .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .awn{font-size:15px;color:var(--mut);margin-top:22px}
 .awn:empty{display:none}
@@ -411,7 +418,7 @@ function drawPalpites(){
   $('#big').textContent=st.cat;
   $('#meta').innerHTML=`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))} · Atualizado em ${UPD}`;
   $('#intro').textContent=nom?'Os indicados, do que eu acho que tem mais chance de ganhar ao que tem menos.':`Os ${main.length} que eu acho que vão ser indicados, em ordem de quem eu acho que leva.`;
-  $('#grid').innerHTML=main.map((r,k)=>`<button class="card" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(imgOf(key,r),filmOf(key,r))}<span class="rb">${k+1}</span></span><span class="t">${esc(r.n)}</span><span class="d">${esc(r.s)}</span>${nums(r,nom)}</button>`).join('');
+  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc(r.s)}</span>${nums(r,nom)}</button>`}).join('');
   $('#fora').style.display=rest.length?'':'none';
   $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
   $('#awn').textContent=a.note||'';
