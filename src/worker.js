@@ -53,6 +53,34 @@ async function fotos(request, env) {
   return json({ erro: 'método não permitido' }, 405);
 }
 
+// Oscar na carreira: { "Nome": [indicações, vitórias, "observação"] }
+async function carreira(request, env) {
+  if (!env.DADOS) return json({ erro: 'armazenamento não configurado' }, 500);
+  if (request.method === 'GET') {
+    const fresco = new URL(request.url).searchParams.has('fresco');
+    const d = await env.DADOS.get('carreira', fresco ? { type: 'json' } : { type: 'json', cacheTtl: 60 });
+    return json(d || {}, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
+  }
+  if (request.method === 'PUT') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    let body;
+    try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ erro: 'formato inválido' }, 400);
+    const limpo = {};
+    for (const [nome, v] of Object.entries(body).slice(0, 2000)) {
+      const n = String(nome).trim().slice(0, 120);
+      if (!n || !Array.isArray(v)) continue;
+      const i = Math.max(0, Math.min(99, parseInt(v[0], 10) || 0));
+      const w = Math.max(0, Math.min(i, parseInt(v[1], 10) || 0));
+      const obs = String(v[2] ?? '').trim().slice(0, 120);
+      limpo[n] = obs ? [i, w, obs] : [i, w];
+    }
+    await env.DADOS.put('carreira', JSON.stringify(limpo));
+    return json({ ok: true });
+  }
+  return json({ erro: 'método não permitido' }, 405);
+}
+
 // Palpites: { premiação: { fase?: 'cotados'|'indicados', categoria: { upd, rows: [{n,s,i,v,j,ok,o}] } } }
 const PREMIOS = ['oscar', 'cc', 'gg', 'bafta', 'aa'];
 const txt = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -111,6 +139,7 @@ export default {
     }
     if (url.pathname === '/api/fotos') return fotos(request, env);
     if (url.pathname === '/api/palpites') return palpites(request, env);
+    if (url.pathname === '/api/carreira') return carreira(request, env);
     return env.ASSETS.fetch(request);
   },
 };

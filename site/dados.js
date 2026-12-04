@@ -100,3 +100,20 @@ const PALPITES={
     ]}
   }
 };
+
+/* Oscar na carreira: [indicações, vitórias, observação]. Conta todas as categorias competitivas, até o Oscar de 2026.
+   O painel (/admin, aba Fotos) salva por cima destes números. */
+const CARREIRA={
+  'Christopher Nolan':[8,2],'Martin McDonagh':[7,1],'Denis Villeneuve':[4,0],'Ryusuke Hamaguchi':[2,0],
+  'Phil Lord':[2,1],'Christopher Miller':[2,1],'Jesse Eisenberg':[2,0],'Olivia Wilde':[0,0],'Curry Barker':[0,0],
+  'Nathan Fielder':[0,0],'Lance Oppenheim':[0,0],'Javier Calvo':[0,0],'Javier Ambrossi':[0,0],
+  'Matt Damon':[5,1],'John Malkovich':[2,0],'Tom Cruise':[4,0,'Oscar honorário em 2025'],'Ryan Gosling':[3,0],
+  'Andrew Scott':[0,0],'Robert Pattinson':[0,0],'Pedro Pascal':[0,0],'John Turturro':[0,0],'Mahershala Ali':[2,2],
+  'Seth Rogen':[0,0],'Anthony Ippolito':[0,0],
+  'Julianne Moore':[5,1],'Jessica Lange':[6,2],'Olivia Colman':[3,1],'Sandra Hüller':[1,0],'Emily Blunt':[1,0],
+  'Zendaya':[0,0],'Inde Navarrette':[0,0],'Ruth Madeley':[0,0],'Jeon Do-yeon':[0,0],'Virginie Efira':[0,0],
+  'Paul Giamatti':[2,0],'Edward Norton':[4,0],'Sam Rockwell':[2,1],'Andrew Garfield':[2,0],'Colman Domingo':[2,0],
+  'John Leguizamo':[0,0],'Guitarricadelafuente':[0,0],
+  'Anne Hathaway':[2,1],'Penélope Cruz':[4,1],'Amanda Seyfried':[1,0],'Samantha Morton':[2,0],
+  'Tao Okamoto':[0,0],"Kate O'Flynn":[0,0]
+};

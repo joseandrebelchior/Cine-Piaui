@@ -82,6 +82,11 @@ details .f{margin-top:6px;font-size:14px}
 .fld{width:100%;margin-top:8px;min-height:42px;border:1px solid var(--ln);border-radius:4px;padding:8px 10px;background:#fff;font-size:15px}
 .msg{font-size:14px;margin-top:4px}
 .msg.bad{color:var(--red);font-weight:700}
+.car{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:14px;color:var(--mut)}
+.car>span{flex-basis:100%}
+.car label{display:flex;align-items:center;gap:6px}
+.car .cn{width:54px;text-align:right;font-family:Oswald,sans-serif;font-size:17px;color:var(--ink);min-height:38px}
+.car .co{flex-basis:100%;font-size:14px;min-height:38px}
 .st{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--cr);text-align:center;padding:12px 16px;font-weight:700;font-size:15px;z-index:9}
 .st.err{background:var(--red);color:#fff}
 .lock{background:#fff;border:1px solid var(--ln);border-radius:6px;padding:18px;margin-top:24px}
@@ -206,12 +211,14 @@ function drawPalpites(){
 }
 
 /* ---------- fotos ---------- */
-let fotos={},soFalta=false,ftimer=null;
+let fotos={},soFalta=false,ftimer=null,carOv={},ctimer=null;
+const splitNames=n=>String(n||'').split(/\s*,\s*|\s+(?:e|and|&)\s+/).map(s=>s.trim()).filter(Boolean);
+const carOf=n=>carOv[n]||CARREIRA[n]||null;
 const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante'};
 function peopleList(){
   const people=new Map();
   const addP=(nome,cat,film,dupla)=>{const e=people.get(nome)||{cats:[],films:[],dupla:''};if(!e.cats.includes(cat))e.cats.push(cat);if(film&&!e.films.includes(film))e.films.push(film);if(dupla)e.dupla=dupla;people.set(nome,e)};
-  const take=(k,n,s)=>{for(const nome of String(n).split(' e ').map(x=>x.trim()).filter(Boolean))addP(nome,LAB[k],s,String(n).includes(' e ')?n:'')};
+  const take=(k,n,s)=>{const ns=splitNames(n);for(const nome of ns)addP(nome,LAB[k],s,ns.length>1?n:'')};
   for(const k of Object.keys(LAB))for(const r of (P[k]||[]))take(k,r[0],r[1]);
   for(const src of [PALPITES,pv])for(const aw of Object.values(src||{}))if(aw&&typeof aw==='object')for(const k of Object.keys(LAB)){const c=aw[k];if(c&&c.rows)for(const r of c.rows)take(k,r.n,r.s)}
   return people;
@@ -227,7 +234,7 @@ function drawFotos(){
   $('#app').innerHTML=`<h1>Fotos de atores e diretores</h1>
   <div class="intro">Cada foto entra uma vez e vale pra todas as categorias e premiações. Quem entrar nos seus palpites aparece aqui sozinho.<ol><li>Toque em <b>Buscar no TMDB</b>.</li><li>Segure o dedo na foto da pessoa e toque em <b>Copiar endereço da imagem</b>.</li><li>Volte aqui e toque em <b>Colar</b>. Salva sozinho.</li></ol></div>
   <div class="bar"><span class="cnt">${feitos}/${names.length} <small>com foto</small></span><label class="tog"><input type="checkbox" id="falta"${soFalta?' checked':''}> Só os que faltam</label></div>
-  <ul class="pl">${list.map(n=>{const e=people.get(n)||{cats:[],films:[]};const u=fotos[n]||'';return `<li data-n="${esc(n)}"><span class="ph">${u?`<img src="${esc(u)}" alt="">`:''}</span><div><p class="nm">${esc(n)}</p><p class="sb">${esc([e.cats.join(', '),e.films.join(', ')].filter(Boolean).join(' · '))}${e.dupla?`<br>Dupla: ${esc(e.dupla)}`:''}</p><div class="act"><a href="https://www.themoviedb.org/search/person?query=${encodeURIComponent(n)}" target="_blank" rel="noopener">Buscar no TMDB</a><button class="pst" data-a="fpaste">Colar</button>${u?'<button class="rm" data-a="frm">Tirar foto</button>':''}</div><input class="fld" inputmode="url" autocomplete="off" placeholder="Ou cole o link aqui" value="${esc(u)}"><p class="msg"></p></div></li>`}).join('')}</ul>`;
+  <ul class="pl">${list.map(n=>{const e=people.get(n)||{cats:[],films:[]};const u=fotos[n]||'';return `<li data-n="${esc(n)}"><span class="ph">${u?`<img src="${esc(u)}" alt="">`:''}</span><div><p class="nm">${esc(n)}</p><p class="sb">${esc([e.cats.join(', '),e.films.join(', ')].filter(Boolean).join(' · '))}${e.dupla?`<br>Dupla: ${esc(e.dupla)}`:''}</p><div class="act"><a href="https://www.themoviedb.org/search/person?query=${encodeURIComponent(n)}" target="_blank" rel="noopener">Buscar no TMDB</a><button class="pst" data-a="fpaste">Colar</button>${u?'<button class="rm" data-a="frm">Tirar foto</button>':''}</div><input class="fld" inputmode="url" autocomplete="off" placeholder="Ou cole o link aqui" value="${esc(u)}"><p class="msg"></p>${(()=>{const c=carOf(n)||['','',''];return `<div class="car"><span>Oscar na carreira:</span><label><input class="f cn" data-c="0" inputmode="numeric" value="${esc(c[0])}"> indicações</label><label><input class="f cn" data-c="1" inputmode="numeric" value="${esc(c[1])}"> vitórias</label><input class="f co" data-c="2" value="${esc(c[2]||'')}" placeholder="Observação (ex.: Oscar honorário em 2025)"></div>`})()}</div></li>`}).join('')}</ul>`;
 }
 function setLink(li,u){
   const n=li.dataset.n,msg=li.querySelector('.msg');
@@ -247,6 +254,14 @@ function saveFotos(){
     try{await put('/api/fotos',fotos);status('Salvo. No site, aparece em até 1 minuto.');setTimeout(()=>status(''),3000)}
     catch(e){status(e.message||'Sem conexão. Tenta de novo.',true)}
   },400);
+}
+
+function saveCar(){
+  clearTimeout(ctimer);status('Salvando...');
+  ctimer=setTimeout(async()=>{
+    try{await put('/api/carreira',carOv);status('Salvo. No site, aparece em até 1 minuto.');setTimeout(()=>status(''),3000)}
+    catch(e){status(e.message||'Sem conexão. Tenta de novo.',true)}
+  },600);
 }
 
 /* ---------- eventos ---------- */
@@ -283,6 +298,8 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{
+  const carEl=e.target.closest&&e.target.closest('.car');
+  if(carEl&&e.target.dataset.c!=null){const li=carEl.closest('li[data-n]');const n=li.dataset.n;const c=(carOf(n)||['','','']).slice();c[+e.target.dataset.c]=e.target.dataset.c==='2'?e.target.value:e.target.value.replace(/\D/g,'');const i=parseInt(c[0],10)||0,v=Math.min(i,parseInt(c[1],10)||0);carOv[n]=c[2]?[i,v,c[2]]:[i,v];saveCar();return}
   const rowEl=e.target.closest&&e.target.closest('.row');if(!rowEl)return;
   const k=+rowEl.dataset.k,f=e.target.dataset.f;if(!f||!rows[k])return;
   rows[k][f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
@@ -292,7 +309,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='falta'){soFalta=e.target.checked;drawFotos();return}
   const rowEl=e.target.closest&&e.target.closest('.row');
   if(rowEl&&e.target.dataset.f==='n'){const k=+rowEl.dataset.k,c=curCat();if(rows[k]&&!String(rows[k].s||'').trim()){rows[k].s=guessDetail(c[1],rows[k].n);if(rows[k].s){commit();drawPalpites()}}return}
-  const li=e.target.closest&&e.target.closest('li[data-n]');if(li&&e.target.classList.contains('fld'))setLink(li,e.target.value);
+  const li=e.target.closest&&e.target.closest('li[data-n]');if(li&&e.target.classList.contains('fld')&&!e.target.closest('.car'))setLink(li,e.target.value);
 });
 document.addEventListener('paste',e=>{
   const f=e.target.closest&&e.target.closest('.fld');const li=f&&f.closest('li[data-n]');if(!li)return;
@@ -305,6 +322,7 @@ async function start(){
   const local=store.get('jb-adm-pv',null);
   if(local&&local._t&&(!pv._t||local._t>pv._t))pv=local; /* se o servidor ainda não mostrou o último salvamento, vale o deste aparelho */
   try{const r=await fetch('/api/fotos',{cache:'no-store'});fotos=r.ok?await r.json():{}}catch(e){fotos={}}
+  try{const r=await fetch('/api/carreira?fresco=1',{cache:'no-store'});carOv=r.ok?await r.json():{}}catch(e){carOv={}}
   loadRows();draw();
 }
 start();
