@@ -99,6 +99,8 @@ a{color:inherit}
 .pw{display:block;position:relative}
 .pos{display:block;position:relative;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:linear-gradient(160deg,var(--c,#3a2a22),#1b1411);box-shadow:0 1px 3px rgba(27,20,17,.25)}
 .pos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pos.duo img{width:50%}
+.pos.duo img+img{left:50%;box-shadow:-1px 0 0 #fff}
 .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:10%}
 .ph b{font-family:Oswald,sans-serif;font-weight:500;font-size:clamp(14px,2.4vw,19px);line-height:1.1;text-transform:uppercase;color:rgba(255,255,255,.92);overflow-wrap:anywhere}
 .rb{position:absolute;top:0;left:0;min-width:34px;height:34px;padding:0 6px;background:var(--red);color:#fff;font-family:Oswald,sans-serif;font-weight:600;font-size:18px;display:grid;place-items:center;border-radius:4px 0 4px 0}
@@ -312,8 +314,15 @@ const filmOf=(key,r)=>PEOPLE.has(key)||key==='song'?r.s:r.n;
    Enquanto não tiver foto, aparece o pôster do filme da pessoa. */
 const FOTO={};
 const loadFotos=()=>fetch('/api/fotos').then(r=>r.ok?r.json():{}).then(d=>{if(d&&typeof d==='object'&&Object.keys(d).length){Object.assign(FOTO,d);drawPalpites();drawThermo()}}).catch(()=>{});
-const imgOf=(key,r)=>r.img||(PEOPLE.has(key)&&FOTO[r.n])||'';
-const poster=(url,film)=>`<span class="pos" style="--c:${col(film)}"${url?'':` data-q="${esc(tq(film))}"`}><span class="ph"><b>${esc(film)}</b></span>${url?`<img src="${esc(url)}" alt="" loading="lazy">`:''}</span>`;
+/* duplas ("A e B"): cada pessoa tem a sua foto e o card mostra as duas lado a lado */
+const imgOf=(key,r)=>{
+  if(r.img)return r.img;
+  if(!PEOPLE.has(key))return '';
+  if(FOTO[r.n])return FOTO[r.n];
+  const d=r.n.split(' e ').map(s=>FOTO[s.trim()]).filter(Boolean);
+  return d.length>1?d:(d[0]||'');
+};
+const poster=(url,film)=>{const two=Array.isArray(url);return `<span class="pos${two?' duo':''}" style="--c:${col(film)}"${url?'':` data-q="${esc(tq(film))}"`}><span class="ph"><b>${esc(film)}</b></span>${two?url.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join(''):url?`<img src="${esc(url)}" alt="" loading="lazy">`:''}</span>`};
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 const PST=store.get('jb-pst',{}),pend={};
 const look=q=>pend[q]||(pend[q]=fetch('/api/poster?y=2026&q='+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{const u=d&&d.poster||'';if(u){PST[q]=u;store.set('jb-pst',PST)}return u}).catch(()=>''));
