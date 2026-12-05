@@ -110,7 +110,6 @@ a{color:inherit}
 .hp{font-family:Oswald,sans-serif;font-weight:500;font-size:20px;margin-top:10px}
 .hp:empty{display:none}
 .hp b{color:var(--red);font-weight:600}
-#v-palpites[data-th=cc] .hp b{color:#e9c8ff}
 .tag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:3px;padding:1px 7px}
 .tag.hit{color:var(--on-acc,#fff);background:var(--red);border-color:var(--red)}
 .rw.miss .n{color:var(--mut)}
@@ -132,8 +131,17 @@ a{color:inherit}
 #v-palpites[data-th=oscar] .tab[aria-selected=true]{box-shadow:inset 0 -3px 0 #BEA260}
 #v-palpites[data-th=oscar] .tab[aria-selected=true] b{color:#F3E09C}
 #v-palpites[data-th=gg],dialog[data-th=gg]{--bg:#0c1426;--pa:#121d35;--ink:#eef1f7;--mut:#a3aec4;--ln:#27344f;--red:#e8b84a;--acc-rgb:232,184,74;--on-acc:#0c1426;--inv:#0c1426;--hero:linear-gradient(160deg,#060c1a 0%,#16244a 100%);--hfg:#eef1f7}
-#v-palpites[data-th=cc],dialog[data-th=cc]{--bg:#f6f1fa;--pa:#fff;--ink:#1e1029;--mut:#6b5a7a;--ln:#e2d6ec;--red:#7b2cbf;--acc-rgb:123,44,191;--on-acc:#fff;--inv:#fff;--hero:linear-gradient(160deg,#1e0b33 0%,#4a1a78 100%);--hfg:#f6eefc}
-#v-palpites[data-th=cc] .ht,#v-palpites[data-th=cc] .hm b{color:#e9c8ff}
+/* Critics' Choice: paleta da marca (Geebung #CE8819, Flamingo #F75723, Cioccolato #632609), fundo preto como na transmissão */
+#v-palpites[data-th=cc],dialog[data-th=cc]{--bg:#0a0807;--pa:#15110e;--ink:#f7f2ec;--mut:#b3a89c;--ln:#2e251e;--red:#CE8819;--hi:#F75723;--acc-rgb:206,136,25;--on-acc:#000;--inv:#000;--hero:linear-gradient(160deg,#000 0%,#1d0d04 55%,#632609 100%);--hfg:#f7f2ec}
+#v-palpites[data-th=cc] .hero{border-bottom-color:#F75723}
+#v-palpites[data-th=cc] .hlogo{height:clamp(64px,13vw,110px);margin-bottom:6px}
+#v-palpites[data-th=cc] .ht small{color:#CE8819;opacity:1}
+#v-palpites[data-th=cc] .hp b,#v-palpites[data-th=cc] .hm b{color:#F75723}
+#v-palpites[data-th=cc] .sh{border-top-color:#CE8819}
+#v-palpites[data-th=cc] .rb,#v-palpites[data-th=cc] .tag.hit{background:#CE8819;color:#000;border-color:#CE8819}
+#v-palpites[data-th=cc] .cat[aria-pressed=true]{background:#CE8819;border-color:#CE8819;color:#000}
+#v-palpites[data-th=cc] .tab[aria-selected=true]{box-shadow:inset 0 -3px 0 #CE8819}
+#v-palpites[data-th=cc] .tab[aria-selected=true] b{color:#CE8819}
 dialog[data-th]{background:var(--pa);color:var(--ink)}
 dialog[data-th] .mb .x{color:var(--ink)}
 #v-palpites[data-th=bafta],dialog[data-th=bafta]{--bg:#141416;--pa:#1d1d20;--ink:#f2f2f2;--mut:#a7a9ad;--ln:#34343a;--red:#cfd3d9;--acc-rgb:207,211,217;--on-acc:#141416;--inv:#141416;--hero:linear-gradient(160deg,#08080a 0%,#26262c 100%);--hfg:#f2f2f2}
@@ -339,7 +347,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
   <a class="logo" href="#palpites"><b>Cine Piauí</b><small>Palpites do José Belchior</small></a>
   <div>
     <p>Palpites e textos de José Belchior. Cotações de comparação: Gold Derby.</p>
-    <p class="tm"><a href="https://www.themoviedb.org" rel="noopener" target="_blank"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="The Movie Database (TMDB)"></a><span>O Cine Piauí não é afiliado nem endossado pela Academy of Motion Picture Arts and Sciences. OSCAR®, OSCARS® e a logo do Oscar são marcas registradas da Academia. ©A.M.P.A.S.®<br>© 2026 Cine Piauí · <button class="top" id="totop">Voltar ao topo</button><br>Pôsteres: <a href="https://www.themoviedb.org" rel="noopener" target="_blank">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
+    <p class="tm"><a href="https://www.themoviedb.org" rel="noopener" target="_blank"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="The Movie Database (TMDB)"></a><span>O Cine Piauí não é afiliado nem endossado pela Academy of Motion Picture Arts and Sciences. OSCAR®, OSCARS® e a logo do Oscar são marcas registradas da Academia. ©A.M.P.A.S.® Também não tem ligação com a Critics Choice Association.<br>© 2026 Cine Piauí · <button class="top" id="totop">Voltar ao topo</button><br>Pôsteres: <a href="https://www.themoviedb.org" rel="noopener" target="_blank">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
   </div>
 </div></footer>
 <dialog id="dlg"><div class="mb" id="mb"></div></dialog>
@@ -452,9 +460,9 @@ function drawPalpites(){
   const G=getRows(a.id,key),rows=NOMS?NOMS.slice().sort((x,y)=>y.v-x.v||y.i-x.i):ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
   const s=status(a);
   $('#v-palpites').dataset.th=a.id;
-  $('#ht').innerHTML=a.id==='oscar'?`<picture><source srcset="a/oscars-logo-gold.webp" type="image/webp"><img class="hlogo" src="a/oscars-logo-gold.png" alt="Oscars" width="1000" height="205"></picture><small>2027 · ${esc(a.ed||'')}</small><span class="hl">OSCARS® ©A.M.P.A.S.®</span>`:`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
+  $('#ht').innerHTML=a.id==='oscar'?`<picture><source srcset="a/oscars-logo-gold.webp" type="image/webp"><img class="hlogo" src="a/oscars-logo-gold.png" alt="Oscars" width="1000" height="205"></picture><small>2027 · ${esc(a.ed||'')}</small><span class="hl">OSCARS® ©A.M.P.A.S.®</span>`:a.id==='cc'?`<img class="hlogo" src="a/critics-choice-logo-branco.svg" alt="Critics Choice Association" width="820" height="239"><small>2027 · ${esc(a.ed||'')}</small>`:`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
   const PL=placar(a.id);
-  $('#hm').innerHTML=OFICIAIS[a.id]?`Indicados anunciados em ${esc(fmt(OFICIAIS[a.id].anunciado||a.ind))} · Cerimônia em ${esc(fmt(a.cer))}`:`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}${a.info?` · ${esc(a.info)}`:''}`;
+  $('#hm').innerHTML=OFICIAIS[a.id]?`Indicados anunciados em ${esc(fmt(OFICIAIS[a.id].anunciado||a.ind))} · Cerimônia em ${esc(fmt(a.cer))}${a.info?` · ${esc(a.info)}`:''}`:`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}${a.info?` · ${esc(a.info)}`:''}`;
   $('#hp').innerHTML=PL?`Acertei <b>${PL.h} de ${PL.t}</b> indicados (${Math.round(PL.h/PL.t*100)}%)`:'';
   $('#big').textContent=st.cat;
   $('#meta').innerHTML=AC?(AC.fora?`Acertei ${AC.hits} dos ${AC.prev} que eu cotei. Não entra na conta geral, porque eu não cotei as ${AC.vagas} vagas.`:`Acertei <b>${AC.hits} de ${AC.vagas}</b> nesta categoria`):G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
