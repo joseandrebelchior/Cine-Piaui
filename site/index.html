@@ -221,6 +221,9 @@ dialog[data-th] .mb .x{color:var(--ink)}
 .fyc .d{margin-top:10px;font-size:15px}
 .fyc:hover .who b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .card:hover .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.tag.forte{color:var(--red);border-color:var(--red)}
+.tag.risco{border-style:dashed}
+#v-palpites[data-th=bafta] .tag.forte{color:#000;border-color:#D09705}
 .big small{font-size:.42em;font-weight:500;color:var(--mut);letter-spacing:0}
 /* borda do pôster: cor do prêmio pra quem está entre os indicados, cinza pra quem está fora */
 .card .pos{box-shadow:0 0 0 3px var(--bin,var(--red))}
@@ -507,6 +510,8 @@ const nums=(r,nom,short)=>`<span class="nums">${nom||!r.i?'':`<span>${short?'Ind
 let open=[];
 const remember=(r,lab,key)=>{open.push({r,lab,key});return open.length-1};
 
+/* etiqueta pela chance de indicação: 85% ou mais é palpite forte, abaixo de 50% é arriscado */
+const forca=r=>!r.i?'':r.i>=85?'<span class="tag forte">Palpite forte</span>':r.i<50?'<span class="tag risco">Palpite arriscado</span>':'';
 /* cartão de pôster/foto: mesmo tamanho dentro e fora dos indicados; a borda muda de cor (indicado ou fora) */
 function card(r,key,rank,out,extra){const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card ${out?'out':'in'}${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${rank}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc([...new Set([r.s,!PEOPLE.has(key)&&key!=='song'?studioOf(r.n):''].filter(Boolean))].join(' · '))}</span>${extra}</button>`}
 function drawPalpites(){
@@ -530,7 +535,7 @@ function drawPalpites(){
   $('#meta').innerHTML=AC?(AC.fora?`Acertei ${AC.hits} dos ${AC.prev} que eu cotei. Não entra na conta geral, porque eu não cotei as ${AC.vagas} vagas.`:`Acertei <b>${AC.hits} de ${AC.vagas}</b> nesta categoria`):G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
   $('#intro').textContent=!NOMS&&!G.real&&!G.rows.length?'Ainda não publiquei os meus palpites nesta categoria.':NOMS?(G.real?'Os indicados, em ordem de quem eu acho que tem mais chance de levar. Meu palpite de vencedor sai mais perto da cerimônia.':'Os indicados oficiais. Ainda não dei palpite nesta categoria.'):!G.real?'Ainda não publiquei os meus palpites nesta categoria. Os nomes e números abaixo são só de exemplo.':nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, do mais garantido ao que corre mais risco.`;
   $('#intro').classList.toggle('ex',!G.real&&!NOMS);
-  $('#grid').innerHTML=main.map((r,k)=>card(r,key,k+1,false,nums(r,nom)+(r.hit===true?'<span class="tag hit">✓ Acertei</span>':r.hit===false?'<span class="tag">Não previ</span>':''))).join('');
+  $('#grid').innerHTML=main.map((r,k)=>card(r,key,k+1,false,nums(r,nom)+(r.hit===true?'<span class="tag hit">✓ Acertei</span>':r.hit===false?'<span class="tag">Não previ</span>':'')+(nom?'':forca(r)))).join('');
   const MISS=AC?AC.miss:[];
   $('#fora').style.display=rest.length||MISS.length?'':'none';
   $('#fora h2').textContent=MISS.length?'Previ, mas ficaram de fora':'Correndo por fora';
