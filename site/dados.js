@@ -20,7 +20,7 @@ gcom:[['O Convite','Olivia Wilde',90,30],['Devoradores de Estrelas','Lord e Mill
 elenco:[['A Odisseia','Universal',90,30],['A Grande Estreia','A24',85,25],['Wild Horse Nine','Searchlight',85,20],['O Convite','A24',75,10],['A Bola Preta','Netflix',60,8],['Devoradores de Estrelas','Amazon MGM',50,5],['Duna: Parte Três','Warner Bros.',40,2]]
 };
 const PEOPLE=new Set(['direcao','ator','atriz','coator','coatriz','ator_drama','atriz_drama','ator_com','atriz_com']);
-const OSC=[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro Original','rorig'],['Roteiro Adaptado','radap'],['Filme Internacional','intl'],['Animação','anim'],['Documentário','doc'],['Efeitos Visuais','vfx'],['Maquiagem','make'],['Canção Original','song']];
+const OSC=[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro Original','rorig'],['Roteiro Adaptado','radap'],['Elenco','elenco'],['Filme Internacional','intl'],['Animação','anim'],['Documentário','doc'],['Fotografia','foto'],['Montagem','montagem'],['Design de Produção','prod'],['Figurino','figurino'],['Maquiagem e Penteado','make'],['Trilha Sonora','trilha'],['Canção Original','song'],['Som','som'],['Efeitos Visuais','vfx']];
 const AW=[
 {id:'oscar',nome:'Oscar',ed:'99ª cerimônia',ind:'2027-01-21',cer:'2027-03-14',vagas:5,fase:'cotados',cats:OSC},
 {id:'cc',nome:"Critics' Choice",ed:'32ª edição',info:'Às 21h de Brasília',ind:'2026-12-04',cer:'2027-01-03',vagas:6,fase:'cotados',cats:[['Melhor Filme','filme',10]].concat(OSC.slice(1,8),[['Elenco','elenco']])},
@@ -74,7 +74,7 @@ const WS={stream:'Streaming',digital:'Compra ou aluguel',cinema:'Nos cinemas',br
 const CAL=[['2026-12-04',"Critics' Choice anuncia os indicados",'A cerimônia é em 3 de janeiro.'],['2026-12-07','Globo de Ouro anuncia os indicados','A cerimônia é em 10 de janeiro.'],['2026-12-15','Oscar divulga as pré-listas','Efeitos visuais e outras categorias técnicas caem para os finalistas.'],['2027-01-03',"Cerimônia do Critics' Choice",''],['2027-01-07','BAFTA divulga a lista longa',''],['2027-01-10','Cerimônia do Globo de Ouro',''],['2027-01-19','BAFTA anuncia os indicados',''],['2027-01-21','Oscar anuncia os indicados',''],['2027-02-21','Cerimônia do BAFTA','Em Londres.'],['2027-02-28','Cerimônia do Actor Awards','O antigo SAG Awards, com transmissão pela Netflix. As indicações saem em janeiro.'],['2027-03-14','Cerimônia do Oscar','A 99ª edição.']];
 
 /* Distribuidora de cada filme, quando confirmada */
-const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features','Behemoth!':'Searchlight','Disclosure Day':'Universal','O Último Batedor de Carteiras':'Sony Pictures Classics'};
+const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features','Behemoth!':'Searchlight','Disclosure Day':'Universal','O Último Batedor de Carteiras':'Sony Pictures Classics','Wicker':'Black Bear','Godzilla Minus Zero':'GKIDS','Spider-Man: Brand New Day':'Sony Pictures'};
 
 /* Meus palpites publicados. O painel (/admin) salva por cima destes.
    Cada linha: n = nome, s = detalhe (direção ou filme), i = % indicação, v = % vitória, j = porquê, o = título original pro pôster */
@@ -113,6 +113,146 @@ const PALPITES={
       {n:'A Grande Estreia',s:'Jesse Eisenberg',i:77.67},
       {n:'Artificial',s:'Luca Guadagnino',i:42.31},
       {n:'I Play Rocky',s:'Peter Farrelly',i:32.79}
+    ]},
+    direcao:{upd:'2026-12-05',rows:[
+      {n:'Christopher Nolan',s:'A Odisseia',i:95.91},
+      {n:'Nathan Fielder e Lance Oppenheim',s:'Tudo Pode Ser Visto',i:80.1},
+      {n:'Javier Calvo e Javier Ambrossi',s:'A Bola Preta',i:94.71},
+      {n:'Olivia Wilde',s:'O Convite',i:72.76},
+      {n:'Denis Villeneuve',s:'Duna: Parte Três',i:35.85}
+    ]},
+    ator:{upd:'2026-12-05',rows:[
+      {n:'Andrew Scott',s:'Elsinore',i:91.54},
+      {n:'John Malkovich',s:'Wild Horse Nine',i:96.05},
+      {n:'Matt Damon',s:'A Odisseia',i:93.8},
+      {n:'Ryan Gosling',s:'Devoradores de Estrelas',i:62.65},
+      {n:'Anthony Ippolito',s:'I Play Rocky',i:32.56}
+    ]},
+    atriz:{upd:'2026-12-05',rows:[
+      {n:'Julianne Moore',s:'A Grande Estreia',i:95.74},
+      {n:'Olivia Wilde',s:'O Convite',i:91.95},
+      {n:'Inde Navarrette',s:'Obsessão',i:86.93},
+      {n:'Sandra Hüller',s:'Rose',i:74.48},
+      {n:'Jeon Do-yeon',s:'Possible Love',i:32.46}
+    ]},
+    coator:{upd:'2026-12-05',rows:[
+      {n:'Andrew Garfield',s:'Artificial',i:87.81},
+      {n:'Paul Giamatti',s:'A Grande Estreia',i:94.98},
+      {n:'Sam Rockwell',s:'Wild Horse Nine',i:90.32},
+      {n:'Guitarricadelafuente',s:'A Bola Preta',i:77.1},
+      {n:'Robert Pattinson',s:'A Odisseia',i:7.53}
+    ]},
+    coatriz:{upd:'2026-12-05',rows:[
+      {n:'Amanda Seyfried',s:'Tudo Pode Ser Visto',i:72.14},
+      {n:'Penélope Cruz',s:'O Convite',i:75.44},
+      {n:'Samantha Morton',s:'A Odisseia',i:88.56},
+      {n:'Anne Hathaway',s:'A Odisseia',i:93.68},
+      {n:'Tao Okamoto',s:'All of a Sudden',i:64.35}
+    ]},
+    rorig:{upd:'2026-12-05',rows:[
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:97.23},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:94.53},
+      {n:'Artificial',s:'Simon Rich',i:74.01},
+      {n:'Club Kid',s:'Jordan Firstman',i:59.43},
+      {n:'Obsessão',s:'Curry Barker',i:71.32}
+    ]},
+    radap:{upd:'2026-12-05',rows:[
+      {n:'O Convite',s:'Rashida Jones e Will McCormack',i:96.74},
+      {n:'A Bola Preta',s:'Ambrossi, Calvo e Conejero',i:98.08},
+      {n:'Devoradores de Estrelas',s:'Drew Goddard',i:89.4},
+      {n:'A Odisseia',s:'Christopher Nolan',i:94.74},
+      {n:'All of a Sudden',s:'Hamaguchi e Léa Le Dimna',i:75.38}
+    ]},
+    elenco:{upd:'2026-12-05',rows:[
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:96.81},
+      {n:'A Odisseia',s:'Christopher Nolan',i:95.6},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:86.11},
+      {n:'O Convite',s:'Olivia Wilde',i:48.58},
+      {n:'I Play Rocky',s:'Peter Farrelly',i:39.26}
+    ]},
+    intl:{upd:'2026-12-05',rows:[
+      {n:'A Bola Preta',s:'Espanha',i:96.9},
+      {n:'All of a Sudden',s:'Japão',i:94.99},
+      {n:'Possible Love',s:'Coreia do Sul',i:87.34},
+      {n:'Fjord',s:'Romênia',i:82.42},
+      {n:'Rose',s:'Áustria',i:49.64}
+    ]},
+    anim:{upd:'2026-12-05',rows:[
+      {n:'Wildwood',s:'Laika',i:97.62},
+      {n:'Toy Story 5',s:'Pixar',i:95.43},
+      {n:'Iron Boy',s:'Sony Pictures Classics',i:74.22},
+      {n:'Tangles',s:'IFC',i:65.37},
+      {n:'Ray Gunn',s:'Netflix',i:41.67}
+    ]},
+    doc:{upd:'2026-12-05',rows:[
+      {n:'Tudo Pode Ser Visto',s:'Fielder e Oppenheim',i:93.82},
+      {n:'Once Upon a Time in Harlem',s:'Neon',i:96.27},
+      {n:'NAZA',s:'Neon',i:96.67},
+      {n:'American Doctor',s:'Watermelon Pictures',i:78.43},
+      {n:'The History of Concrete',s:'John Wilson',i:13.63}
+    ]},
+    foto:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:97.31},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:95.83},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:92.68},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:77.11},
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:19.93}
+    ]},
+    montagem:{upd:'2026-12-05',rows:[
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:88.56},
+      {n:'A Odisseia',s:'Christopher Nolan',i:96.84},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:95.44},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:71.16},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:45.49}
+    ]},
+    prod:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:97.26},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:94.11},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:93.6},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:85.77},
+      {n:'Werwulf',s:'Robert Eggers',i:52.95}
+    ]},
+    figurino:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:96.58},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:89.93},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:94.68},
+      {n:'Sense and Sensibility',s:'Georgia Oakley',i:75.02},
+      {n:'Werwulf',s:'Robert Eggers',i:63.15}
+    ]},
+    make:{upd:'2026-12-05',rows:[
+      {n:'Werwulf',s:'Robert Eggers',i:93.6},
+      {n:'Digger',s:'Alejandro G. Iñárritu',i:88.17},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:82.83},
+      {n:'Wicker',s:'',i:69.45},
+      {n:'A Odisseia',s:'Christopher Nolan',i:93.5}
+    ]},
+    trilha:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Ludwig Göransson',i:97.17},
+      {n:'A Bola Preta',s:'Raül Refree',i:95.85},
+      {n:'Devoradores de Estrelas',s:'Daniel Pemberton',i:90.0},
+      {n:'Duna: Parte Três',s:'Hans Zimmer',i:73.58},
+      {n:'Tudo Pode Ser Visto',s:'',i:26.7}
+    ]},
+    song:{upd:'2026-12-05',rows:[
+      {n:'La Nieve',s:'A Bola Preta',i:97.53},
+      {n:'I Knew It, I Knew You',s:'Toy Story 5',i:90.21},
+      {n:'This City May Have Chewed Me Up',s:'A Grande Estreia',i:94.42},
+      {n:"When I'm Home",s:'A Odisseia',i:65.14},
+      {n:'Your God Is Sleeping',s:'Behemoth!',i:3.29}
+    ]},
+    som:{upd:'2026-12-05',rows:[
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:96.82},
+      {n:'A Odisseia',s:'Christopher Nolan',i:97.61},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:95.52},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:86.57},
+      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki',i:56.22}
+    ]},
+    vfx:{upd:'2026-12-05',rows:[
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:97.37},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:96.77},
+      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki',i:93.13},
+      {n:'Wildwood',s:'Travis Knight',i:69.49},
+      {n:'Spider-Man: Brand New Day',s:'Destin Daniel Cretton',i:7.98}
     ]}
   },
   /* Globo de Ouro: só chance de indicação por enquanto. Sem v, o site não mostra % de vitória. */
