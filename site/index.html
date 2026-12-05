@@ -19,6 +19,10 @@
 @font-face{font-family:'Roboto Condensed';font-weight:500;font-display:swap;src:url(a/roboto-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Roboto Condensed';font-weight:700;font-display:swap;src:url(a/roboto-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Roboto Condensed';font-weight:700;font-display:swap;src:url(a/roboto-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Outfit;font-weight:300;font-display:swap;src:url(a/outfit-latin-ext-300-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Outfit;font-weight:300;font-display:swap;src:url(a/outfit-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Outfit;font-weight:500;font-display:swap;src:url(a/outfit-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Outfit;font-weight:500;font-display:swap;src:url(a/outfit-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(a/jost-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(a/jost-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(a/jost-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -154,8 +158,21 @@ a{color:inherit}
 #v-palpites[data-th=cc] .tab[aria-selected=true] b{color:#CE8819}
 dialog[data-th]{background:var(--pa);color:var(--ink)}
 dialog[data-th] .mb .x{color:var(--ink)}
-#v-palpites[data-th=bafta],dialog[data-th=bafta]{--bg:#141416;--pa:#1d1d20;--ink:#f2f2f2;--mut:#a7a9ad;--ln:#34343a;--red:#cfd3d9;--acc-rgb:207,211,217;--on-acc:#141416;--inv:#141416;--hero:linear-gradient(160deg,#08080a 0%,#26262c 100%);--hfg:#f2f2f2}
-#v-palpites[data-th=aa],dialog[data-th=aa]{--bg:#0f2426;--pa:#163235;--ink:#eef4f2;--mut:#9db6b2;--ln:#25494c;--red:#d08a57;--acc-rgb:208,138,87;--on-acc:#0f2426;--inv:#0f2426;--hero:linear-gradient(160deg,#071517 0%,#1b3b3e 100%);--hfg:#eef4f2}
+/* BAFTA: guia de marca (set/2023). Preto, branco e o dourado BAFTA #D09705, com o branco como base. Títulos em caixa alta com espaço largo: no guia é GT Walsheim; aqui, Outfit, que é parecida e livre */
+#v-palpites[data-th=bafta],dialog[data-th=bafta]{--bg:#fff;--pa:#f6f6f6;--ink:#000;--mut:#5c5c5c;--ln:#e3e3e3;--red:#D09705;--hi:#000;--acc-rgb:208,151,5;--on-acc:#000;--inv:#fff;--hero:#000;--hfg:#fff}
+#v-palpites[data-th=bafta] .hlogo{height:clamp(56px,11vw,96px);margin-bottom:12px}
+#v-palpites[data-th=bafta] .ht small,#v-palpites[data-th=bafta] .hp,#v-palpites[data-th=bafta] .ph1 h1,#v-palpites[data-th=bafta] .sh,dialog[data-th=bafta] .mb h3,dialog[data-th=bafta] h4{font-family:Outfit,'Roboto Condensed',sans-serif;font-weight:300;letter-spacing:.12em}
+#v-palpites[data-th=bafta] .sh,#v-palpites[data-th=bafta] .hp,dialog[data-th=bafta] h4{font-weight:500}
+#v-palpites[data-th=bafta] .ht small{color:#fff;opacity:1}
+#v-palpites[data-th=bafta] .hp b,#v-palpites[data-th=bafta] .hm b{color:#D09705}
+#v-palpites[data-th=bafta] .sh{border-top-color:#D09705}
+#v-palpites[data-th=bafta] .rb,#v-palpites[data-th=bafta] .tag.hit{background:#D09705;color:#000;border-color:#D09705}
+#v-palpites[data-th=bafta] .meta b,#v-palpites[data-th=bafta] .rw .ct,#v-palpites[data-th=bafta] .tab[aria-selected=true] b,#v-palpites[data-th=bafta] .tab.live span,dialog[data-th=bafta] .lbl,dialog[data-th=bafta] .oscars h4{color:#000}
+#v-palpites[data-th=bafta] .tab[aria-selected=true]{box-shadow:inset 0 -3px 0 #D09705}
+/* Actor Awards: a logo oficial é preta e branca, então a aba também é */
+#v-palpites[data-th=aa],dialog[data-th=aa]{--bg:#fff;--pa:#f4f4f4;--ink:#000;--mut:#5c5c5c;--ln:#e0e0e0;--red:#000;--hi:#000;--acc-rgb:0,0,0;--on-acc:#fff;--inv:#fff;--hero:#fff;--hfg:#000}
+#v-palpites[data-th=aa] .hlogo{height:clamp(110px,24vw,180px);margin-bottom:10px}
+#v-palpites[data-th=aa] .ht small{color:#000;opacity:1}
 /* palpites */
 .cols{display:grid;gap:36px;padding-bottom:56px}
 @media(min-width:1060px){.cols{grid-template-columns:minmax(0,1fr) 310px;gap:48px}}
@@ -357,7 +374,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
   <a class="logo" href="#palpites"><b>Cine Piauí</b><small>Palpites do José Belchior</small></a>
   <div>
     <p>Palpites e textos de José Belchior. Cotações de comparação: Gold Derby.</p>
-    <p class="tm"><a href="https://www.themoviedb.org" rel="noopener" target="_blank"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="The Movie Database (TMDB)"></a><span>O Cine Piauí não é afiliado nem endossado pela Academy of Motion Picture Arts and Sciences. OSCAR®, OSCARS® e a logo do Oscar são marcas registradas da Academia. ©A.M.P.A.S.® Também não tem ligação com a Critics Choice Association nem com o Golden Globes.<br>© 2026 Cine Piauí · <button class="top" id="totop">Voltar ao topo</button><br>Pôsteres: <a href="https://www.themoviedb.org" rel="noopener" target="_blank">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
+    <p class="tm"><a href="https://www.themoviedb.org" rel="noopener" target="_blank"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="The Movie Database (TMDB)"></a><span>O Cine Piauí não é afiliado nem endossado pela Academy of Motion Picture Arts and Sciences. OSCAR®, OSCARS® e a logo do Oscar são marcas registradas da Academia. ©A.M.P.A.S.® Também não tem ligação com a Critics Choice Association, o Golden Globes, o BAFTA ou o SAG-AFTRA.<br>© 2026 Cine Piauí · <button class="top" id="totop">Voltar ao topo</button><br>Pôsteres: <a href="https://www.themoviedb.org" rel="noopener" target="_blank">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
   </div>
 </div></footer>
 <dialog id="dlg"><div class="mb" id="mb"></div></dialog>
@@ -470,7 +487,7 @@ function drawPalpites(){
   const G=getRows(a.id,key),rows=NOMS?NOMS.slice().sort((x,y)=>y.v-x.v||y.i-x.i):ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
   const s=status(a);
   $('#v-palpites').dataset.th=a.id;
-  $('#ht').innerHTML=a.id==='oscar'?`<picture><source srcset="a/oscars-logo-gold.webp" type="image/webp"><img class="hlogo" src="a/oscars-logo-gold.png" alt="Oscars" width="1000" height="205"></picture><small>2027 · ${esc(a.ed||'')}</small><span class="hl">OSCARS® ©A.M.P.A.S.®</span>`:a.id==='gg'?`<picture><source srcset="a/golden-globes-logo.webp" type="image/webp"><img class="hlogo" src="a/golden-globes-logo.png" alt="Golden Globes" width="1000" height="428"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='cc'?`<img class="hlogo" src="a/critics-choice-logo-branco.svg" alt="Critics Choice Association" width="820" height="239"><small>2027 · ${esc(a.ed||'')}</small>`:`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
+  $('#ht').innerHTML=a.id==='oscar'?`<picture><source srcset="a/oscars-logo-gold.webp" type="image/webp"><img class="hlogo" src="a/oscars-logo-gold.png" alt="Oscars" width="1000" height="205"></picture><small>2027 · ${esc(a.ed||'')}</small><span class="hl">OSCARS® ©A.M.P.A.S.®</span>`:a.id==='bafta'?`<picture><source srcset="a/bafta-logo.webp" type="image/webp"><img class="hlogo" src="a/bafta-logo.png" alt="BAFTA" width="1200" height="374"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='aa'?`<picture><source srcset="a/actor-awards-logo-preto.webp" type="image/webp"><img class="hlogo" src="a/actor-awards-logo-preto.png" alt="The Actor Awards" width="1200" height="682"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='gg'?`<picture><source srcset="a/golden-globes-logo.webp" type="image/webp"><img class="hlogo" src="a/golden-globes-logo.png" alt="Golden Globes" width="1000" height="428"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='cc'?`<img class="hlogo" src="a/critics-choice-logo-branco.svg" alt="Critics Choice Association" width="820" height="239"><small>2027 · ${esc(a.ed||'')}</small>`:`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
   const PL=placar(a.id);
   $('#hm').innerHTML=OFICIAIS[a.id]?`Indicados anunciados em ${esc(fmt(OFICIAIS[a.id].anunciado||a.ind))} · Cerimônia em ${esc(fmt(a.cer))}${a.info?` · ${esc(a.info)}`:''}`:`${s.live?`<b>${esc(s.t)}</b>`:esc(s.t)} · Cerimônia em ${esc(fmt(a.cer))}${a.info?` · ${esc(a.info)}`:''}`;
   $('#hp').innerHTML=PL?`Acertei <b>${PL.h} de ${PL.t}</b> indicados (${Math.round(PL.h/PL.t*100)}%)`:'';
