@@ -123,7 +123,9 @@ async function put(path,body){
 }
 
 /* ---------- o que o site já conhece: diretor de cada filme e filme de cada pessoa ---------- */
-const PEOPLE_KEYS=new Set(['direcao','ator','atriz','coator','coatriz']);
+const PEOPLE_KEYS=new Set(['direcao','ator','atriz','coator','coatriz','ator_drama','atriz_drama','ator_com','atriz_com']);
+/* lista inicial pras categorias que não têm nomes de exemplo próprios */
+const STARTER={ator_drama:'ator',ator_com:'ator',atriz_drama:'atriz',atriz_com:'atriz',roteiro:'rorig'};
 const FIDX=F.map(f=>({f,keys:[norm(f.t),norm(f.o)].filter(Boolean)}));
 const findFilm=t=>{const k=norm(t);if(!k)return null;const ex=FIDX.find(x=>x.keys.includes(k));if(ex)return ex.f;const w=k.split(' ');const c=FIDX.filter(x=>x.keys.some(kk=>{const s=kk.split(' ');return w.every(p=>s.includes(p))}));return c.length===1?c[0].f:null};
 const KNOWN={};
@@ -157,7 +159,7 @@ function loadRows(){
   const a=awObj(),c=curCat(),s=saved(a.id,c[1]),of=oficial(a.id,c[1]);
   if(of){const mine=s&&s.rows?s.rows:[];rows=of.map(([n,d])=>{const m=findMine(mine,c[1],n,d);return {n:m?m.n:n,s:c[1]==='filme'&&m&&m.s?m.s:d,i:m?m.i:0,v:m?m.v:'',j:m?m.j||'':'',o:m?m.o||'':'',ok:true}});starter=false;return}
   if(s&&s.rows&&s.rows.length){rows=s.rows.map(r=>({...r}));starter=false}
-  else{rows=(P[c[1]]||[]).map(r=>({n:r[0],s:r[1],i:'',v:''}));starter=true}
+  else{rows=(P[c[1]]||P[STARTER[c[1]]]||[]).map(r=>({n:r[0],s:r[1],i:'',v:''}));starter=rows.length>0}
 }
 function commit(){
   const a=awObj(),c=curCat();
@@ -222,7 +224,7 @@ function drawPalpites(){
 let fotos={},soFalta=false,ftimer=null,carOv={},ctimer=null;
 const splitNames=n=>String(n||'').split(/\s*,\s*|\s+(?:e|and|&)\s+/).map(s=>s.trim()).filter(Boolean);
 const carOf=n=>carOv[n]||CARREIRA[n]||null;
-const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante'};
+const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante',ator_drama:'Ator (drama)',atriz_drama:'Atriz (drama)',ator_com:'Ator (comédia)',atriz_com:'Atriz (comédia)'};
 function peopleList(){
   const people=new Map();
   const addP=(nome,cat,film,dupla)=>{const e=people.get(nome)||{cats:[],films:[],dupla:''};if(!e.cats.includes(cat))e.cats.push(cat);if(film&&!e.films.includes(film))e.films.push(film);if(dupla)e.dupla=dupla;people.set(nome,e)};

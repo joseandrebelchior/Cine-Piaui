@@ -19,14 +19,14 @@ gdrama:[['A Odisseia','Christopher Nolan',97,40],['A Bola Preta','Calvo e Ambros
 gcom:[['O Convite','Olivia Wilde',90,30],['Devoradores de Estrelas','Lord e Miller',78,20],['A Grande Estreia','Jesse Eisenberg',70,15],['Obsessão','Curry Barker',58,10],['Artificial','Luca Guadagnino',50,12],['I Play Rocky','Peter Farrelly',44,8],['Digger','Alejandro G. Iñárritu',17,2]],
 elenco:[['A Odisseia','Universal',90,30],['A Grande Estreia','A24',85,25],['Wild Horse Nine','Searchlight',85,20],['O Convite','A24',75,10],['A Bola Preta','Netflix',60,8],['Devoradores de Estrelas','Amazon MGM',50,5],['Duna: Parte Três','Warner Bros.',40,2]]
 };
-const PEOPLE=new Set(['direcao','ator','atriz','coator','coatriz']);
+const PEOPLE=new Set(['direcao','ator','atriz','coator','coatriz','ator_drama','atriz_drama','ator_com','atriz_com']);
 const OSC=[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro Original','rorig'],['Roteiro Adaptado','radap'],['Filme Internacional','intl'],['Animação','anim'],['Documentário','doc'],['Efeitos Visuais','vfx'],['Maquiagem','make'],['Canção Original','song']];
 const AW=[
 {id:'oscar',nome:'Oscar',ed:'99ª cerimônia',ind:'2027-01-21',cer:'2027-03-14',vagas:5,fase:'cotados',cats:OSC},
 {id:'cc',nome:"Critics' Choice",ind:'2026-12-04',cer:'2027-01-03',vagas:6,fase:'cotados',cats:[['Melhor Filme','filme',10]].concat(OSC.slice(1,8),[['Elenco','elenco']])},
-{id:'gg',nome:'Globo de Ouro',ind:'2026-12-07',cer:'2027-01-10',vagas:6,fase:'cotados',cats:[['Filme Drama','gdrama'],['Filme Comédia','gcom'],['Direção','direcao'],['Roteiro','rorig'],['Língua Não Inglesa','intl'],['Animação','anim']],note:'Tudo Pode Ser Visto não pode concorrer no Globo de Ouro.'},
-{id:'bafta',nome:'BAFTA',ind:'2027-01-19',cer:'2027-02-21',vagas:5,fase:'cotados',cats:[['Melhor Filme','filme',5]].concat(OSC.slice(1,11)),note:'A lista longa do BAFTA sai em 7 de janeiro.'},
-{id:'aa',nome:'Actor Awards',ind:null,indTxt:'janeiro',cer:'2027-02-28',vagas:5,fase:'cotados',cats:[['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Elenco','elenco']],note:'É o antigo SAG Awards. A data das indicações ainda não saiu.'}];
+{id:'gg',nome:'Globo de Ouro',ed:'84ª cerimônia',ind:'2026-12-07',cer:'2027-01-10',vagas:6,fase:'cotados',info:'Apresentação de Nikki Glaser',cats:[['Filme Drama','gdrama'],['Filme Comédia ou Musical','gcom'],['Direção','direcao'],['Ator Drama','ator_drama'],['Atriz Drama','atriz_drama'],['Ator Comédia ou Musical','ator_com'],['Atriz Comédia ou Musical','atriz_com'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro','roteiro'],['Língua Não Inglesa','intl'],['Animação','anim'],['Trilha Sonora','trilha'],['Canção Original','song'],['Bilheteria','bilheteria',8]],note:'Tudo Pode Ser Visto não pode concorrer no Globo de Ouro.'},
+{id:'bafta',nome:'BAFTA',ed:'80ª edição',ind:'2027-01-19',cer:'2027-02-21',vagas:5,fase:'cotados',info:'Em Londres',cats:[['Melhor Filme','filme',5],['Filme Britânico','brit',10],['Direção','direcao',6],['Ator','ator',6],['Atriz','atriz',6],['Ator Coadjuvante','coator',6],['Atriz Coadjuvante','coatriz',6],['Roteiro Original','rorig',5],['Roteiro Adaptado','radap',5],['Língua Não Inglesa','intl',5],['Animação','anim',3],['Documentário','doc',5],['Elenco','elenco',5]],note:'A lista longa do BAFTA sai em 7 de janeiro.'},
+{id:'aa',nome:'Actor Awards',ed:'33ª edição',ind:null,indTxt:'janeiro',cer:'2027-02-28',vagas:5,fase:'cotados',info:'Ao vivo na Netflix, às 22h de Brasília',cats:[['Elenco','elenco'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Dublês','dubles']],note:'É o antigo SAG Awards. A data das indicações ainda não saiu.'}];
 const AWm=Object.fromEntries(AW.map(a=>[a.id,a]));
 const GD=[['A Odisseia',96.6],['A Bola Preta',95.9],['Wild Horse Nine',94.8],['Tudo Pode Ser Visto',92.3],['Devoradores de Estrelas',91.8],['A Grande Estreia',90,1],['O Convite',89,1],['Duna: Parte Três',88.8],['All of a Sudden',50,1],['Artificial',45,1],['Obsessão',40.7],['I Play Rocky',24.2],['Elsinore',13.3],['Fjord',12],['Digger',8.2],['Possible Love',6.8],['Club Kid',5.6],['Wildwood',4.2],['A Terra do Meu Pai',2.2],['Being Heumann',2,1]];
 /* Filmes: título no Brasil, original, direção, categorias, situação, detalhe, link do pôster */
@@ -151,3 +151,6 @@ const PREVISTOS={
     elenco:[['A Odisseia'],['A Bola Preta'],['Wild Horse Nine'],['I Play Rocky']]
   }
 };
+
+/* Carreira: indicada a Atriz Coadjuvante por Hotel Ruanda (2005) */
+CARREIRA['Sophie Okonedo']=[1,0];
