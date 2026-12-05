@@ -247,6 +247,7 @@ dialog[data-th] .mb .x{color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden;margin-top:12px}
 .seg button{border:0;background:var(--pa);min-height:40px;padding:0 14px;cursor:pointer;font-weight:500;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:disabled{color:var(--mut);cursor:default;text-decoration:line-through}
 .tl{max-width:820px;margin-top:10px}
 .tl .rw{grid-template-columns:30px 56px minmax(0,1fr) auto;padding:12px 0}
 .tl .rw .tx b{font-size:20px}
@@ -541,11 +542,13 @@ const TC=[['Melhor Filme','filme'],['Direção','direcao'],['Ator','ator'],['Atr
 let topen=[];
 function drawThermo(){
   $('#tcats').innerHTML=TC.map(c=>`<button class="cat" data-tc="${c[1]}" aria-pressed="${c[1]===st.tcat}">${c[0]}</button>`).join('');
-  document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===st.tm));
-  const G=getRows('oscar',st.tcat),rows=G.rows.slice().sort((a,b)=>st.tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
-  $('#tnote').textContent=G.real?'':'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.';
+  /* sem % de vitória na categoria, o termômetro fica só na chance de indicação */
+  const G=getRows('oscar',st.tcat),temV=G.rows.some(r=>r.v!=null),tm=temV?st.tm:'i';
+  document.querySelectorAll('[data-tm]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tm===tm);if(b.dataset.tm==='v')b.disabled=!temV});
+  const rows=G.rows.slice().sort((a,b)=>tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
+  $('#tnote').textContent=!G.real?'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.':temV?'':'Por enquanto só dei chance de indicação nesta categoria. A de vitória vem depois.';
   topen=rows;
-  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(st.tm==='v'?r.v:r.i)}</span></button></li>`).join('');
+  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(tm==='v'?r.v:r.i)}</span></button></li>`).join('');
   $('#gdl').innerHTML=GD.map((g,k)=>`<li><span class="n">${k+1}</span><b>${esc(g[0])}</b><span class="p">${g[2]?'~':''}${String(g[1]).replace('.',',')}%</span></li>`).join('');
   hydrate();
 }

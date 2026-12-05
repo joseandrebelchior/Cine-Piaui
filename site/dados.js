@@ -100,6 +100,21 @@ const PALPITES={
       {n:'Digger',s:'Alejandro G. Iñárritu',i:8,v:0}
     ]}
   },
+  /* Oscar: prévia de 5/dez, só chance de indicação por enquanto */
+  oscar:{
+    filme:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:96.83},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:96.15},
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:93.25},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:95.14},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:84.95},
+      {n:'O Convite',s:'Olivia Wilde',i:91.57},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:93.18},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:77.67},
+      {n:'Artificial',s:'Luca Guadagnino',i:42.31},
+      {n:'I Play Rocky',s:'Peter Farrelly',i:32.79}
+    ]}
+  },
   /* Globo de Ouro: só chance de indicação por enquanto. Sem v, o site não mostra % de vitória. */
   gg:{
     gdrama:{upd:'2026-12-05',rows:[
