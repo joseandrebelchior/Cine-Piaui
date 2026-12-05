@@ -518,6 +518,8 @@ function drawPalpites(){
   const cat=a.cats.find(c=>c[0]===st.cat),key=cat[1],slots=cat[2]||a.vagas;
   const NOMS=nominees(a.id,key),AC=acertos(a.id,key);
   const G=getRows(a.id,key),rows=NOMS?NOMS.slice().sort((x,y)=>y.v-x.v||y.i-x.i):ordered(G.rows,nom),main=nom?rows:rows.slice(0,slots),rest=nom?[]:rows.slice(slots);
+  /* os indicados (top 5 ou 10) saem da chance de indicação, mas aparecem na ordem da chance de vitória */
+  if(!nom)main.sort((x,y)=>(y.v??-1)-(x.v??-1)||y.i-x.i);
   const s=status(a);
   $('#v-palpites').dataset.th=a.id;
   $('#ht').innerHTML=a.id==='oscar'?`<picture><source srcset="a/oscars-logo-gold.webp" type="image/webp"><img class="hlogo" src="a/oscars-logo-gold.png" alt="Oscars" width="1000" height="205"></picture><small>2027 · ${esc(a.ed||'')}</small><span class="hl">OSCARS® ©A.M.P.A.S.®</span>`:a.id==='bafta'?`<picture><source srcset="a/bafta-logo.webp" type="image/webp"><img class="hlogo" src="a/bafta-logo.png" alt="BAFTA" width="1200" height="374"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='aa'?`<picture><source srcset="a/actor-awards-logo-preto.webp" type="image/webp"><img class="hlogo" src="a/actor-awards-logo-preto.png" alt="The Actor Awards" width="1200" height="682"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='gg'?`<picture><source srcset="a/golden-globes-logo.webp" type="image/webp"><img class="hlogo" src="a/golden-globes-logo.png" alt="Golden Globes" width="1000" height="428"></picture><small>2027 · ${esc(a.ed||'')}</small>`:a.id==='cc'?`<img class="hlogo" src="a/critics-choice-logo-branco.svg" alt="Critics Choice Association" width="820" height="239"><small>2027 · ${esc(a.ed||'')}</small>`:`${esc(a.nome)} 2027${a.ed?`<small>${esc(a.ed)}</small>`:''}`;
