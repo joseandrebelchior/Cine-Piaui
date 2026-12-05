@@ -221,6 +221,13 @@ dialog[data-th] .mb .x{color:var(--ink)}
 .fyc .d{margin-top:10px;font-size:15px}
 .fyc:hover .who b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .card:hover .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.big small{font-size:.42em;font-weight:500;color:var(--mut);letter-spacing:0}
+/* borda do pôster: cor do prêmio pra quem está entre os indicados, cinza pra quem está fora */
+.card .pos{box-shadow:0 0 0 3px var(--bin,var(--red))}
+.card.out .pos{box-shadow:0 0 0 3px var(--bout,#b8b0a4)}
+#v-palpites .card.out .rb,#v-palpites[data-th] .card.out .rb{background:var(--bout,#b8b0a4);color:#fff}
+#v-palpites[data-th=oscar],#v-palpites[data-th=cc],#v-palpites[data-th=gg]{--bout:#5e5e5e}
+#v-palpites[data-th=bafta],#v-palpites[data-th=aa]{--bout:#bdbdbd}
 .awn{font-size:15px;color:var(--mut);margin-top:22px}
 .awn:empty{display:none}
 .fora{margin-top:40px}
@@ -359,7 +366,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
         <header class="ph1"><h1 id="big"></h1><p class="meta" id="meta"></p><p class="intro" id="intro"></p></header>
         <div class="grid" id="grid"></div>
         <p class="awn" id="awn"></p>
-        <section class="fora" id="fora"><h2 class="sh">Correndo por fora</h2><p class="sub">Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.</p><ol class="rows" id="fgrid"></ol></section>
+        <section class="fora" id="fora"><h2 class="sh">Correndo por fora</h2><p class="sub">Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.</p><div class="grid" id="fgrid"></div></section>
       </div>
       <aside class="side"><h2 class="sh" id="tkh"></h2><p class="sub" id="tksub"></p><ol class="rows" id="tkr"></ol></aside>
     </div>
@@ -500,6 +507,8 @@ const nums=(r,nom,short)=>`<span class="nums">${nom||!r.i?'':`<span>${short?'Ind
 let open=[];
 const remember=(r,lab,key)=>{open.push({r,lab,key});return open.length-1};
 
+/* cartão de pôster/foto: mesmo tamanho dentro e fora dos indicados; a borda muda de cor (indicado ou fora) */
+function card(r,key,rank,out,extra){const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card ${out?'out':'in'}${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${rank}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc([...new Set([r.s,!PEOPLE.has(key)&&key!=='song'?studioOf(r.n):''].filter(Boolean))].join(' · '))}</span>${extra}</button>`}
 function drawPalpites(){
   open=[];
   const a=AWm[st.aw],nom=faseOf(a)==='indicados';
@@ -519,14 +528,14 @@ function drawPalpites(){
   $('#meta').innerHTML=AC?(AC.fora?`Acertei ${AC.hits} dos ${AC.prev} que eu cotei. Não entra na conta geral, porque eu não cotei as ${AC.vagas} vagas.`:`Acertei <b>${AC.hits} de ${AC.vagas}</b> nesta categoria`):G.real&&G.upd?`Atualizado em ${fmtLong(G.upd)}`:'';
   $('#intro').textContent=!NOMS&&!G.real&&!G.rows.length?'Ainda não publiquei os meus palpites nesta categoria.':NOMS?(G.real?'Os indicados, em ordem de quem eu acho que tem mais chance de levar. Meu palpite de vencedor sai mais perto da cerimônia.':'Os indicados oficiais. Ainda não dei palpite nesta categoria.'):!G.real?'Ainda não publiquei os meus palpites nesta categoria. Os nomes e números abaixo são só de exemplo.':nom?'Os indicados, em ordem de quem eu acho que tem mais chance de levar.':`Meus ${main.length} indicados, do mais garantido ao que corre mais risco.`;
   $('#intro').classList.toggle('ex',!G.real&&!NOMS);
-  $('#grid').innerHTML=main.map((r,k)=>{const pic=imgOf(key,r),fyc=PEOPLE.has(key)&&!pic;return `<button class="card${fyc?' fyc':''}" data-o="${remember(r,st.cat,key)}"><span class="pw">${poster(pic,filmOf(key,r))}${fyc?`<span class="who"><b>${esc(r.n)}</b></span>`:''}<span class="rb">${k+1}</span></span>${fyc?'':`<span class="t">${esc(r.n)}</span>`}<span class="d">${fyc?'em ':''}${esc([...new Set([r.s,!PEOPLE.has(key)&&key!=='song'?studioOf(r.n):''].filter(Boolean))].join(' · '))}</span>${nums(r,nom)}${r.hit===true?'<span class="tag hit">✓ Acertei</span>':r.hit===false?'<span class="tag">Não previ</span>':''}</button>`}).join('');
+  $('#grid').innerHTML=main.map((r,k)=>card(r,key,k+1,false,nums(r,nom)+(r.hit===true?'<span class="tag hit">✓ Acertei</span>':r.hit===false?'<span class="tag">Não previ</span>':''))).join('');
   const MISS=AC?AC.miss:[];
   $('#fora').style.display=rest.length||MISS.length?'':'none';
   $('#fora h2').textContent=MISS.length?'Previ, mas ficaram de fora':'Correndo por fora';
   $('#fora .sub').textContent=MISS.length?'Estavam nos meus indicados e não entraram.':'Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.';
-  if(MISS.length){const mine=G.real?G.rows:[];$('#fgrid').innerHTML=MISS.map(p=>{const m=findMine(mine,key,p[0],p[1])||{n:p[0],s:p[1]||'',i:0,v:0,j:'',img:''};return `<li><button class="rw miss" data-o="${remember(m,st.cat,key)}"><span class="n">✗</span>${poster(imgOf(key,m),filmOf(key,m))}<span class="tx"><b>${esc(m.n)}</b><em>${esc(m.s)}</em></span><span class="nums"><span>Ind.<b>${pct(m.i)}</b></span></span></button></li>`}).join('')}
+  if(MISS.length){const mine=G.real?G.rows:[];$('#fgrid').innerHTML=MISS.map(p=>{const m=findMine(mine,key,p[0],p[1])||{n:p[0],s:p[1]||'',i:0,v:null,j:'',img:''};return card(m,key,'✗',true,'<span class="tag">Ficou de fora</span>')}).join('')}
   else
-  $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span></button></li>`).join('');  /* quem está fora dos meus indicados aparece sem porcentagem */
+  $('#fgrid').innerHTML=rest.map((r,k)=>card(r,key,slots+k+1,true,'')).join('');  /* quem está fora dos meus indicados aparece sem porcentagem */
   $('#awn').textContent=a.note||'';
   const reais=a.cats.filter(c=>getRows(a.id,c[1]).real),lista=reais.length?reais:a.cats;
   const favOf=c=>{const ns=nominees(a.id,c[1]);return ns?ns.slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0]:fav(getRows(a.id,c[1]).rows,nom)};
@@ -534,7 +543,7 @@ function drawPalpites(){
   const favs=lista.map(c=>[c,favOf(c)]),semV=favs.some(x=>x[1])&&favs.every(x=>!x[1]||x[1].v==null);
   $('#tkh').textContent=semV?`Os mais garantidos no ${a.nome}`:`Quem eu acho que leva o ${a.nome}`;
   $('#tksub').textContent=semV?'Quem eu acho que tem mais chance de ser indicado em cada categoria. O palpite de vencedor vem depois das indicações.':reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
-  $('#tkr').innerHTML=favs.map(([c,r])=>{if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(semV?r.i:r.v)}</span></button></li>`}).join('');
+  $('#tkr').innerHTML=favs.map(([c,r])=>{if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${semV?pct(r.i):r.v==null?`${pct(r.i)}<small> ind.</small>`:pct(r.v)}</span></button></li>`}).join('');
   hydrate();
 }
 

@@ -125,7 +125,7 @@ async function put(path,body){
 }
 
 /* ---------- o que o site já conhece: diretor de cada filme e filme de cada pessoa ---------- */
-const PEOPLE_KEYS=new Set(['direcao','ator','atriz','coator','coatriz','ator_drama','atriz_drama','ator_com','atriz_com']);
+const PEOPLE_KEYS=new Set(['direcao','ator','atriz','coator','coatriz','ator_drama','atriz_drama','ator_com','atriz_com','jovem']);
 /* lista inicial pras categorias que não têm nomes de exemplo próprios */
 const STARTER={ator_drama:'ator',ator_com:'ator',atriz_drama:'atriz',atriz_com:'atriz',roteiro:'rorig'};
 const FIDX=F.map(f=>({f,keys:[norm(f.t),norm(f.o)].filter(Boolean)}));
@@ -226,13 +226,15 @@ function drawPalpites(){
 let fotos={},soFalta=false,ftimer=null,carOv={},ctimer=null;
 const splitNames=n=>String(n||'').split(/\s*,\s*|\s+(?:e|and|&)\s+/).map(s=>s.trim()).filter(Boolean);
 const carOf=n=>carOv[n]||CARREIRA[n]||null;
-const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante',ator_drama:'Ator (drama)',atriz_drama:'Atriz (drama)',ator_com:'Ator (comédia)',atriz_com:'Atriz (comédia)'};
+const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante',ator_drama:'Ator (drama)',atriz_drama:'Atriz (drama)',ator_com:'Ator (comédia)',atriz_com:'Atriz (comédia)',jovem:'Jovem ator ou atriz'};
 function peopleList(){
   const people=new Map();
   const addP=(nome,cat,film,dupla)=>{const e=people.get(nome)||{cats:[],films:[],dupla:''};if(!e.cats.includes(cat))e.cats.push(cat);if(film&&!e.films.includes(film))e.films.push(film);if(dupla)e.dupla=dupla;people.set(nome,e)};
   const take=(k,n,s)=>{const ns=splitNames(n);for(const nome of ns)addP(nome,LAB[k],s,ns.length>1?n:'')};
   for(const k of Object.keys(LAB))for(const r of (P[k]||[]))take(k,r[0],r[1]);
   for(const src of [PALPITES,pv])for(const aw of Object.values(src||{}))if(aw&&typeof aw==='object')for(const k of Object.keys(LAB)){const c=aw[k];if(c&&c.rows)for(const r of c.rows)take(k,r.n,r.s)}
+  /* indicados oficiais também entram, pra dar pra colar a foto de quem eu não cotei */
+  for(const aw of Object.values(OFICIAIS||{}))for(const k of Object.keys(LAB))for(const r of (aw[k]||[]))take(k,r[0],r[1]);
   return people;
 }
 const okLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(u);
