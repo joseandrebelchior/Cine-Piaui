@@ -353,7 +353,7 @@ const pct=n=>!n?'0%':n<1?'<1%':Math.round(n)+'%';
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=s=>pd(s).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
 const today=new Date();today.setHours(0,0,0,0);
-const UPD='4 de dezembro de 2026';
+const UPD='5 de dezembro de 2026';
 const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const J='';
 const PAL=['#5b2b54','#1f4a63','#7a2e24','#2f5a3c','#7a5a1c','#3c3f4a','#7d2440','#1f5550','#5a3a22','#2f3f6e'];
@@ -407,7 +407,7 @@ const findMine=(rows,key,n,s)=>rows.find(r=>sameEntry(key,r.n,r.s,n,s))||(FILMKE
 function nominees(aid,key){
   const of=OFICIAIS[aid]&&OFICIAIS[aid][key];if(!of)return null;
   const G=getRows(aid,key),mine=G.real?G.rows:[],prev=(PREVISTOS[aid]&&PREVISTOS[aid][key])||null;
-  return of.map(([n,s])=>{const m=findMine(mine,key,n,s);return {n:m?m.n:n,s:key==='filme'&&m&&m.s?m.s:s,i:m?m.i:0,v:m?m.v:0,j:m?m.j:'',o:m?m.o:'',img:'',ok:true,hit:prev?prev.some(p=>sameEntry(key,p[0],p[1],n,s)):null}});
+  return of.map(([n,s])=>{const m=findMine(mine,key,n,s);return {n:m?m.n:n,s:key==='filme'&&m&&m.s?m.s:s,i:m?m.i:0,v:m?m.v:(mine.some(r=>r.v!=null)?0:null),j:m?m.j:'',o:m?m.o:'',img:'',ok:true,hit:prev?prev.some(p=>sameEntry(key,p[0],p[1],n,s)):null}});
 }
 function acertos(aid,key){
   const of=OFICIAIS[aid]&&OFICIAIS[aid][key],prev=PREVISTOS[aid]&&PREVISTOS[aid][key];if(!of||!prev)return null;
@@ -422,7 +422,7 @@ function placar(aid){
   return t?{h,t}:null;
 }
 const row=r=>({n:r[0],s:r[1],i:r[2],v:r[3],j:r[4]||J,img:r[5]||'',ok:r[6]});
-const fromObj=r=>({n:r.n,s:r.s||'',i:+r.i||0,v:+r.v||0,j:r.j||'',img:'',ok:!!r.ok,o:r.o||''});
+const fromObj=r=>({n:r.n,s:r.s||'',i:+r.i||0,v:r.v==null||r.v===''?null:+r.v||0,j:r.j||'',img:'',ok:!!r.ok,o:r.o||''});
 const getRows=(aid,key)=>{const p=pal(aid,key);return p&&p.rows&&p.rows.length?{rows:p.rows.map(fromObj),real:true,upd:p.upd}:{rows:(P[key]||[]).map(row),real:false}};
 /* antes das indicações: ordem de chance de indicação (empate fica na ordem que eu escrevi); depois: chance de vitória */
 const ordered=(rows,nom)=>nom?rows.filter(r=>r.ok).sort((x,y)=>y.v-x.v||y.i-x.i):rows.slice().sort((x,y)=>y.i-x.i);
@@ -437,7 +437,7 @@ const status=a=>{
   if(today<n)return{t:'Indicações em '+fmt(a.ind),live:false};
   return{t:'Cerimônia em '+fmt(a.cer),live:true};
 };
-const nums=(r,nom,short)=>`<span class="nums">${nom?'':`<span>${short?'Ind.':'Indicação'}<b>${pct(r.i)}</b></span>`}<span class="v">${short?'Vit.':'Vitória'}<b>${pct(r.v)}</b></span></span>`;
+const nums=(r,nom,short)=>`<span class="nums">${nom?'':`<span>${short?'Ind.':'Indicação'}<b>${pct(r.i)}</b></span>`}${r.v==null?'':`<span class="v">${short?'Vit.':'Vitória'}<b>${pct(r.v)}</b></span>`}</span>`;
 let open=[];
 const remember=(r,lab,key)=>{open.push({r,lab,key});return open.length-1};
 
@@ -469,11 +469,13 @@ function drawPalpites(){
   else
   $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
   $('#awn').textContent=a.note||'';
-  $('#tkh').textContent=`Quem eu acho que leva o ${a.nome}`;
   const reais=a.cats.filter(c=>getRows(a.id,c[1]).real),lista=reais.length?reais:a.cats;
   const favOf=c=>{const ns=nominees(a.id,c[1]);return ns?ns.slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0]:fav(getRows(a.id,c[1]).rows,nom)};
-  $('#tksub').textContent=reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
-  $('#tkr').innerHTML=lista.map(c=>{const r=favOf(c);if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(r.v)}</span></button></li>`}).join('');
+  /* sem % de vitória ainda (antes das indicações), a lateral mostra o mais garantido de cada categoria */
+  const favs=lista.map(c=>[c,favOf(c)]),semV=favs.some(x=>x[1])&&favs.every(x=>!x[1]||x[1].v==null);
+  $('#tkh').textContent=semV?`Os mais garantidos no ${a.nome}`:`Quem eu acho que leva o ${a.nome}`;
+  $('#tksub').textContent=semV?'Quem eu acho que tem mais chance de ser indicado em cada categoria. O palpite de vencedor vem depois das indicações.':reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
+  $('#tkr').innerHTML=favs.map(([c,r])=>{if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${pct(semV?r.i:r.v)}</span></button></li>`}).join('');
   hydrate();
 }
 

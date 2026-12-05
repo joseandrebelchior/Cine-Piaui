@@ -164,7 +164,7 @@ function loadRows(){
 function commit(){
   const a=awObj(),c=curCat();
   if(!pv[a.id])pv[a.id]={};
-  pv[a.id][c[1]]={upd:hoje(),rows:rows.filter(r=>String(r.n||'').trim()).map(r=>{const o={n:String(r.n).trim(),s:String(r.s||'').trim(),i:num(r.i),v:num(r.v)};if(r.j)o.j=r.j;if(r.o)o.o=r.o;if(r.ok)o.ok=true;return o})};
+  pv[a.id][c[1]]={upd:hoje(),rows:rows.filter(r=>String(r.n||'').trim()).map(r=>{const o={n:String(r.n).trim(),s:String(r.s||'').trim(),i:num(r.i)};if(String(r.v??'').trim()!=='')o.v=num(r.v);if(r.j)o.j=r.j;if(r.o)o.o=r.o;if(r.ok)o.ok=true;return o})};
   starter=false;
   saveSoon();
 }
@@ -190,10 +190,10 @@ function parseList(text){
     let m=line.match(reParen),n,i,v,j;
     if(m){n=m[1];i=m[2];v=m[3];j=m[4]}
     else if((m=line.match(reDois))){n=m[1];i=m[2];v=m[3];j=m[4]}
-    else if((m=line.match(reUm))){n=m[1];i=m[2];v=0;j=m[3]}
+    else if((m=line.match(reUm))){n=m[1];i=m[2];v=null;j=m[3]}
     else continue;
     n=n.trim().replace(/[\s\-–:]+$/,'');if(!n)continue;
-    out.push({n,i:num(i),v:v==null?0:num(v),j:(j||'').trim()});
+    out.push({n,i:num(i),v:v==null?'':num(v),j:(j||'').trim()});
   }
   return out;
 }

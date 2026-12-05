@@ -55,6 +55,7 @@ const F=[
 ['Michael','','Antoine Fuqua','atuacao tec','digital','Compra e aluguel no Prime Video.'],
 ['Tender Loving Care','','Mike Leigh','atuacao roteiro','tbd',''],
 ['Primetime','','Lance Oppenheim','atuacao','tbd',''],
+['O Último Batedor de Carteiras','The Only Living Pickpocket in New York','Noah Segan','atuacao','tbd',''],
 ['Rose','','com Sandra Hüller','atuacao intl tec','tbd',''],
 ['Behemoth!','','Tony Gilroy','atuacao tec','tbd',''],
 ['Disclosure Day','','Steven Spielberg','atuacao tec','tbd',''],
@@ -73,7 +74,7 @@ const WS={stream:'Streaming',digital:'Compra ou aluguel',cinema:'Nos cinemas',br
 const CAL=[['2026-12-04',"Critics' Choice anuncia os indicados",'A cerimônia é em 3 de janeiro.'],['2026-12-07','Globo de Ouro anuncia os indicados','A cerimônia é em 10 de janeiro.'],['2026-12-15','Oscar divulga as pré-listas','Efeitos visuais e outras categorias técnicas caem para os finalistas.'],['2027-01-03',"Cerimônia do Critics' Choice",''],['2027-01-07','BAFTA divulga a lista longa',''],['2027-01-10','Cerimônia do Globo de Ouro',''],['2027-01-19','BAFTA anuncia os indicados',''],['2027-01-21','Oscar anuncia os indicados',''],['2027-02-21','Cerimônia do BAFTA','Em Londres.'],['2027-02-28','Cerimônia do Actor Awards','O antigo SAG Awards, com transmissão pela Netflix. As indicações saem em janeiro.'],['2027-03-14','Cerimônia do Oscar','A 99ª edição.']];
 
 /* Distribuidora de cada filme, quando confirmada */
-const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features'};
+const STUDIO={'A Odisseia':'Universal','A Bola Preta':'Netflix','Wild Horse Nine':'Searchlight','Devoradores de Estrelas':'Amazon MGM','A Grande Estreia':'A24','O Convite':'A24','Duna: Parte Três':'Warner Bros.','Digger':'Warner Bros.','Fjord':'Neon','Possible Love':'Netflix','Minotaur':'Mubi','A Terra do Meu Pai':'Mubi','Rose':'Mubi','Michael':'Lionsgate','Werwulf':'Focus Features','Behemoth!':'Searchlight','Disclosure Day':'Universal','O Último Batedor de Carteiras':'Sony Pictures Classics'};
 
 /* Meus palpites publicados. O painel (/admin) salva por cima destes.
    Cada linha: n = nome, s = detalhe (direção ou filme), i = % indicação, v = % vitória, j = porquê, o = título original pro pôster */
@@ -97,6 +98,121 @@ const PALPITES={
       {n:'I Play Rocky',s:'Peter Farrelly',i:21,v:0},
       {n:'Elsinore',s:'Simon Stone',i:18,v:0},
       {n:'Digger',s:'Alejandro G. Iñárritu',i:8,v:0}
+    ]}
+  },
+  /* Globo de Ouro: só chance de indicação por enquanto. Sem v, o site não mostra % de vitória. */
+  gg:{
+    gdrama:{upd:'2026-12-05',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan',i:97.13},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:96.77},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:92.46},
+      {n:'All of a Sudden',s:'Ryusuke Hamaguchi',i:89.83},
+      {n:'Elsinore',s:'Simon Stone',i:68.54},
+      {n:'Possible Love',s:'Lee Chang-dong',i:30.38}
+    ]},
+    gcom:{upd:'2026-12-05',rows:[
+      {n:'O Convite',s:'Olivia Wilde',i:97.68},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:95.85},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:98.66},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:95.73},
+      {n:'Obsessão',s:'Curry Barker',i:78.78},
+      {n:'Artificial',s:'Luca Guadagnino',i:62.58}
+    ]},
+    direcao:{upd:'2026-12-05',rows:[
+      {n:'Christopher Nolan',s:'A Odisseia',i:98.76},
+      {n:'Javier Calvo e Javier Ambrossi',s:'A Bola Preta',i:97.80},
+      {n:'Olivia Wilde',s:'O Convite',i:94.09},
+      {n:'Martin McDonagh',s:'Wild Horse Nine',i:94.64},
+      {n:'Denis Villeneuve',s:'Duna: Parte Três',i:76.96},
+      {n:'Phil Lord e Christopher Miller',s:'Devoradores de Estrelas',i:30.20}
+    ]},
+    ator_drama:{upd:'2026-12-05',rows:[
+      {n:'Andrew Scott',s:'Elsinore',i:98.04},
+      {n:'Matt Damon',s:'A Odisseia',i:97.92},
+      {n:'Robert Pattinson',s:'Primetime',i:95.11},
+      {n:'John Turturro',s:'O Último Batedor de Carteiras',i:82.27},
+      {n:'Pedro Pascal',s:'Behemoth!',i:63.81},
+      {n:'Jaafar Jackson',s:'Michael',i:39.49}
+    ]},
+    atriz_drama:{upd:'2026-12-05',rows:[
+      {n:'Sandra Hüller',s:'Rose',i:97.31},
+      {n:'Virginie Efira',s:'All of a Sudden',i:95.09},
+      {n:'Ruth Madeley',s:'Being Heumann',i:85.51},
+      {n:'Renate Reinsve',s:'Fjord',i:81.43},
+      {n:'Jeon Do-yeon',s:'Possible Love',i:76.40},
+      {n:'Emily Blunt',s:'Disclosure Day',i:66.63}
+    ]},
+    ator_com:{upd:'2026-12-05',rows:[
+      {n:'John Malkovich',s:'Wild Horse Nine',i:98.66},
+      {n:'Ryan Gosling',s:'Devoradores de Estrelas',i:97.56},
+      {n:'Seth Rogen',s:'O Convite',i:95.12},
+      {n:'Anthony Ippolito',s:'I Play Rocky',i:88.29},
+      {n:'Tom Cruise',s:'Digger',i:88.66},
+      {n:'Brad Pitt',s:'Cliff Booth',i:29.48}
+    ]},
+    atriz_com:{upd:'2026-12-05',rows:[
+      {n:'Julianne Moore',s:'A Grande Estreia',i:98.05},
+      {n:'Olivia Wilde',s:'O Convite',i:98.31},
+      {n:'Inde Navarrette',s:'Obsessão',i:97.27},
+      {n:'Olivia Colman',s:'Wicker',i:91.81},
+      {n:'Zendaya',s:'The Drama',i:93.50},
+      {n:'Marion Bailey',s:'Tender Loving Care',i:31.85}
+    ]},
+    coator:{upd:'2026-12-05',rows:[
+      {n:'Andrew Garfield',s:'Artificial',i:95.01},
+      {n:'Paul Giamatti',s:'A Grande Estreia',i:97.11},
+      {n:'Sam Rockwell',s:'Wild Horse Nine',i:96.59},
+      {n:'Guitarricadelafuente',s:'A Bola Preta',i:90.16},
+      {n:'John Leguizamo',s:'A Odisseia',i:88.67},
+      {n:'Edward Norton',s:'O Convite',i:80.07}
+    ]},
+    coatriz:{upd:'2026-12-05',rows:[
+      {n:'Penélope Cruz',s:'O Convite',i:92.97},
+      {n:'Samantha Morton',s:'A Odisseia',i:94.14},
+      {n:'Anne Hathaway',s:'A Odisseia',i:96.49},
+      {n:'Tao Okamoto',s:'All of a Sudden',i:89.56},
+      {n:'Olivia Colman',s:'Elsinore',i:60.17},
+      {n:'Sandra Hüller',s:'Devoradores de Estrelas',i:28.22}
+    ]},
+    roteiro:{upd:'2026-12-05',rows:[
+      {n:'O Convite',s:'Will McCormack e Rashida Jones',i:96.47},
+      {n:'Wild Horse Nine',s:'Martin McDonagh',i:97.79},
+      {n:'A Bola Preta',s:'Javier Calvo, Javier Ambrossi e Alberto Conejero',i:96.32},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:91.90},
+      {n:'A Odisseia',s:'Christopher Nolan',i:86.23},
+      {n:'Devoradores de Estrelas',s:'Drew Goddard',i:15.58}
+    ]},
+    intl:{upd:'2026-12-05',rows:[
+      {n:'A Bola Preta',s:'Espanha',i:96.38},
+      {n:'All of a Sudden',s:'Japão',i:96.24},
+      {n:'Possible Love',s:'Coreia do Sul',i:94.71},
+      {n:'Fjord',s:'Romênia',i:91.36},
+      {n:'A Terra do Meu Pai',s:'Polônia',i:76.18},
+      {n:'Rose',s:'Áustria',i:77.99}
+    ]},
+    anim:{upd:'2026-12-05',rows:[
+      {n:'Wildwood',s:'Laika',i:98.98},
+      {n:'Toy Story 5',s:'Pixar',i:97.66},
+      {n:'Hoppers',s:'Pixar',i:90.78},
+      {n:'Coyote vs. Acme',s:'Warner Bros. Animation',i:27.67},
+      {n:'Tangles',s:'IFC',i:89.46},
+      {n:'Ray Gunn',s:'Netflix',i:52.67}
+    ]},
+    trilha:{upd:'2026-12-05',rows:[
+      {n:'Devoradores de Estrelas',s:'Daniel Pemberton',i:96.23},
+      {n:'A Odisseia',s:'Ludwig Göransson',i:98.34},
+      {n:'Duna: Parte Três',s:'Hans Zimmer',i:92.76},
+      {n:'A Bola Preta',s:'Raül Refree',i:98.04},
+      {n:'Disclosure Day',s:'John Williams',i:62.14},
+      {n:'Behemoth!',s:'Nove compositores, entre eles Michael Giacchino',i:35.14}
+    ]},
+    song:{upd:'2026-12-05',rows:[
+      {n:'La Nieve',s:'A Bola Preta',i:98.35},
+      {n:'I Knew It, I Knew You',s:'Toy Story 5',i:97.89},
+      {n:'This City May Have Chewed Me Up',s:'A Grande Estreia',i:96.54},
+      {n:"When I'm Home",s:'A Odisseia',i:87.07},
+      {n:'Runway',s:'O Diabo Veste Prada 2',i:71.43},
+      {n:'The Better Part of Bravery',s:'Wildwood',i:41.80}
     ]}
   }
 };
@@ -149,8 +265,27 @@ const PREVISTOS={
     rorig:[['Wild Horse Nine'],['A Grande Estreia'],['Obsessão'],['Artificial'],['Club Kid'],['I Play Rocky']],
     radap:[['O Convite'],['A Odisseia'],['A Bola Preta'],['Devoradores de Estrelas'],['All of a Sudden'],['Duna: Parte Três']],
     elenco:[['A Odisseia'],['A Bola Preta'],['Wild Horse Nine'],['I Play Rocky']]
+  },
+  /* Globo de Ouro: meus 6 em cada categoria, como estavam em 5/dez. Bilheteria eu não cotei. */
+  gg:{
+    gdrama:[['A Odisseia'],['A Bola Preta'],['Duna: Parte Três'],['All of a Sudden'],['Elsinore'],['Possible Love']],
+    gcom:[['O Convite'],['A Grande Estreia'],['Wild Horse Nine'],['Devoradores de Estrelas'],['Obsessão'],['Artificial']],
+    direcao:[['Christopher Nolan','A Odisseia'],['Javier Calvo e Javier Ambrossi','A Bola Preta'],['Olivia Wilde','O Convite'],['Martin McDonagh','Wild Horse Nine'],['Denis Villeneuve','Duna: Parte Três'],['Phil Lord e Christopher Miller','Devoradores de Estrelas']],
+    ator_drama:[['Andrew Scott','Elsinore'],['Matt Damon','A Odisseia'],['Robert Pattinson','Primetime'],['John Turturro','O Último Batedor de Carteiras'],['Pedro Pascal','Behemoth!'],['Jaafar Jackson','Michael']],
+    atriz_drama:[['Sandra Hüller','Rose'],['Virginie Efira','All of a Sudden'],['Ruth Madeley','Being Heumann'],['Renate Reinsve','Fjord'],['Jeon Do-yeon','Possible Love'],['Emily Blunt','Disclosure Day']],
+    ator_com:[['John Malkovich','Wild Horse Nine'],['Ryan Gosling','Devoradores de Estrelas'],['Seth Rogen','O Convite'],['Anthony Ippolito','I Play Rocky'],['Tom Cruise','Digger'],['Brad Pitt','Cliff Booth']],
+    atriz_com:[['Julianne Moore','A Grande Estreia'],['Olivia Wilde','O Convite'],['Inde Navarrette','Obsessão'],['Olivia Colman','Wicker'],['Zendaya','The Drama'],['Marion Bailey','Tender Loving Care']],
+    coator:[['Andrew Garfield','Artificial'],['Paul Giamatti','A Grande Estreia'],['Sam Rockwell','Wild Horse Nine'],['Guitarricadelafuente','A Bola Preta'],['John Leguizamo','A Odisseia'],['Edward Norton','O Convite']],
+    coatriz:[['Penélope Cruz','O Convite'],['Samantha Morton','A Odisseia'],['Anne Hathaway','A Odisseia'],['Tao Okamoto','All of a Sudden'],['Olivia Colman','Elsinore'],['Sandra Hüller','Devoradores de Estrelas']],
+    roteiro:[['O Convite'],['Wild Horse Nine'],['A Bola Preta'],['A Grande Estreia'],['A Odisseia'],['Devoradores de Estrelas']],
+    intl:[['A Bola Preta'],['All of a Sudden'],['Possible Love'],['Fjord'],['A Terra do Meu Pai'],['Rose']],
+    anim:[['Wildwood'],['Toy Story 5'],['Hoppers'],['Coyote vs. Acme'],['Tangles'],['Ray Gunn']],
+    trilha:[['Devoradores de Estrelas'],['A Odisseia'],['Duna: Parte Três'],['A Bola Preta'],['Disclosure Day'],['Behemoth!']],
+    song:[['La Nieve','A Bola Preta'],['I Knew It, I Knew You','Toy Story 5'],['This City May Have Chewed Me Up','A Grande Estreia'],["When I'm Home",'A Odisseia'],['Runway','O Diabo Veste Prada 2'],['The Better Part of Bravery','Wildwood']]
   }
 };
 
 /* Carreira: indicada a Atriz Coadjuvante por Hotel Ruanda (2005) */
 CARREIRA['Sophie Okonedo']=[1,0];
+/* Carreira: Renate Reinsve foi indicada a Atriz por Valor Sentimental (2026) */
+Object.assign(CARREIRA,{'Renate Reinsve':[1,0],'Jaafar Jackson':[0,0],'Marion Bailey':[0,0]});

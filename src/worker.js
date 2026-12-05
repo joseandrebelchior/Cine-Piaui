@@ -96,7 +96,9 @@ function limparPalpites(body) {
     for (const [key, cat] of Object.entries(a)) {
       if (key === 'fase' || !/^[a-z_]{2,20}$/.test(key) || !cat || !Array.isArray(cat.rows)) continue;
       const rows = cat.rows.slice(0, 80).map((r) => {
-        const x = { n: txt(r.n, 120), s: txt(r.s, 160), i: pc(r.i), v: pc(r.v) };
+        const x = { n: txt(r.n, 120), s: txt(r.s, 160), i: pc(r.i) };
+        // % de vitória em branco fica de fora: antes das indicações eu só dou chance de indicação
+        if (r.v != null && String(r.v).trim() !== '') x.v = pc(r.v);
         const j = txt(r.j, 3000); if (j) x.j = j;
         const or = txt(r.o, 160); if (or) x.o = or;
         if (r.ok) x.ok = true;
