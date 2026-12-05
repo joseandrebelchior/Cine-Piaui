@@ -7,6 +7,9 @@
   "vars": {},
   // Onde ficam as fotos coladas no painel. A Cloudflare cria sozinha na primeira implantação.
   "kv_namespaces": [{ "binding": "DADOS" }],
+  // Notas do público: um Durable Object com banco SQLite próprio guarda os votos.
+  "durable_objects": { "bindings": [{ "name": "NOTAS", "class_name": "Notas" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Notas"] }],
   "assets": {
     "directory": "./site",
     "binding": "ASSETS"

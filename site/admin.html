@@ -94,10 +94,21 @@ details .f{margin-top:6px;font-size:14px}
 .lock{background:#fff;border:1px solid var(--ln);border-radius:6px;padding:18px;margin-top:24px}
 .lock .fld{margin-top:10px}
 .lock button{margin-top:10px}
+.crow .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.crow .g3{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;margin-top:6px}
+.crow textarea{width:100%;min-height:70px;border:1px solid var(--ln);border-radius:4px;padding:8px;font-size:15px;margin-top:6px}
+.crow .top{display:flex;align-items:center;gap:6px}
+.crow .top b{font-family:Oswald,sans-serif;font-weight:600;font-size:16px;color:var(--mut);margin-right:auto}
+.cnt2{font-size:15px;color:var(--mut);margin-top:6px}
+.pfrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.pfrow .ph{width:64px;aspect-ratio:4/5;border:2px solid var(--ln);border-radius:12px 3px 26px 3px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;font-size:22px;color:var(--mut);position:relative}
+.pfrow .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1)}
+.sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
 </style>
 </head>
 <body>
-<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="fotos" aria-pressed="false">Fotos</button></div></header>
+<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button></div></header>
+<datalist id="filmes"></datalist><datalist id="criticos"></datalist>
 <main class="in" id="app"></main>
 <div class="st" id="st" hidden></div>
 
@@ -278,9 +289,53 @@ function saveCar(){
   },600);
 }
 
+
+/* ---------- críticos ---------- */
+let crs=[],pfs=[],crtimer=null,crPaste=false;
+const CRF=['c','v','f','n','t','l'];
+function drawCriticosAdm(){
+  const dl=document.getElementById('criticos');if(dl)dl.innerHTML=pfs.filter(x=>x.nome).map(x=>`<option value="${esc(x.nome)}">`).join('');
+  const nf=crs.filter(r=>r.f&&!findFilm(r.f)).length;
+  $('#app').innerHTML=`<h1>Críticos</h1>
+  <p class="intro">Cada bloco é uma crítica: quem escreveu, onde saiu, o filme, a nota de 0 a 10, um trecho curto e o link. Salva sozinho. No site, as críticas se juntam por filme e o site calcula a média.</p>
+  <p class="cnt2">${pfs.length} ${pfs.length===1?'crítico':'críticos'} · ${crs.length} ${crs.length===1?'crítica':'críticas'}</p>
+  <h2 class="sec2">Perfis dos críticos</h2>
+  <p class="intro">Aparecem no topo da aba, em cartões com a foto em preto e branco, o nome em caixa alta e a descrição em itálico. Pra foto, cole o link direto da imagem (segure o dedo em cima da foto e escolha copiar o endereço da imagem). O nome tem que ser igual ao que você usa nas críticas.</p>
+  <div class="tools"><button class="btn red" data-a="padd">+ Adicionar crítico</button></div>
+  <div class="rows">${pfs.map((x,k)=>`<div class="row crow pfrow" data-pk="${k}"><span class="ph">${esc(String(x.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase())}${x.foto?`<img src="${esc(x.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><div>
+    <div class="top"><b>${k+1}</b><button class="mini" data-a="pup" aria-label="Subir">↑</button><button class="mini" data-a="pdown" aria-label="Descer">↓</button><button class="mini" data-a="pdel" aria-label="Apagar">✕</button></div>
+    <input class="f" data-pf="nome" value="${esc(x.nome||'')}" placeholder="Nome (ex.: Isabela Boscov)" style="margin-top:6px">
+    <input class="f" data-pf="desc" value="${esc(x.desc||'')}" placeholder="Descrição (ex.: jornalista e crítica de cinema e séries)" style="margin-top:6px">
+    <input class="f" data-pf="foto" inputmode="url" value="${esc(x.foto||'')}" placeholder="Link da foto (https://...)" style="margin-top:6px">
+  </div></div>`).join('')}</div>
+  <h2 class="sec2">Críticas</h2>
+  <div class="tools"><button class="btn red" data-a="cadd">+ Adicionar crítica</button><button class="btn dark" data-a="cpaste">Colar lista</button><a class="btn" href="/#criticos" target="_blank" rel="noopener">Ver no site</a></div>
+  ${crPaste?`<div class="paste"><p>Uma crítica por linha, com os campos separados por barra:<br>Crítico | Veículo | Filme | Nota | Trecho | Link<br>Ex.: Isabela Boscov | Revista Veja | A Odisseia | 9 | Nolan no auge. | https://...</p><textarea id="cpt"></textarea><div class="tools"><button class="btn red" data-a="cappend">Adicionar estas</button><button class="btn" data-a="creplace">Trocar tudo por estas</button></div></div>`:''}
+  <div class="rows">${crs.map((r,k)=>{const achou=!r.f||findFilm(r.f);return `<div class="row crow" data-ck="${k}">
+    <div class="top"><b>${k+1}</b><button class="mini" data-a="cup" aria-label="Subir">↑</button><button class="mini" data-a="cdown" aria-label="Descer">↓</button><button class="mini" data-a="cdel" aria-label="Apagar">✕</button></div>
+    <div class="g2"><input class="f" data-cf="c" list="criticos" value="${esc(r.c||'')}" placeholder="Crítico"><input class="f" data-cf="v" value="${esc(r.v||'')}" placeholder="Veículo (jornal, site, canal)"></div>
+    <div class="g3"><input class="f" data-cf="f" list="filmes" value="${esc(r.f||'')}" placeholder="Filme"><input class="f" data-cf="n" inputmode="decimal" value="${esc(r.n??'')}" placeholder="Nota"></div>
+    ${achou?'':'<p class="warn">Esse filme não está na minha lista. A crítica aparece igual, e o pôster vem do TMDB pelo nome.</p>'}
+    <textarea data-cf="t" maxlength="500" placeholder="Trecho curto da crítica (até 500 letras)">${esc(r.t||'')}</textarea>
+    <input class="f" data-cf="l" inputmode="url" value="${esc(r.l||'')}" placeholder="Link da crítica (https://...)" style="margin-top:6px">
+  </div>`}).join('')}</div>`;
+}
+function saveCr(){
+  clearTimeout(crtimer);status('Salvando...');
+  crtimer=setTimeout(async()=>{
+    const body=crs.filter(r=>String(r.c||'').trim()&&String(r.f||'').trim()).map(r=>{const o={c:String(r.c).trim(),v:String(r.v||'').trim(),f:String(r.f).trim()};const n=String(r.n??'').trim().replace(',','.');if(n!==''&&Number.isFinite(+n))o.n=Math.max(0,Math.min(10,+n));if(String(r.t||'').trim())o.t=String(r.t).trim();if(/^https:\/\/\S+$/i.test(String(r.l||'').trim()))o.l=String(r.l).trim();return o});
+    const perfis=pfs.filter(x=>String(x.nome||'').trim()).map(x=>{const o={nome:String(x.nome).trim()};if(String(x.desc||'').trim())o.desc=String(x.desc).trim();if(/^https:\/\/\S+$/i.test(String(x.foto||'').trim()))o.foto=String(x.foto).trim();return o});
+    store.set('jb-adm-cr',{perfis:pfs,criticas:crs});
+    try{const d=await put('/api/criticos',{perfis,criticas:body});status(`Salvo (${d.perfis} ${d.perfis===1?'crítico':'críticos'}, ${d.total} ${d.total===1?'crítica':'críticas'}). No site, aparece em até 1 minuto.`);setTimeout(()=>status(''),3000)}
+    catch(e){status(e.message||'Sem conexão. Tenta de novo.',true)}
+  },700);
+}
+function parseCr(text){
+  return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[|\t]\s*/);const o={c:p[0]||'',v:p[1]||'',f:p[2]||'',n:p[3]||'',t:p[4]||'',l:p[5]||''};if(/^https:\/\//i.test(o.t)&&!o.l){o.l=o.t;o.t=''}return o}).filter(o=>o.c&&o.f);
+}
 /* ---------- eventos ---------- */
 function lockScreen(){$('#app').innerHTML=`<h1>Painel</h1><div class="lock"><p>Pra editar, abra o painel pelo link que tem a chave. Ou cole a chave aqui:</p><input class="fld" id="k" autocomplete="off" placeholder="Chave do painel"><button class="btn red" id="kok">Entrar</button></div>`}
-function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else drawPalpites()}
+function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else drawPalpites()}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -290,6 +345,22 @@ document.addEventListener('click',async e=>{
   if(b.dataset.cat){catSel[awObj().id]=b.dataset.cat;showPaste=false;loadRows();drawPalpites();return}
   if(b.dataset.fase){const a=awObj();if(!pv[a.id])pv[a.id]={};pv[a.id].fase=b.dataset.fase;saveSoon();drawPalpites();return}
   const a=b.dataset.a;
+  if(a==='cadd'){crs.unshift({c:'',v:'',f:'',n:'',t:'',l:''});drawCriticosAdm();const el=document.querySelector('.crow [data-cf=c]');if(el)el.focus();return}
+  if(a==='cpaste'){crPaste=!crPaste;drawCriticosAdm();if(crPaste)$('#cpt').focus();return}
+  if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Nota | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
+  if(a==='padd'){pfs.push({nome:'',desc:'',foto:''});drawCriticosAdm();const els=document.querySelectorAll('.pfrow [data-pf=nome]');if(els.length)els[els.length-1].focus();return}
+  const pfEl=b.closest('.pfrow');
+  if(pfEl){const k=+pfEl.dataset.pk;
+    if(a==='pdel'){if(confirm('Apagar este crítico? As críticas dele continuam.')){pfs.splice(k,1);saveCr();drawCriticosAdm()}return}
+    if(a==='pup'&&k>0){[pfs[k-1],pfs[k]]=[pfs[k],pfs[k-1]];saveCr();drawCriticosAdm();return}
+    if(a==='pdown'&&k<pfs.length-1){[pfs[k+1],pfs[k]]=[pfs[k],pfs[k+1]];saveCr();drawCriticosAdm();return}
+    return}
+  const crEl=b.closest('.crow');
+  if(crEl){const k=+crEl.dataset.ck;
+    if(a==='cdel'){if(confirm('Apagar esta crítica?')){crs.splice(k,1);saveCr();drawCriticosAdm()}return}
+    if(a==='cup'&&k>0){[crs[k-1],crs[k]]=[crs[k],crs[k-1]];saveCr();drawCriticosAdm();return}
+    if(a==='cdown'&&k<crs.length-1){[crs[k+1],crs[k]]=[crs[k],crs[k+1]];saveCr();drawCriticosAdm();return}
+  }
   if(a==='paste'){showPaste=!showPaste;drawPalpites();if(showPaste)$('#pt').focus();return}
   if(a==='replace'||a==='append'){
     const c=curCat(),list=parseList($('#pt').value);
@@ -314,6 +385,10 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
   const carEl=e.target.closest&&e.target.closest('.car');
   if(carEl&&e.target.dataset.c!=null){const li=carEl.closest('li[data-n]');const n=li.dataset.n;const c=(carOf(n)||['','','']).slice();c[+e.target.dataset.c]=e.target.dataset.c==='2'?e.target.value:e.target.value.replace(/\D/g,'');const i=parseInt(c[0],10)||0,v=Math.min(i,parseInt(c[1],10)||0);carOv[n]=c[2]?[i,v,c[2]]:[i,v];saveCar();return}
+  const pfI=e.target.closest&&e.target.closest('.pfrow');
+  if(pfI&&e.target.dataset.pf){const k=+pfI.dataset.pk;if(pfs[k]){pfs[k][e.target.dataset.pf]=e.target.value;saveCr();if(e.target.dataset.pf==='foto'||e.target.dataset.pf==='nome'){const ph=pfI.querySelector('.ph');const x=pfs[k];const ini=String(x.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();ph.textContent=ini;if(/^https:\/\//i.test(x.foto||'')){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>im.remove();im.src=x.foto;ph.appendChild(im)}}}return}
+  const crEl=e.target.closest&&e.target.closest('.crow');
+  if(crEl&&e.target.dataset.cf){const k=+crEl.dataset.ck;if(crs[k]){crs[k][e.target.dataset.cf]=e.target.value;saveCr()}return}
   const rowEl=e.target.closest&&e.target.closest('.row');if(!rowEl)return;
   const k=+rowEl.dataset.k,f=e.target.dataset.f;if(!f||!rows[k])return;
   rows[k][f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
@@ -337,6 +412,9 @@ async function start(){
   if(local&&local._t&&(!pv._t||local._t>pv._t))pv=local; /* se o servidor ainda não mostrou o último salvamento, vale o deste aparelho */
   try{const r=await fetch('/api/fotos',{cache:'no-store'});fotos=r.ok?await r.json():{}}catch(e){fotos={}}
   try{const r=await fetch('/api/carreira?fresco=1',{cache:'no-store'});carOv=r.ok?await r.json():{}}catch(e){carOv={}}
+  {const take=d=>{if(Array.isArray(d)){crs=d;pfs=[]}else{crs=d&&Array.isArray(d.criticas)?d.criticas:[];pfs=d&&Array.isArray(d.perfis)?d.perfis:[]}};
+  try{const r=await fetch('/api/criticos?fresco=1',{cache:'no-store'});if(!r.ok)throw 0;take(await r.json())}catch(e){take(store.get('jb-adm-cr',[]))}}
+  $('#filmes').innerHTML=F.map(f=>`<option value="${esc(f.t)}">`).join('');
   loadRows();draw();
 }
 start();

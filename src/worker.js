@@ -1,5 +1,6 @@
 // Site Cine Piauí rodando como Worker com arquivos estáticos.
 // Os arquivos de site/ são servidos direto; só as rotas /api/ passam por aqui.
+import { DurableObject } from 'cloudflare:workers';
 import { onRequestGet as poster } from '../functions/api/poster.js';
 
 // Hash SHA-256 da chave do painel. A chave em si não fica no código.
@@ -133,6 +134,118 @@ async function palpites(request, env) {
   return json({ erro: 'método não permitido' }, 405);
 }
 
+// Críticos que eu insiro no painel:
+// { perfis: [{ nome, desc, foto }], criticas: [{ c: crítico, v: veículo, f: filme, n: nota 0-10, t: trecho, l: link }] }
+const nota10 = (v) => {
+  const s = String(v ?? '').trim().replace(',', '.');
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? Math.round(Math.max(0, Math.min(10, n)) * 10) / 10 : null;
+};
+
+async function criticos(request, env) {
+  if (!env.DADOS) return json({ erro: 'armazenamento não configurado' }, 500);
+  if (request.method === 'GET') {
+    const fresco = new URL(request.url).searchParams.has('fresco');
+    const d = await env.DADOS.get('criticos', fresco ? { type: 'json' } : { type: 'json', cacheTtl: 60 });
+    const out = Array.isArray(d) ? { perfis: [], criticas: d } : { perfis: (d && d.perfis) || [], criticas: (d && d.criticas) || [] };
+    return json(out, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
+  }
+  if (request.method === 'PUT') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    const raw = await request.text();
+    if (raw.length > 400000) return json({ erro: 'grande demais' }, 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ erro: 'formato inválido' }, 400); }
+    if (Array.isArray(body)) body = { criticas: body };
+    if (!body || typeof body !== 'object') return json({ erro: 'formato inválido' }, 400);
+    const okLink = (l) => /^https:\/\/[^\s"'<>]+$/i.test(l);
+    const perfis = [];
+    for (const p of (Array.isArray(body.perfis) ? body.perfis : []).slice(0, 120)) {
+      if (!p || typeof p !== 'object') continue;
+      const x = { nome: txt(p.nome, 80) };
+      if (!x.nome) continue;
+      const desc = txt(p.desc, 160); if (desc) x.desc = desc;
+      const foto = txt(p.foto, 600);
+      if (foto) {
+        if (!okLink(foto)) return json({ erro: `link da foto inválido para ${x.nome}` }, 400);
+        x.foto = foto;
+      }
+      perfis.push(x);
+    }
+    const limpo = [];
+    for (const r of (Array.isArray(body.criticas) ? body.criticas : []).slice(0, 600)) {
+      if (!r || typeof r !== 'object') continue;
+      const x = { c: txt(r.c, 80), v: txt(r.v, 80), f: txt(r.f, 120) };
+      if (!x.c || !x.f) continue;
+      const n = nota10(r.n); if (n != null) x.n = n;
+      const t = txt(r.t, 500); if (t) x.t = t;
+      const l = txt(r.l, 600);
+      if (l) {
+        if (!okLink(l)) return json({ erro: `link inválido na crítica de ${x.c}` }, 400);
+        x.l = l;
+      }
+      limpo.push(x);
+    }
+    await env.DADOS.put('criticos', JSON.stringify({ perfis, criticas: limpo }));
+    return json({ ok: true, perfis: perfis.length, total: limpo.length });
+  }
+  return json({ erro: 'método não permitido' }, 405);
+}
+
+// Notas do público: um Durable Object guarda os votos (um por filme em cada aparelho)
+async function notas(request, env) {
+  if (!env.NOTAS) return json({ erro: 'notas não configuradas' }, 500);
+  if (request.method !== 'GET' && request.method !== 'POST') return json({ erro: 'método não permitido' }, 405);
+  const stub = env.NOTAS.get(env.NOTAS.idFromName('cine-piaui'));
+  if (request.method === 'GET') return stub.fetch('https://notas/lista');
+  let body;
+  try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
+  const f = String(body?.f ?? ''), u = String(body?.u ?? ''), n = Number(body?.n);
+  if (!/^[a-z0-9-]{1,60}$/.test(f)) return json({ erro: 'filme inválido' }, 400);
+  if (!/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
+  if (!Number.isInteger(n) || n < 1 || n > 10) return json({ erro: 'a nota vai de 1 a 10' }, 400);
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const voter = await sha256('v:' + u);
+  const quem = await sha256('ip:' + ip);
+  return stub.fetch('https://notas/votar', { method: 'POST', body: JSON.stringify({ f, n, voter, quem }) });
+}
+
+export class Notas extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS votos (filme TEXT NOT NULL, quem TEXT NOT NULL, nota INTEGER NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (filme, quem))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS limite (ip TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (ip, hora))`);
+  }
+
+  resumo(filme) {
+    const q = filme
+      ? this.sql.exec('SELECT filme, AVG(nota) AS m, COUNT(*) AS n FROM votos WHERE filme = ? GROUP BY filme', filme)
+      : this.sql.exec('SELECT filme, AVG(nota) AS m, COUNT(*) AS n FROM votos GROUP BY filme');
+    const out = {};
+    for (const r of q) out[r.filme] = [Math.round(r.m * 10) / 10, r.n];
+    return out;
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/lista') return json(this.resumo(), 200, { 'cache-control': 'public, max-age=15' });
+    if (url.pathname === '/votar') {
+      const { f, n, voter, quem } = await request.json();
+      const hora = Math.floor(Date.now() / 3600000);
+      this.sql.exec('DELETE FROM limite WHERE hora < ?', hora - 1);
+      const lim = [...this.sql.exec('SELECT n FROM limite WHERE ip = ? AND hora = ?', quem, hora)][0];
+      // até 60 votos por hora vindo da mesma conexão, pra ninguém inflar uma nota
+      if (lim && lim.n >= 60) return json({ erro: 'muitas notas seguidas, tenta daqui a pouco' }, 429);
+      this.sql.exec('INSERT INTO limite (ip, hora, n) VALUES (?, ?, 1) ON CONFLICT(ip, hora) DO UPDATE SET n = n + 1', quem, hora);
+      this.sql.exec('INSERT INTO votos (filme, quem, nota, em) VALUES (?, ?, ?, ?) ON CONFLICT(filme, quem) DO UPDATE SET nota = excluded.nota, em = excluded.em', f, voter, n, Date.now());
+      return json({ ok: true, filme: f, nota: this.resumo(f)[f] || null });
+    }
+    return json({ erro: 'não encontrado' }, 404);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -142,6 +255,8 @@ export default {
     if (url.pathname === '/api/fotos') return fotos(request, env);
     if (url.pathname === '/api/palpites') return palpites(request, env);
     if (url.pathname === '/api/carreira') return carreira(request, env);
+    if (url.pathname === '/api/criticos') return criticos(request, env);
+    if (url.pathname === '/api/notas') return notas(request, env);
     return env.ASSETS.fetch(request);
   },
 };
