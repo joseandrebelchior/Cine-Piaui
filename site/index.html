@@ -496,7 +496,7 @@ const status=a=>{
   if(today<n)return{t:'Indicações em '+fmt(a.ind),live:false};
   return{t:'Cerimônia em '+fmt(a.cer),live:true};
 };
-const nums=(r,nom,short)=>`<span class="nums">${nom?'':`<span>${short?'Ind.':'Indicação'}<b>${pct(r.i)}</b></span>`}${r.v==null?'':`<span class="v">${short?'Vit.':'Vitória'}<b>${pct(r.v)}</b></span>`}</span>`;
+const nums=(r,nom,short)=>`<span class="nums">${nom||!r.i?'':`<span>${short?'Ind.':'Indicação'}<b>${pct(r.i)}</b></span>`}${r.v==null?'':`<span class="v">${short?'Vit.':'Vitória'}<b>${pct(r.v)}</b></span>`}</span>`;
 let open=[];
 const remember=(r,lab,key)=>{open.push({r,lab,key});return open.length-1};
 
@@ -526,7 +526,7 @@ function drawPalpites(){
   $('#fora .sub').textContent=MISS.length?'Estavam nos meus indicados e não entraram.':'Ainda vejo chance de eles entrarem, mas hoje eu deixaria de fora.';
   if(MISS.length){const mine=G.real?G.rows:[];$('#fgrid').innerHTML=MISS.map(p=>{const m=findMine(mine,key,p[0],p[1])||{n:p[0],s:p[1]||'',i:0,v:0,j:'',img:''};return `<li><button class="rw miss" data-o="${remember(m,st.cat,key)}"><span class="n">✗</span>${poster(imgOf(key,m),filmOf(key,m))}<span class="tx"><b>${esc(m.n)}</b><em>${esc(m.s)}</em></span><span class="nums"><span>Ind.<b>${pct(m.i)}</b></span></span></button></li>`}).join('')}
   else
-  $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span>${nums(r,false,true)}</button></li>`).join('');
+  $('#fgrid').innerHTML=rest.map((r,k)=>`<li><button class="rw" data-o="${remember(r,st.cat,key)}"><span class="n">${slots+k+1}</span>${poster(imgOf(key,r),filmOf(key,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span></button></li>`).join('');  /* quem está fora dos meus indicados aparece sem porcentagem */
   $('#awn').textContent=a.note||'';
   const reais=a.cats.filter(c=>getRows(a.id,c[1]).real),lista=reais.length?reais:a.cats;
   const favOf=c=>{const ns=nominees(a.id,c[1]);return ns?ns.slice().sort((x,y)=>y.v-x.v||y.i-x.i)[0]:fav(getRows(a.id,c[1]).rows,nom)};
@@ -545,7 +545,7 @@ function drawThermo(){
   /* sem % de vitória na categoria, o termômetro fica só na chance de indicação */
   const G=getRows('oscar',st.tcat),temV=G.rows.some(r=>r.v!=null),tm=temV?st.tm:'i';
   document.querySelectorAll('[data-tm]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tm===tm);if(b.dataset.tm==='v')b.disabled=!temV});
-  const rows=G.rows.slice().sort((a,b)=>tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
+  const rows=G.rows.filter(r=>tm==='v'?r.v!=null:r.i>0).sort((a,b)=>tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
   $('#tnote').textContent=!G.real?'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.':temV?'':'Por enquanto só dei chance de indicação nesta categoria. A de vitória vem depois.';
   topen=rows;
   $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(tm==='v'?r.v:r.i)}</span></button></li>`).join('');
