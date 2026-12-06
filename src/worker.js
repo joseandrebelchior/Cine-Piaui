@@ -207,6 +207,8 @@ const PRAZOS = {
 };
 const RESERVADOS = new Set(['admin', 'adm', 'api', 'cinepiaui', 'cine.piaui', 'cine_piaui', 'conta', 'contas', 'perfil', 'suporte', 'oficial', 'moderador', 'root', 'null', 'undefined']);
 const USER_RE = /^[a-z0-9_][a-z0-9_.]{2,19}$/;
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[a-z]{2,24}$/i;
+const limpaEmail = (v) => String(v ?? '').trim().toLowerCase().slice(0, 190);
 const IMG_KEY_RE = /^(c:[a-z0-9]{10}:(foto|banner)|p:[a-z0-9]{6,20})$/;
 
 const stubDe = (env) => env.NOTAS.get(env.NOTAS.idFromName('cine-piaui'));
@@ -228,6 +230,7 @@ async function paraDO(request, env, rota, { corpo, adm = false } = {}) {
   const s = lerCookie(request, 'cp_s');
   if (/^[A-Za-z0-9_-]{30,64}$/.test(s)) h.set('x-s', s);
   if (adm) h.set('x-adm', '1');
+  if (env.RESEND_KEY) h.set('x-mail', '1');
   const ct = request.headers.get('content-type');
   if (ct) h.set('content-type', ct);
   const init = { method: request.method, headers: h };
@@ -245,6 +248,25 @@ function mesmaOrigem(request) {
   const o = request.headers.get('origin');
   if (!o) return true;
   return o === new URL(request.url).origin;
+}
+
+async function mandarCodigo(env, { para, codigo, nome }) {
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'Cine Piauí <conta@cinepiaui.com.br>',
+        to: [para],
+        subject: `${codigo} é o seu código do Cine Piauí`,
+        text: `Oi, ${nome}!\n\nSeu código pra confirmar o e-mail no Cine Piauí é ${codigo}.\nEle vale por 30 minutos.\n\nSe não foi você que criou essa conta, é só ignorar este e-mail.\n\ncinepiaui.com.br`,
+        html: `<div style="font-family:Arial,sans-serif;font-size:16px;color:#1b1411"><p>Oi, ${String(nome).replace(/[<>&"]/g, '')}!</p><p>Seu código pra confirmar o e-mail no <b>Cine Piauí</b> é:</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#c8102e">${codigo}</p><p>Ele vale por 30 minutos.</p><p style="color:#6d5d50">Se não foi você que criou essa conta, é só ignorar este e-mail.</p><p><a href="https://cinepiaui.com.br" style="color:#c8102e">cinepiaui.com.br</a></p></div>`,
+      }),
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
 
 async function vencedores(request, env) {
@@ -417,10 +439,23 @@ async function rotasPublico(request, env, url, ctx) {
   const conta = {
     'POST /api/conta/criar': '/criar', 'POST /api/conta/entrar': '/entrar', 'POST /api/conta/sair': '/sair',
     'PATCH /api/conta': '/editar', 'POST /api/conta/senha': '/senha', 'POST /api/conta/excluir': '/excluir',
+    'POST /api/conta/recuperar': '/recuperar', 'POST /api/conta/codigo': '/codigo',
+    'POST /api/conta/email-confirmar': '/email-confirmar', 'POST /api/conta/email-reenviar': '/email-reenviar',
     'PUT /api/conta/foto': '/img-conta?t=foto', 'DELETE /api/conta/foto': '/img-conta?t=foto',
     'PUT /api/conta/banner': '/img-conta?t=banner', 'DELETE /api/conta/banner': '/img-conta?t=banner',
   }[m + ' ' + p];
-  if (conta) return paraDO(request, env, conta);
+  if (conta) {
+    const r = await paraDO(request, env, conta);
+    if (!['/criar', '/editar', '/email-reenviar'].includes(conta) || !r.ok) return r;
+    // o código de confirmação nunca volta pro navegador: o Worker manda por e-mail e tira da resposta
+    const body = await r.json();
+    const envio = body._envio;
+    delete body._envio;
+    if (envio && env.RESEND_KEY) body.emailEnviado = await mandarCodigo(env, envio);
+    const h = new Headers(r.headers);
+    h.delete('content-length');
+    return new Response(JSON.stringify(body), { status: r.status, headers: h });
+  }
 
   // Painel (chave do admin)
   if (p.startsWith('/api/adm/') || p === '/api/criticos/foto') {
@@ -444,6 +479,10 @@ const fromHex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16))
 const aleatorio = (n) => crypto.getRandomValues(new Uint8Array(n));
 const novoId = () => [...aleatorio(10)].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
 const ITER = 100000;
+// código de recuperação: 16 letras e números sem os parecidos (0/O, 1/l), em 4 grupos
+const novoCodigo = () => [...aleatorio(16)].map((b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('').replace(/(.{4})(?=.)/g, '$1-');
+const novoCodEmail = () => String(100000 + (new DataView(aleatorio(4).buffer).getUint32(0) % 900000));
+const hashCodigo = (c) => sha256('r:' + String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
 
 async function derivar(senha, salt, iter) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
@@ -473,11 +512,17 @@ export class Notas extends DurableObject {
     sql.exec(`CREATE TABLE IF NOT EXISTS limite (ip TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (ip, hora))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS contas (id TEXT PRIMARY KEY, user TEXT NOT NULL UNIQUE, nome TEXT, bio TEXT, hash TEXT NOT NULL, salt TEXT NOT NULL, iter INTEGER NOT NULL,
       crit INTEGER NOT NULL DEFAULT 0, critd TEXT, fotov INTEGER NOT NULL DEFAULT 0, bannerv INTEGER NOT NULL DEFAULT 0, favs TEXT, criado INTEGER NOT NULL)`);
+    try { sql.exec('ALTER TABLE contas ADD COLUMN rec TEXT'); } catch {}
+    // e-mail: obrigatório nas contas novas, só o dono e o painel veem
+    try { sql.exec('ALTER TABLE contas ADD COLUMN email TEXT'); } catch {}
+    sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS contas_email ON contas(email)');
+    for (const col of ['email_ok INTEGER NOT NULL DEFAULT 0', 'ecod TEXT', 'eexp INTEGER', 'etent INTEGER NOT NULL DEFAULT 0']) { try { sql.exec('ALTER TABLE contas ADD COLUMN ' + col); } catch {} }
     sql.exec(`CREATE TABLE IF NOT EXISTS sessoes (th TEXT PRIMARY KEY, conta TEXT NOT NULL, expira INTEGER NOT NULL)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS imagens (k TEXT PRIMARY KEY, dado BLOB NOT NULL, v INTEGER NOT NULL)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS filmes (id TEXT PRIMARY KEY, t TEXT NOT NULL, o TEXT, y TEXT, img TEXT)`);
     // previsões: cada linha é um nome que a pessoa pôs nos indicados (tipo i) ou escolheu como vencedor (tipo v, que também conta como indicado)
     sql.exec(`CREATE TABLE IF NOT EXISTS previsoes (premio TEXT NOT NULL, quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, tipo TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (premio, quem, cat, escolha))`);
+    try { sql.exec('ALTER TABLE previsoes ADD COLUMN pos INTEGER NOT NULL DEFAULT 0'); } catch {}
     sql.exec(`CREATE TABLE IF NOT EXISTS favoritos (quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, ref TEXT, em INTEGER NOT NULL, PRIMARY KEY (quem, cat))`);
     try { sql.exec('ALTER TABLE favoritos ADD COLUMN info TEXT'); } catch {}
     // favoritos do ano como uma cédula: até 10 em Filme, 5 nas outras, e um vencedor
@@ -557,7 +602,7 @@ export class Notas extends DurableObject {
       notas[r.filme] = r.nota;
       if (r.texto) criticas[r.filme] = r.texto;
     }
-    for (const r of this.todos('SELECT premio, cat, escolha, tipo, em FROM previsoes WHERE quem = ? ORDER BY em', 'c:' + c.id)) {
+    for (const r of this.todos('SELECT premio, cat, escolha, tipo, em FROM previsoes WHERE quem = ? ORDER BY premio, cat, pos, em', 'c:' + c.id)) {
       const x = ((previsoes[r.premio] ||= {})[r.cat] ||= { i: [], v: '', e: 0 });
       x.i.push(r.escolha);
       if (r.tipo === 'v') x.v = r.escolha;
@@ -566,7 +611,18 @@ export class Notas extends DurableObject {
     const favoritos = this.favsDe('c:' + c.id);
     let favs = [];
     try { favs = JSON.parse(c.favs || '[]'); } catch {}
-    return { user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm(Object.keys(notas)) };
+    return { temCodigo: !!c.rec, email: c.email || '', emailOk: !!c.email_ok, user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm(Object.keys(notas)) };
+  }
+
+  // conta nova com e-mail ainda não confirmado (só vale quando o envio de e-mail está ligado)
+  restrito(c, request) {
+    return !!(c && c.email && !c.email_ok && request.headers.get('x-mail') === '1');
+  }
+
+  async codigoEmail(c) {
+    const cod = novoCodEmail();
+    this.sql.exec('UPDATE contas SET ecod = ?, eexp = ?, etent = 0 WHERE id = ?', await sha256('e:' + cod), Date.now() + 30 * 60000, c.id);
+    return { para: c.email, codigo: cod, nome: c.nome || c.user };
   }
 
   apagarConta(id) {
@@ -618,6 +674,7 @@ export class Notas extends DurableObject {
         const atual = this.um('SELECT texto FROM votos WHERE filme = ? AND quem = ?', f, 'c:' + c.id);
         let texto = atual ? atual.texto : null;
         if (b.t !== undefined) texto = txt(b.t, 3000) || null;
+        if (texto && texto !== (atual ? atual.texto : null) && this.restrito(c, request)) return json({ erro: 'confirme seu e-mail na aba Conta pra publicar críticas' }, 403);
         this.sql.exec('INSERT INTO votos (filme, quem, nota, em, texto) VALUES (?, ?, ?, ?, ?) ON CONFLICT(filme, quem) DO UPDATE SET nota = excluded.nota, em = excluded.em, texto = excluded.texto', f, 'c:' + c.id, n, Date.now(), texto);
       } else {
         if (b.t) return json({ erro: 'entre na sua conta pra escrever uma crítica' }, 401);
@@ -660,7 +717,7 @@ export class Notas extends DurableObject {
         const v = txt(x.v, 120);
         const ind = [...new Set((Array.isArray(x.i) ? x.i : []).slice(0, 12).map((s) => txt(s, 120)).filter(Boolean))];
         if (v && !ind.includes(v)) ind.push(v);
-        for (const s of ind) linhas.push([cat, s, s === v ? 'v' : 'i']);
+        for (const [k, s] of ind.entries()) linhas.push([cat, s, s === v ? 'v' : 'i', k]);
       }
       const c = await this.contaDaSessao(request);
       const u = String(b.u ?? '');
@@ -671,7 +728,7 @@ export class Notas extends DurableObject {
       if (c && aparelho) this.sql.exec('DELETE FROM previsoes WHERE premio = ? AND quem = ?', premio, aparelho);
       this.sql.exec('DELETE FROM previsoes WHERE premio = ? AND quem = ?', premio, quem);
       const agora = Date.now();
-      for (const [cat, s, tipo] of linhas) this.sql.exec('INSERT OR REPLACE INTO previsoes (premio, quem, cat, escolha, tipo, em) VALUES (?, ?, ?, ?, ?, ?)', premio, quem, cat, s, tipo, agora);
+      for (const [cat, s, tipo, pos] of linhas) this.sql.exec('INSERT OR REPLACE INTO previsoes (premio, quem, cat, escolha, tipo, em, pos) VALUES (?, ?, ?, ?, ?, ?, ?)', premio, quem, cat, s, tipo, agora, pos);
       return json({ ok: true, total: linhas.length, conta: !!c });
     }
     if (p === '/favoritos') {
@@ -780,13 +837,16 @@ export class Notas extends DurableObject {
     // ---------- minha conta ----------
     if (p === '/eu') {
       const c = await this.contaDaSessao(request);
-      return json({ conta: c ? this.meusDados(c) : null }, 200, NOSTORE);
+      return json({ conta: c ? { ...this.meusDados(c), mailAtivo: request.headers.get('x-mail') === '1' } : null }, 200, NOSTORE);
     }
     if (p === '/criar') {
       const b = await this.corpoJSON(request);
       const user = String(b.user ?? '').trim().toLowerCase().replace(/^@/, '');
       const senha = String(b.senha ?? '');
       const nome = txt(b.nome, 40);
+      const email = limpaEmail(b.email);
+      if (!EMAIL_RE.test(email)) return json({ erro: 'coloque um e-mail válido' }, 400);
+      if (this.um('SELECT id FROM contas WHERE email = ?', email)) return json({ erro: 'esse e-mail já tem uma conta. Entre com ela' }, 409);
       if (!USER_RE.test(user)) return json({ erro: 'o usuário precisa ter de 3 a 20 letras, números, ponto ou _' }, 400);
       if (RESERVADOS.has(user)) return json({ erro: 'esse usuário não está disponível' }, 409);
       if (senha.length < 8) return json({ erro: 'a senha precisa ter pelo menos 8 caracteres' }, 400);
@@ -795,9 +855,11 @@ export class Notas extends DurableObject {
       if (!this.pode('c:' + ip, 8)) return json({ erro: 'muitas contas criadas daqui, tenta mais tarde' }, 429);
       const salt = aleatorio(16);
       const id = novoId();
-      this.sql.exec('INSERT INTO contas (id, user, nome, hash, salt, iter, criado) VALUES (?, ?, ?, ?, ?, ?, ?)', id, user, nome || null, await derivar(senha, salt, ITER), hex(salt), ITER, Date.now());
+      const codigo = novoCodigo();
+      this.sql.exec('INSERT INTO contas (id, user, nome, hash, salt, iter, criado, rec, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', id, user, nome || null, await derivar(senha, salt, ITER), hex(salt), ITER, Date.now(), await hashCodigo(codigo), email);
       const c = this.um('SELECT * FROM contas WHERE id = ?', id);
-      return json({ ok: true, conta: this.meusDados(c) }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(id) });
+      const _envio = await this.codigoEmail(c);
+      return json({ ok: true, conta: { ...this.meusDados(c), mailAtivo: request.headers.get('x-mail') === '1' }, codigo, _envio }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(id) });
     }
     if (p === '/entrar') {
       const b = await this.corpoJSON(request);
@@ -810,6 +872,20 @@ export class Notas extends DurableObject {
       if (!c || !iguais(h, c.hash)) return json({ erro: 'usuário ou senha errados' }, 401);
       return json({ ok: true, conta: this.meusDados(c) }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(c.id) });
     }
+    if (p === '/recuperar') {
+      const b = await this.corpoJSON(request);
+      const user = String(b.user ?? '').trim().toLowerCase().replace(/^@/, '');
+      if (!this.pode('e:' + ip, 30) || !this.pode('u:' + user, 12)) return json({ erro: 'muitas tentativas, espera um pouco e tenta de novo' }, 429);
+      const c = USER_RE.test(user) ? this.um('SELECT * FROM contas WHERE user = ?', user) : null;
+      const h = await hashCodigo(b.codigo);
+      if (!c || !c.rec || !iguais(h, c.rec)) return json({ erro: 'usuário ou código de recuperação errados' }, 401);
+      const nova = String(b.nova ?? '');
+      if (nova.length < 8 || nova.length > 200) return json({ erro: 'a senha nova precisa ter pelo menos 8 caracteres' }, 400);
+      const salt = aleatorio(16), codigo = novoCodigo();
+      this.sql.exec('UPDATE contas SET hash = ?, salt = ?, iter = ?, rec = ? WHERE id = ?', await derivar(nova, salt, ITER), hex(salt), ITER, await hashCodigo(codigo), c.id);
+      this.sql.exec('DELETE FROM sessoes WHERE conta = ?', c.id);
+      return json({ ok: true, conta: this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)), codigo }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(c.id) });
+    }
     if (p === '/sair') {
       const s = request.headers.get('x-s');
       if (s) this.sql.exec('DELETE FROM sessoes WHERE th = ?', await sha256('s:' + s));
@@ -817,15 +893,30 @@ export class Notas extends DurableObject {
     }
 
     const c = await this.contaDaSessao(request);
-    if (['/editar', '/senha', '/excluir', '/img-conta'].includes(p) && !c) return json({ erro: 'entre na sua conta de novo' }, 401, NOSTORE);
+    if (['/editar', '/senha', '/excluir', '/img-conta', '/codigo', '/email-confirmar', '/email-reenviar'].includes(p) && !c) return json({ erro: 'entre na sua conta de novo' }, 401, NOSTORE);
     if (p === '/editar') {
       const b = await this.corpoJSON(request);
       const nome = b.nome !== undefined ? txt(b.nome, 40) || null : c.nome;
       const bio = b.bio !== undefined ? txt(b.bio, 300) || null : c.bio;
+      let email = c.email;
+      if (b.email !== undefined) {
+        const e2 = limpaEmail(b.email);
+        if (e2 && !EMAIL_RE.test(e2)) return json({ erro: 'coloque um e-mail válido' }, 400);
+        if (e2 && this.um('SELECT id FROM contas WHERE email = ? AND id <> ?', e2, c.id)) return json({ erro: 'esse e-mail já está em outra conta' }, 409);
+        if (!e2 && c.email) return json({ erro: 'o e-mail não pode ficar em branco' }, 400);
+        email = e2 || null;
+      }
+      const trocouEmail = email !== c.email;
+      if (b.bio !== undefined && txt(b.bio, 300) && txt(b.bio, 300) !== (c.bio || '') && this.restrito(c, request) && !trocouEmail) return json({ erro: 'confirme seu e-mail pra escrever a bio' }, 403);
       let favs = c.favs;
       if (Array.isArray(b.favs)) favs = JSON.stringify(b.favs.slice(0, 4).filter((x) => x && /^[a-z0-9-]{1,60}$/.test(String(x.id || ''))).map((x) => ({ id: String(x.id), t: txt(x.t, 120), img: IMG_TMDB_RE.test(x.img || '') ? x.img : '' })));
-      this.sql.exec('UPDATE contas SET nome = ?, bio = ?, favs = ? WHERE id = ?', nome, bio, favs, c.id);
-      return json({ ok: true, conta: this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)) }, 200, NOSTORE);
+      this.sql.exec('UPDATE contas SET nome = ?, bio = ?, favs = ?, email = ? WHERE id = ?', nome, bio, favs, email, c.id);
+      let _envio;
+      if (trocouEmail && email) {
+        this.sql.exec('UPDATE contas SET email_ok = 0 WHERE id = ?', c.id);
+        _envio = await this.codigoEmail(this.um('SELECT * FROM contas WHERE id = ?', c.id));
+      }
+      return json({ ok: true, conta: { ...this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)), mailAtivo: request.headers.get('x-mail') === '1' }, _envio }, 200, NOSTORE);
     }
     if (p === '/senha') {
       const b = await this.corpoJSON(request);
@@ -837,6 +928,31 @@ export class Notas extends DurableObject {
       this.sql.exec('UPDATE contas SET hash = ?, salt = ?, iter = ? WHERE id = ?', await derivar(nova, salt, ITER), hex(salt), ITER, c.id);
       this.sql.exec('DELETE FROM sessoes WHERE conta = ?', c.id);
       return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(c.id) });
+    }
+    if (p === '/email-confirmar') {
+      const b = await this.corpoJSON(request);
+      if (!c.email) return json({ erro: 'coloque um e-mail primeiro' }, 400);
+      if (c.email_ok) return json({ ok: true, conta: this.meusDados(c) }, 200, NOSTORE);
+      if (!c.ecod || !c.eexp || Date.now() > c.eexp) return json({ erro: 'o código venceu. Peça outro' }, 410);
+      if (c.etent >= 6) return json({ erro: 'muitas tentativas. Peça outro código' }, 429);
+      const ok = iguais(await sha256('e:' + String(b.codigo ?? '').replace(/\D/g, '')), c.ecod);
+      if (!ok) { this.sql.exec('UPDATE contas SET etent = etent + 1 WHERE id = ?', c.id); return json({ erro: 'código errado' }, 401); }
+      this.sql.exec('UPDATE contas SET email_ok = 1, ecod = NULL, eexp = NULL, etent = 0 WHERE id = ?', c.id);
+      return json({ ok: true, conta: { ...this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)), mailAtivo: request.headers.get('x-mail') === '1' } }, 200, NOSTORE);
+    }
+    if (p === '/email-reenviar') {
+      if (!c.email) return json({ erro: 'coloque um e-mail primeiro' }, 400);
+      if (c.email_ok) return json({ ok: true }, 200, NOSTORE);
+      if (!this.pode('m:' + c.id, 4) || !this.pode('m:' + ip, 10)) return json({ erro: 'já mandamos vários códigos. Espera um pouco' }, 429);
+      return json({ ok: true, _envio: await this.codigoEmail(c) }, 200, NOSTORE);
+    }
+    if (p === '/codigo') {
+      const b = await this.corpoJSON(request);
+      if (!this.pode('u:' + c.user, 12)) return json({ erro: 'muitas tentativas, espera um pouco' }, 429);
+      if (!iguais(await derivar(String(b.senha ?? '').slice(0, 200), fromHex(c.salt), c.iter), c.hash)) return json({ erro: 'senha errada' }, 401);
+      const codigo = novoCodigo();
+      this.sql.exec('UPDATE contas SET rec = ? WHERE id = ?', await hashCodigo(codigo), c.id);
+      return json({ ok: true, codigo }, 200, NOSTORE);
     }
     if (p === '/excluir') {
       const b = await this.corpoJSON(request);
@@ -853,6 +969,7 @@ export class Notas extends DurableObject {
         this.sql.exec(`UPDATE contas SET ${col} = 0 WHERE id = ?`, c.id);
       } else {
         const u8 = new Uint8Array(await request.arrayBuffer());
+        if (this.restrito(c, request)) return json({ erro: 'confirme seu e-mail na aba Conta pra colocar foto e banner' }, 403);
         if (!ehJPEG(u8)) return json({ erro: 'formato de imagem inválido' }, 400);
         if (u8.length > (t === 'foto' ? 400000 : 900000)) return json({ erro: 'imagem grande demais' }, 413);
         if (!this.pode('i:' + c.id, 30)) return json({ erro: 'muitas trocas seguidas, tenta daqui a pouco' }, 429);
@@ -878,10 +995,10 @@ export class Notas extends DurableObject {
     if (p === '/adm/contas') {
       const q = (url.searchParams.get('q') || '').toLowerCase().replace(/^@/, '');
       const rows = q
-        ? this.todos(`SELECT * FROM contas WHERE user LIKE ? OR lower(nome) LIKE ? ORDER BY crit DESC, criado DESC LIMIT 100`, `%${q}%`, `%${q}%`)
+        ? this.todos(`SELECT * FROM contas WHERE user LIKE ? OR lower(nome) LIKE ? OR email LIKE ? ORDER BY crit DESC, criado DESC LIMIT 100`, `%${q}%`, `%${q}%`, `%${q}%`)
         : this.todos('SELECT * FROM contas ORDER BY criado DESC LIMIT 100');
       const total = this.um('SELECT COUNT(*) AS n FROM contas').n;
-      return json({ total, contas: rows.map((c) => ({ ...autorDe(c), banner: bannerDe(c), bio: c.bio || '', desde: c.criado,
+      return json({ total, contas: rows.map((c) => ({ ...autorDe(c), email: c.email || '', emailOk: !!c.email_ok, banner: bannerDe(c), bio: c.bio || '', desde: c.criado,
         criticas: this.um(`SELECT COUNT(*) AS n FROM votos WHERE quem = ? AND texto IS NOT NULL AND texto <> ''`, 'c:' + c.id).n })) }, 200, NOSTORE);
     }
     if (p === '/adm/criticas') {

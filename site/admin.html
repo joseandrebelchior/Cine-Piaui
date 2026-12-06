@@ -110,6 +110,7 @@ details .f{margin-top:6px;font-size:14px}
 .ac .aav{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
 .ac .abn{width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:6px;margin-top:8px}
 .ac .tools{margin-top:8px}
+.aem{font-weight:700;overflow-wrap:anywhere}.eok{color:#2f6b3a;font-weight:700;font-size:13px}.eno{color:var(--red);font-weight:700;font-size:13px}.aem.sem{font-weight:400;color:var(--mut)}
 .tagv{background:#1f6fd1;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:10px}
 .vrow{display:grid;gap:6px}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
@@ -250,6 +251,7 @@ let fotos={},soFalta=false,ftimer=null,carOv={},ctimer=null;
 const splitNames=n=>String(n||'').split(/\s*,\s*|\s+(?:e|and|&)\s+/).map(s=>s.trim()).filter(Boolean);
 const carOf=n=>carOv[n]||CARREIRA[n]||null;
 const LAB={direcao:'Direção',ator:'Ator',atriz:'Atriz',coator:'Ator coadjuvante',coatriz:'Atriz coadjuvante',ator_drama:'Ator (drama)',atriz_drama:'Atriz (drama)',ator_com:'Ator (comédia)',atriz_com:'Atriz (comédia)',jovem:'Jovem ator ou atriz'};
+let favPessoas={};
 function peopleList(){
   const people=new Map();
   const addP=(nome,cat,film,dupla)=>{const e=people.get(nome)||{cats:[],films:[],dupla:''};if(!e.cats.includes(cat))e.cats.push(cat);if(film&&!e.films.includes(film))e.films.push(film);if(dupla)e.dupla=dupla;people.set(nome,e)};
@@ -258,6 +260,8 @@ function peopleList(){
   for(const src of [PALPITES,pv])for(const aw of Object.values(src||{}))if(aw&&typeof aw==='object')for(const k of Object.keys(LAB)){const c=aw[k];if(c&&c.rows)for(const r of c.rows)take(k,r.n,r.s)}
   /* indicados oficiais também entram, pra dar pra colar a foto de quem eu não cotei */
   for(const aw of Object.values(OFICIAIS||{}))for(const k of Object.keys(LAB))for(const r of (aw[k]||[]))take(k,r[0],r[1]);
+  /* quem o público escolheu nos Favoritos de 2026 também entra, pra dar pra colar a foto */
+  for(const[k,l]of Object.entries(favPessoas))if(LAB[k])for(const y of l)take(k,y[0],y[4]||'');
   return people;
 }
 const okLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(u);
@@ -366,11 +370,11 @@ function drawContasAdm(){
   if(tab!=='contas')return;
   const l=contas?contas.contas:[];
   $('#app').innerHTML=`<h1>Contas</h1>
-  <p class="intro">Todo mundo que criou conta no site. Aqui você verifica críticos (eles ganham o selo azul), tira foto, banner ou bio impróprios, gera uma senha nova pra quem esqueceu e exclui contas.</p>
-  <input class="fld" id="cq" type="search" placeholder="Buscar por usuário ou nome" value="${esc(cq)}" style="margin-top:12px">
+  <p class="intro">Todo mundo que criou conta no site. Aqui aparece o e-mail de cada conta nova (só você vê), e você verifica críticos (eles ganham o selo azul), tira foto, banner ou bio impróprios, gera uma senha nova pra quem esqueceu e exclui contas.</p>
+  <input class="fld" id="cq" type="search" placeholder="Buscar por usuário, nome ou e-mail" value="${esc(cq)}" style="margin-top:12px">
   <p class="cnt2">${contas?`${contas.total} ${contas.total===1?'conta':'contas'} no site${cq?` · ${l.length} na busca`:''}`:'Carregando...'}</p>
   <div class="rows">${l.map(c=>`<div class="row ac" data-user="${esc(c.user)}">
-    <div class="acx">${c.foto?`<img class="aav" src="${esc(c.foto)}" alt="">`:`<span class="aav">${esc((c.nome||c.user).slice(0,1).toUpperCase())}</span>`}<div><b>${esc(c.nome)}</b>${c.crit?' <span class="tagv">Crítico</span>':''}<br><a href="/#u/${esc(c.user)}" target="_blank" rel="noopener">@${esc(c.user)}</a> · desde ${dataBR(c.desde)} · ${c.criticas} ${c.criticas===1?'crítica':'críticas'}${c.critd?`<br><i>${esc(c.critd)}</i>`:''}${c.bio?`<br><small>${esc(c.bio)}</small>`:''}</div></div>
+    <div class="acx">${c.foto?`<img class="aav" src="${esc(c.foto)}" alt="">`:`<span class="aav">${esc((c.nome||c.user).slice(0,1).toUpperCase())}</span>`}<div><b>${esc(c.nome)}</b>${c.crit?' <span class="tagv">Crítico</span>':''}<br><a href="/#u/${esc(c.user)}" target="_blank" rel="noopener">@${esc(c.user)}</a> · desde ${dataBR(c.desde)}<br>${c.email?`<span class="aem">${esc(c.email)}</span> ${c.emailOk?'<span class="eok">✓ confirmado</span>':'<span class="eno">não confirmado</span>'}`:'<span class="aem sem">sem e-mail (conta antiga)</span>'}<br> · ${c.criticas} ${c.criticas===1?'crítica':'críticas'}${c.critd?`<br><i>${esc(c.critd)}</i>`:''}${c.bio?`<br><small>${esc(c.bio)}</small>`:''}</div></div>
     ${c.banner?`<img class="abn" src="${esc(c.banner)}" alt="">`:''}
     <div class="tools">${c.crit?'<button class="btn" data-ca="desverificar">Tirar selo</button><button class="btn" data-ca="verificar">Editar descrição</button>':'<button class="btn red" data-ca="verificar">Verificar como crítico</button>'}${c.foto?'<button class="btn" data-ca="tirarfoto">Tirar foto</button>':''}${c.banner?'<button class="btn" data-ca="tirarbanner">Tirar banner</button>':''}${c.bio?'<button class="btn" data-ca="tirarbio">Tirar bio</button>':''}<button class="btn" data-ca="novasenha">Senha nova</button><button class="btn" data-ca="excluir">Excluir</button></div>
   </div>`).join('')||'<p class="intro">Nenhuma conta ainda.</p>'}</div>`;
@@ -513,6 +517,7 @@ async function start(){
   try{const r=await fetch('/api/carreira?fresco=1',{cache:'no-store'});carOv=r.ok?await r.json():{}}catch(e){carOv={}}
   {const take=d=>{if(Array.isArray(d)){crs=d;pfs=[]}else{crs=d&&Array.isArray(d.criticas)?d.criticas:[];pfs=d&&Array.isArray(d.perfis)?d.perfis:[]}pfs.forEach(x=>{if(!x.id)x.id=novoPid()})};
   try{const r=await fetch('/api/criticos?fresco=1',{cache:'no-store'});if(!r.ok)throw 0;take(await r.json())}catch(e){take(store.get('jb-adm-cr',[]))}}
+  try{const r=await fetch('/api/favoritos',{cache:'no-store'});const d=r.ok?await r.json():{};for(const k of ['direcao','ator','atriz','coator','coatriz'])if(d.o&&d.o[k])favPessoas[k]=d.o[k]}catch(e){}
   $('#filmes').innerHTML=F.map(f=>`<option value="${esc(f.t)}">`).join('');
   loadRows();draw();
 }
