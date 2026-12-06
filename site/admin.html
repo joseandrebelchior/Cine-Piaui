@@ -112,6 +112,8 @@ details .f{margin-top:6px;font-size:14px}
 .ac .tools{margin-top:8px}
 .tagv{background:#1f6fd1;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:10px}
 .vrow{display:grid;gap:6px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
+label.btn{position:relative}
 .sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
 </style>
 </head>
@@ -316,7 +318,7 @@ function drawCriticosAdm(){
     <input class="f" data-pf="nome" value="${esc(x.nome||'')}" placeholder="Nome (ex.: Isabela Boscov)" style="margin-top:6px">
     <input class="f" data-pf="desc" value="${esc(x.desc||'')}" placeholder="Descrição (ex.: jornalista e crítica de cinema e séries)" style="margin-top:6px">
     <input class="f" data-pf="u" value="${esc(x.u||'')}" autocapitalize="none" placeholder="Usuário da conta no site (opcional, ex.: joseandre)" style="margin-top:6px">
-    <div class="tools" style="margin-top:8px"><label class="btn dark">${x.fv?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" data-pfup hidden></label><label class="chk"><input type="checkbox" data-pf="criador"${x.criador?' checked':''}> Esse sou eu (criador)</label></div>
+    <div class="tools" style="margin-top:8px"><label class="btn dark">${x.fv?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" data-pfup class="vh"></label><label class="chk"><input type="checkbox" data-pf="criador"${x.criador?' checked':''}> Esse sou eu (criador)</label></div>
   </div></div>`).join('')}</div>
   <h2 class="sec2">Críticas</h2>
   <div class="tools"><button class="btn red" data-a="cadd">+ Adicionar crítica</button><button class="btn dark" data-a="cpaste">Colar lista</button><a class="btn" href="/#criticos" target="_blank" rel="noopener">Ver no site</a></div>

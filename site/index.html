@@ -362,7 +362,7 @@ dialog[data-th] .mb .x{color:var(--ink)}
 .pf[aria-pressed=true]{background:rgba(0,0,0,.2)}
 .fr{position:relative;width:112px;aspect-ratio:4/5;margin:6px 0 0 6px}
 .fr::after{content:'';position:absolute;inset:-6px -6px 0 -6px;border:2px solid var(--cr);border-radius:22px 4px 52px 4px;pointer-events:none}
-.fr .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:18px 2px 48px 2px;background:var(--red2);font-family:Oswald,sans-serif;font-weight:700;font-size:38px;color:var(--cr)}
+.fr .fi{position:absolute;inset:0;box-sizing:border-box;padding:0;margin:0;max-width:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:18px 2px 48px 2px;background:var(--red2);font-family:Oswald,sans-serif;font-weight:700;font-size:38px;color:var(--cr)}
 .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.06)}
 .fr .q{position:absolute;left:-14px;bottom:-8px;min-width:36px;height:36px;padding:0 7px;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--red);font-family:Oswald,sans-serif;font-weight:700;font-size:20px;line-height:1;border-radius:3px}
 .pf .nm{display:block;font-family:Oswald,sans-serif;font-weight:700;font-size:21px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
@@ -603,8 +603,9 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .cbn{position:relative;aspect-ratio:3/1;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--red),var(--ink))}
 .cbn img{width:100%;height:100%;object-fit:cover}
 .cbv{position:absolute;left:14px;top:12px;color:rgba(255,255,255,.7);font:500 13px Outfit,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.cbn .cbt{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
-.cav{display:flex;align-items:flex-end;gap:12px;margin:-46px 0 0 14px;position:relative}
+.cbn .cbt{position:absolute;right:8px;top:8px;z-index:2;display:flex;gap:6px}
+.cav{display:flex;align-items:flex-end;gap:12px;margin:-46px 0 0 14px;position:relative;pointer-events:none}
+.cav>*{pointer-events:auto}
 .cav .avt{box-shadow:0 0 0 4px var(--bg)}
 .cav .cbt{display:flex;gap:6px;padding-bottom:4px}
 .cav .btn3{background:var(--ink)}
@@ -629,7 +630,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .phd .pnm{padding-top:68px}
 .pfr{width:128px;margin:6px 0 0 6px}
 .pfr::after{border-color:var(--ink)}
-.pfr .in{background:var(--red2);font-size:44px}
+.pfr .fi{background:var(--red2);font-size:44px}
 .pfr img{filter:none}
 @media(max-width:599px){.phd{grid-template-columns:1fr;margin-left:8px}.pfr{width:112px}.phd .pnm{padding-top:0}}
 .pnm{padding-bottom:4px;min-width:0}
@@ -689,7 +690,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .crd::before{content:'';position:absolute;inset:0 auto 0 0;width:6px;background:var(--red)}
 .crd .fr{width:132px}
 .crd .fr::after{border-color:var(--red)}
-.crd .fr .in{background:#2b211c;font-size:44px}
+.crd .fr .fi{background:#2b211c;font-size:44px}
 .crd .k{display:inline-block;font:700 12px/1 'Roboto Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;background:var(--red);color:#fff;padding:5px 8px;border-radius:3px}
 .crd h2{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(26px,4vw,36px);line-height:1.05;text-transform:uppercase;color:#fff;margin-top:10px}
 .crd .ds{font-style:italic;font-size:16px;margin-top:6px}
@@ -746,6 +747,9 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .pc .me,.sp .me{font-size:14px}
 .sp .me{position:absolute;top:6px;right:6px;min-width:30px;height:28px;padding:0 7px;border-radius:14px;background:var(--ink);color:#f2c14e;font:700 14px/28px Oswald,sans-serif;text-align:center}
 .pc .me{background:var(--ink);color:#f2c14e;width:auto}
+
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
+.btn3{position:relative}
 
 </style>
 </head>
@@ -1062,7 +1066,7 @@ function crPessoas(){
   return out.map((x,i)=>({...x,i,desc:x.desc||[...x.vs].join(', ')})).sort((a,b)=>(a.i<fixos||b.i<fixos)?a.i-b.i:b.n-a.n);
 }
 function pfCard(x){
-  return `<button class="pf" data-crc="${esc(x.k)}" aria-pressed="${x.k===crc}"><span class="fr"><span class="in">${esc(inic(x.nome))}${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>${x.n?`<span class="q" aria-hidden="true">${x.n}</span>`:''}</span><span><span class="nm">${esc(x.nome)}</span>${x.desc?`<span class="ds">${esc(x.desc)}</span>`:''}<span class="ct">${x.n?plural(x.n,'crítica','críticas'):'Críticas em breve'}${x.k===crc?' · mostrando':''}</span></span></button>`;
+  return `<button class="pf" data-crc="${esc(x.k)}" aria-pressed="${x.k===crc}"><span class="fr"><span class="fi">${esc(inic(x.nome))}${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>${x.n?`<span class="q" aria-hidden="true">${x.n}</span>`:''}</span><span><span class="nm">${esc(x.nome)}</span>${x.desc?`<span class="ds">${esc(x.desc)}</span>`:''}<span class="ct">${x.n?plural(x.n,'crítica','críticas'):'Críticas em breve'}${x.k===crc?' · mostrando':''}</span></span></button>`;
 }
 const crAvg=id=>{const sv=crc;crc='';const g=crGroups().find(x=>x.k===id);crc=sv;return g&&g.c?[g.m,g.c]:null};
 const badge=(n,big)=>`<span class="nt${big?'':' sm'} ${tier(n)}">${n==null?'–':dec(n)}</span>`;
@@ -1075,7 +1079,7 @@ function drawCriticos(){
   const ps=crPessoas();
   if(crc&&!ps.some(x=>x.k===crc))crc='';
   const cri=ps.find(x=>x.cri),outros=ps.filter(x=>!x.cri);
-  const criHtml=cri?`<section class="crd" aria-label="Criador do Cine Piauí"><span class="fr"><span class="in">${esc(inic(cri.nome))}${cri.foto?`<img src="${esc(cri.foto)}" alt="">`:''}</span></span><div><span class="k">Criador do Cine Piauí</span><h2>${esc(cri.nome)}</h2>${cri.desc?`<p class="ds">${esc(cri.desc)}</p>`:''}<p class="ct">${cri.n?plural(cri.n,'crítica','críticas'):'Críticas em breve'}</p><p class="acts">${cri.n?`<button class="btn3" data-crc="${esc(cri.k)}" aria-pressed="${cri.k===crc}">${cri.k===crc?'Mostrando as críticas':'Ver as críticas'}</button>`:''}${cri.u?`<a class="btn3" href="#u/${esc(cri.u)}">Ver perfil</a>`:''}</p></div></section>`:'';
+  const criHtml=cri?`<section class="crd" aria-label="Criador do Cine Piauí"><span class="fr"><span class="fi">${esc(inic(cri.nome))}${cri.foto?`<img src="${esc(cri.foto)}" alt="">`:''}</span></span><div><span class="k">Criador do Cine Piauí</span><h2>${esc(cri.nome)}</h2>${cri.desc?`<p class="ds">${esc(cri.desc)}</p>`:''}<p class="ct">${cri.n?plural(cri.n,'crítica','críticas'):'Críticas em breve'}</p><p class="acts">${cri.n?`<button class="btn3" data-crc="${esc(cri.k)}" aria-pressed="${cri.k===crc}">${cri.k===crc?'Mostrando as críticas':'Ver as críticas'}</button>`:''}${cri.u?`<a class="btn3" href="#u/${esc(cri.u)}">Ver perfil</a>`:''}</p></div></section>`:'';
   const band=criHtml+(outros.length?`<section class="pfw" aria-label="Quem escreve"><div class="top"><span>${cri?'Os críticos':'Quem escreve'}</span><span>Temporada 2027</span></div><div class="pfs">${outros.map(pfCard).join('')}</div></section>`:'');
   const selP=ps.find(x=>x.k===crc)||{};
   const sel=crc?`<p class="crsel">Mostrando as críticas de <b>${esc(selP.nome||'')}</b>${selP.u?`<a href="#u/${esc(selP.u)}">Ver perfil</a>`:''}<button data-crc="">Ver todas</button></p>`:'';
@@ -1428,8 +1432,8 @@ function drawConta(){
     <ul class="why"><li>Suas notas, críticas, previsões e favoritos salvos em qualquer aparelho</li><li>Um perfil com foto e banner pra mandar pros amigos</li><li>Lugar no ranking de acertos e de críticas</li></ul>`;
     return;
   }
-  el.innerHTML=`<div class="ced"><div class="cbn">${EU.banner?`<img src="${esc(EU.banner)}" alt="">`:'<span class="cbv">Seu banner</span>'}<div class="cbt"><label class="btn3">Trocar banner<input type="file" accept="image/*" data-up="banner" hidden></label>${EU.banner?'<button class="btn3" data-rmimg="banner">Tirar</button>':''}</div></div>
-    <div class="cav">${avatar(EU,104)}<div class="cbt"><label class="btn3">Trocar foto<input type="file" accept="image/*" data-up="foto" hidden></label>${EU.foto?'<button class="btn3" data-rmimg="foto">Tirar</button>':''}</div></div></div>
+  el.innerHTML=`<div class="ced"><div class="cbn">${EU.banner?`<img src="${esc(EU.banner)}" alt="">`:'<span class="cbv">Seu banner</span>'}<div class="cbt"><label class="btn3">Trocar banner<input type="file" accept="image/*" data-up="banner" class="vh"></label>${EU.banner?'<button class="btn3" data-rmimg="banner">Tirar</button>':''}</div></div>
+    <div class="cav">${avatar(EU,104)}<div class="cbt"><label class="btn3">Trocar foto<input type="file" accept="image/*" data-up="foto" class="vh"></label>${EU.foto?'<button class="btn3" data-rmimg="foto">Tirar</button>':''}</div></div></div>
   <p class="who2"><b>@${esc(EU.user)}</b>${EU.crit?selo(EU):''}</p>
   <form id="fperfil" class="frm">
     <label>Nome<input name="nome" maxlength="40" value="${esc(EU.nome)}"></label>
@@ -1489,7 +1493,7 @@ function drawPerfil(){
   const favL=FAVCATS.filter(c=>fav[c[0]]);
   const favE=Math.max(0,...favL.map(c=>fav[c[0]].e||0));
   const favHtml=favL.length?`<div class="czb"><div class="czh"><h3>Favoritos de 2026</h3>${favE?`<span>${dataCurta(favE)}</span>`:''}</div><ul class="czg">${favL.map(c=>{const x=fav[c[0]];const pp=c[2]==='p'?pessoasDe(c[0]).find(y=>norm(y.t)===norm(x.t)):null;return `<li class="cz"><span class="czi">${cartaz(c[0],x.t,pp?pp.s:'',x.r||'')}</span><b>${esc(x.t)}</b><small>${esc(c[1])}</small></li>`}).join('')}</ul></div>`:'';
-  const fr=`<span class="fr pfr"><span class="in">${esc(inic(p.nome||p.user))}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}</span></span>`;
+  const fr=`<span class="fr pfr"><span class="fi">${esc(inic(p.nome||p.user))}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}</span></span>`;
   el.innerHTML=`<div class="in pv0">
     <div class="pbn${p.banner?'':' semb'}">${p.banner?`<img src="${esc(p.banner)}" alt="">`:'<svg aria-hidden="true"><use href="#piaui"/></svg>'}</div>
     <header class="phd">${fr}
