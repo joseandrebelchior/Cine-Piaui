@@ -779,6 +779,9 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .vrf{display:inline-block;margin-top:4px;font:700 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#1f6fd1;color:#fff;padding:4px 7px;border-radius:10px}
 @media(max-width:599px){.cz b{font-size:12px;margin-top:10px}.cz small{font-size:11px}.czh h3{font-size:20px}}
 
+.pki-a{overflow:hidden}
+.pki-a img{width:100%;height:100%;object-fit:cover}
+
 </style>
 </head>
 <body>
@@ -1159,7 +1162,7 @@ let ANO=[],ANOALL=[],anoOk=false;
 const FKEYS=new Set(F.flatMap(f=>[norm(f.t),norm(f.o)]).filter(Boolean));
 const fInfo=id=>{const f=F.find(x=>x.id===id);if(f)return{id,t:f.t,o:f.o||'',y:'',img:f.img||'',d:f.d||'',f:1};const m=FM[id];return m?{id,t:m.t,o:m.o||'',y:m.y||'',img:m.img||''}:null};
 const guardaFM=l=>{for(const m of l||[])if(m&&m.id&&!FM[m.id])FM[m.id]={t:m.t,o:m.o,y:m.y,img:m.img}};
-const loadAno=()=>fetch('/api/filmes-ano').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){guardaFM(d);ANOALL=d;ANO=d.filter(m=>!FKEYS.has(norm(m.t))&&!FKEYS.has(norm(m.o)))}anoOk=true;drawNotas()}).catch(()=>{anoOk=true;drawNotas()});
+const loadAno=()=>fetch('/api/filmes-ano').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){guardaFM(d);ANOALL=d;ANO=d.filter(m=>!FKEYS.has(norm(m.t))&&!FKEYS.has(norm(m.o)))}anoOk=true;drawNotas();drawPrev()}).catch(()=>{anoOk=true;drawNotas()});
 
 /* listas por categoria (animação, documentário, internacional, brasileiro) e elencos, tudo do TMDB */
 const FTIPO={anim:'anim',doc:'doc',intl:'intl',nacional:'br'};
@@ -1175,7 +1178,7 @@ function loadElenco(){
   const lotes=[];for(let i=0;i<ids.length;i+=12)lotes.push(ids.slice(i,i+12));
   elencoP=Promise.all(lotes.map(l=>fetch('/api/elenco?ids='+l.join(',')).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(rs=>{
     const out=[];
-    for(const r of rs.flat()){const film=nomeDe[r.id]||'';for(const[n,g,o]of r.c||[])out.push({t:n,s:film,g,o});for(const n of r.d||[])out.push({t:n,s:film,dir:1})}
+    for(const r of rs.flat()){const film=nomeDe[r.id]||'';for(const[n,g,o]of r.c||[])out.push({t:n,s:film,g,o});if((r.d||[]).length)out.push({t:r.d.join(' e '),s:film,dir:1})}
     out.sort((a,b)=>(a.o??0)-(b.o??0));
     ELENCO=out;return out;
   });
@@ -1354,7 +1357,7 @@ function drawPicker(){
   <input id="pkq" class="srch" type="search" placeholder="${PK.modo==='filme'?'Buscar filme':'Buscar nome'}" value="${esc(PK.q)}" autocomplete="off">
   ${PK.livre?(livre?`<button class="btn2 pkadd" data-pklivre>+ Cadastrar “${esc(qt)}”</button>`:`<p class="hint pkhint">Não achou? Digite o nome ${PK.modo==='filme'?'do filme':'da pessoa'} e toque em Cadastrar.</p>`):''}
   ${PK.atual?'<button class="btn2 ghost pkrm" data-pkrm>Tirar minha escolha</button>':''}
-  <ul class="pkl">${l.map((x,i)=>{const pc=PK.pct?PK.pct(x):'';return `<li><button class="pki" data-pk="${i}">${PK.modo==='filme'?poster(x.img,x.t):`<span class="pki-a">${esc(inic(x.t))}</span>`}<span class="pkt"><b>${esc(x.t)}</b>${x.s||x.o||x.y?`<small>${esc(x.s||[x.o&&norm(x.o)!==norm(x.t)?x.o:'',x.y].filter(Boolean).join(' · '))}</small>`:''}</span>${pc?`<span class="pkp">${pc}</span>`:''}</button></li>`}).join('')||(livre?'':`<li class="mut">${carregando?'Carregando a lista...':'Nada por aqui. Tenta outro nome.'}</li>`)}</ul>`;
+  <ul class="pkl">${l.map((x,i)=>{const pc=PK.pct?PK.pct(x):'';return `<li><button class="pki" data-pk="${i}">${PK.modo==='filme'?poster(x.img,x.t):fotoPessoa(PK.cat,x.t)}<span class="pkt"><b>${esc(x.t)}</b>${x.s||x.o||x.y?`<small>${esc(x.s||[x.o&&norm(x.o)!==norm(x.t)?x.o:'',x.y].filter(Boolean).join(' · '))}</small>`:''}</span>${pc?`<span class="pkp">${pc}</span>`:''}</button></li>`}).join('')||(livre?'':`<li class="mut">${carregando?'Carregando a lista...':'Nada por aqui. Tenta outro nome.'}</li>`)}</ul>`;
   hydrate();
 }
 function pkBusca(){
@@ -1364,6 +1367,9 @@ function pkBusca(){
   pkTimer=setTimeout(()=>fetch(url).then(r=>r.ok?r.json():[]).then(d=>{if(!PK||PK.q.trim()!==q)return;PK.res=Array.isArray(d)?d:[];if(PK.modo==='filme')guardaFM(PK.res);drawPickerMantendo()}).catch(()=>{}),350);
 }
 
+/* foto de ator/diretor: a que o José cadastrou no painel (aba Fotos); sem foto, as iniciais */
+const fotoPessoa=(key,n)=>{const u=imgOf(PEOPLE.has(key)?key:'direcao',{n});const src=Array.isArray(u)?u[0]:u;return src?`<span class="pki-a"><img src="${esc(src)}" alt="" loading="lazy"></span>`:`<span class="pki-a">${esc(inic(n))}</span>`};
+
 /* ---------- Previsões: indicados + vencedor, com a % do público ---------- */
 const PRZ={cc:'2027-01-03T18:00:00-03:00',gg:'2027-01-10T18:00:00-03:00',oscar:'2027-03-14T18:00:00-03:00'};
 const PAWS=['oscar','gg','cc'].filter(k=>AWm[k]);
@@ -1371,15 +1377,43 @@ let PRV=null,VENC={},paw=PAWS[0]||'oscar';
 const fechado=a=>Date.now()>=Date.parse(PRZ[a]);
 const loadPrv=()=>fetch('/api/previsoes').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.pub){PRV=d;drawPrev()}}).catch(()=>{});
 const loadVenc=()=>fetch('/api/vencedores').then(r=>r.ok?r.json():{}).then(d=>{VENC=d&&typeof d==='object'?d:{};drawPrev();if(PERFIL)drawPerfil()}).catch(()=>{});
+const chaveNome=n=>splitNames(n).map(norm).sort().join('|');
+/* De onde vêm os nomes de cada categoria, em ordem de força: meus palpites, indicados oficiais de outras premiações,
+   cotados, palpites das outras premiações e, nas categorias de filme, os filmes da temporada na ordem das cotações. */
+const EQUIV={filme:['filme','gdrama','gcom'],gdrama:['gdrama','filme'],gcom:['gcom','filme'],ator:['ator','ator_drama','ator_com'],atriz:['atriz','atriz_drama','atriz_com'],
+  ator_drama:['ator_drama','ator'],ator_com:['ator_com','ator'],atriz_drama:['atriz_drama','atriz'],atriz_com:['atriz_com','atriz'],
+  rorig:['rorig','roteiro'],radap:['radap','roteiro'],roteiro:['roteiro','rorig','radap']};
+const ehFilmeCat=k=>!PEOPLE.has(k)&&k!=='song';
+function candidatos(a,key){
+  const out=[],vistos=new Set(),film=ehFilmeCat(key);
+  const add=(n,s)=>{if(!n||out.length>=20)return;const f=film?findFilm(n):null;const k=f?'f:'+f.id:chaveNome(n);if(vistos.has(k))return;vistos.add(k);out.push({n:f&&key!=='intl'?f.t:n,s:s||(f?f.d||'':'')})};
+  const chaves=EQUIV[key]||[key];
+  const outras=['oscar','cc','gg','bafta','aa'].filter(x=>x!==a);
+  const pr=pal(a,key);if(pr&&Array.isArray(pr.rows))for(const r of pr.rows)add(r.n,r.s);
+  for(const k of chaves)for(const o of outras){const of=OFICIAIS[o]&&OFICIAIS[o][k];if(Array.isArray(of))for(const r of of)add(r[0],r[1])}
+  for(const k of chaves)if(Array.isArray(P[k]))for(const r of P[k])add(r[0],r[1]);
+  for(const k of chaves)for(const o of outras){const p2=pal(o,k);if(p2&&Array.isArray(p2.rows))for(const r of p2.rows)add(r.n,r.s)}
+  for(const k of chaves)for(const o of ['cc','gg','oscar']){const pv=PREVISTOS[o]&&PREVISTOS[o][k];if(Array.isArray(pv))for(const r of pv)add(r[0],r[1])}
+  const gd=typeof GD!=='undefined'?GD:[];
+  if(film&&key!=='anim'&&key!=='doc'&&key!=='intl'){for(const g of gd)add(g[0]);for(const f of F)add(f.t,f.d)}
+  // pessoas: diretores dos filmes mais cotados e, quando o elenco do TMDB chega, os atores desses filmes
+  const ordemF=[...gd.map(g=>findFilm(g[0])).filter(Boolean),...F].filter((f,i,l)=>l.indexOf(f)===i);
+  if(key==='direcao')for(const f of ordemF)if(f.d)add(f.d,f.t);
+  const tipoL={anim:'anim',doc:'doc',intl:'intl'}[key];
+  if(tipoL&&LISTA[tipoL])for(const m of LISTA[tipoL])add(m.t,m.o&&norm(m.o)!==norm(m.t)?m.o:'');
+  const gen={ator:1,ator_drama:1,ator_com:1,coator:1,atriz:2,atriz_drama:2,atriz_com:2,coatriz:2}[key];
+  if(gen&&ELENCO){
+    const sup=key==='coator'||key==='coatriz',rank=new Map(ordemF.map((f,i)=>[norm(f.t),i]));
+    const l=ELENCO.filter(e=>!e.dir&&(gen===1?e.g!==1:e.g!==2)&&(sup?e.o>=1&&e.o<=8:e.o<=2)&&rank.has(norm(e.s))).sort((p,q)=>rank.get(norm(p.s))-rank.get(norm(q.s))||p.o-q.o);
+    for(const e of l)add(e.t,e.s);
+  }
+  return out;
+}
 function pool(a,key){
   const of=OFICIAIS[a]&&OFICIAIS[a][key];
   if(Array.isArray(of)&&of.length)return{of:true,l:of.map(r=>({n:r[0],s:r[1]||''}))};
-  const pr=pal(a,key);
-  if(pr&&Array.isArray(pr.rows)&&pr.rows.length)return{of:false,l:pr.rows.map(r=>({n:r.n,s:r.s||''}))};
-  if(a==='oscar'&&Array.isArray(P[key])&&P[key].length)return{of:false,l:P[key].map(r=>({n:r[0],s:r[1]||''}))};
-  const pv=PREVISTOS[a]&&PREVISTOS[a][key];
-  if(Array.isArray(pv)&&pv.length)return{of:false,l:pv.map(r=>({n:r[0],s:r[1]||''}))};
-  return null;
+  const l=candidatos(a,key);
+  return l.length?{of:false,l}:null;
 }
 const minhaPrev=(a,key)=>{const x=((MPRV[a]||(MPRV[a]={}))[key]||(MPRV[a][key]={i:[],v:''}));if(!Array.isArray(x.i))x.i=[];return x};
 const pctDe=(ag,nome,qual)=>{if(!ag)return null;const tot=qual?ag.qv:ag.q;if(!tot)return null;const s=ag.o[nome]||[0,0];return Math.round(s[qual]/tot*100)};
@@ -1401,8 +1435,10 @@ function prvCat(a,c){
   const acertou=win&&me.v?(me.v===win?'<p class="phit ok">Você acertou!</p>':'<p class="phit">Não foi dessa vez.</p>'):'';
   return `<section class="pcat" id="pc-${key}"><div class="pch"><h3>${esc(c[0])}</h3><p>${pl.of?'Indicados oficiais. Toque na estrela de quem você acha que leva.':`Monte seus ${vag} indicados tocando nos nomes. Depois toque na estrela de quem leva.`}</p>${pl.of?'':`<span class="cnt3${nInd>=vag?' full':''}">${nInd}/${vag}</span>`}${ag?`<span class="qq">${plural(ag.q,'previsão','previsões')}</span>`:''}</div>${pubTop}${acertou}<ul class="pol">${rows}</ul></section>`;
 }
+let prvElenco=false;
 function drawPrev(){
   if(!$('#prv'))return;
+  if(!prvElenco&&anoOk&&location.hash==='#previsoes'){prvElenco=true;Promise.all([loadElenco(),loadLista('anim'),loadLista('doc'),loadLista('intl')]).then(()=>drawPrev())}
   const a=AWm[paw];if(!a){$('#prv').innerHTML='';return}
   $('#pcats').innerHTML=PAWS.map(k=>`<button class="cat" data-paw="${k}" aria-pressed="${k===paw}">${esc(AWm[k].nome)}</button>`).join('');
   const cats=a.cats.filter(c=>pool(paw,c[1]));
@@ -1458,7 +1494,7 @@ const loadFav=()=>fetch('/api/favoritos').then(r=>r.ok?r.json():null).then(d=>{i
 const FAVPESSOA={direcao:['direcao'],ator:['ator','ator_drama','ator_com'],atriz:['atriz','atriz_drama','atriz_com'],coator:['coator'],coatriz:['coatriz']};
 function pessoasDe(key){
   const vistos=new Set(),out=[];
-  const add=(n,s)=>{const k=norm(n);if(!n||vistos.has(k))return;vistos.add(k);out.push({id:'',t:n,s:s||''})};
+  const add=(n,s)=>{const k=chaveNome(n);if(!n||vistos.has(k))return;vistos.add(k);out.push({id:'',t:n,s:s||''})};
   for(const k of FAVPESSOA[key]||[]){
     if(Array.isArray(P[k]))for(const r of P[k])add(r[0],r[1]);
     for(const a of ['oscar','gg','cc','bafta','aa']){const pr=pal(a,k);if(pr&&pr.rows)for(const r of pr.rows)add(r.n,r.s);const of=OFICIAIS[a]&&OFICIAIS[a][k];if(Array.isArray(of))for(const r of of)add(r[0],r[1])}
