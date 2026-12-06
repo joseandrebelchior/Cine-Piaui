@@ -136,11 +136,12 @@ async function palpites(request, env) {
 
 // Críticos que eu insiro no painel:
 // { perfis: [{ nome, desc, foto }], criticas: [{ c: crítico, v: veículo, f: filme, n: nota 0-10, t: trecho, l: link }] }
+// nota dos críticos em estrelas: de 0 a 5, de meia em meia
 const nota10 = (v) => {
   const s = String(v ?? '').trim().replace(',', '.');
   if (s === '') return null;
   const n = Number(s);
-  return Number.isFinite(n) ? Math.round(Math.max(0, Math.min(10, n)) * 10) / 10 : null;
+  return Number.isFinite(n) ? Math.round(Math.max(0, Math.min(5, n)) * 2) / 2 : null;
 };
 
 async function criticos(request, env) {

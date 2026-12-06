@@ -343,7 +343,7 @@ dialog[data-th] .mb .x{color:var(--ink)}
 .av a{color:var(--red);font-weight:700}
 .cri{display:grid;gap:0;margin-top:12px}
 @media(min-width:900px){.cri{grid-template-columns:1fr 1fr;column-gap:28px}}
-.cr{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--ln)}
+.cr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--ln)}
 .cr .cn{display:flex;align-items:center;gap:8px;font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
 .cr .cn img{width:30px;height:30px;border-radius:50%;object-fit:cover;filter:grayscale(1);flex:none}
 .cr .vc{font-size:14px;color:var(--mut)}
@@ -724,6 +724,29 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .cz b{display:block;font-weight:700;font-size:15px;line-height:1.2;margin-top:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cz small{display:block;font-size:13px;color:#b3a89c;line-height:1.25;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* estrelas */
+.str{position:relative;display:inline-block;font-size:17px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#d6ccb8}
+.str .sf{position:absolute;left:0;top:0;overflow:hidden;color:#d9a21b}
+.ne{display:inline-flex;align-items:center;gap:6px}
+.ne b{font:700 17px/1 Oswald,sans-serif;color:var(--ink)}
+.ne.na b{color:var(--mut)}
+.av .ne{min-width:0}
+.sg{color:#b57f07}
+.crs{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.crs b{font:700 30px/1 Oswald,sans-serif}
+.crs .str{font-size:15px}
+.rs{display:flex;gap:4px;margin:4px 0 6px}
+.rsw{position:relative;width:54px;height:54px;flex:none}
+.rsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;line-height:1;color:#d6ccb8;pointer-events:none}
+.rsw.c .rsg{color:#d9a21b}
+.rsw.m .rsg{background:linear-gradient(90deg,#d9a21b 50%,#d6ccb8 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rsw button{position:absolute;top:0;bottom:0;width:50%;border:0;background:none;cursor:pointer;padding:0}
+.rsw button:first-of-type{left:0}.rsw button:last-of-type{right:0}
+.rsw button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.pc .me,.sp .me{font-size:14px}
+.sp .me{position:absolute;top:6px;right:6px;min-width:30px;height:28px;padding:0 7px;border-radius:14px;background:var(--ink);color:#f2c14e;font:700 14px/28px Oswald,sans-serif;text-align:center}
+.pc .me{background:var(--ink);color:#f2c14e;width:auto}
+
 </style>
 </head>
 <body>
@@ -1060,7 +1083,7 @@ function drawCriticos(){
   const nb=document.querySelector('.pfs');if(nb&&sx)nb.scrollLeft=sx;
   if(!gs.length){$('#crl').innerHTML=sel+`<p class="empty2">${crc?'Esse crítico ainda não tem crítica publicada aqui.':'Ainda não publiquei nenhuma crítica aqui. Logo, logo as primeiras aparecem.'}</p>`;return}
   const list=crf==='todos'?gs:gs.filter(g=>g.k===crf);
-  $('#crl').innerHTML=sel+list.map(g=>{const pub=g.f&&NT[g.f.id];return `<article class="crf"><div class="hdr">${poster(g.f?g.f.img:'',g.t)}<div><h2>${esc(g.t)}</h2>${g.o&&norm(g.o)!==norm(g.t)?`<p class="o">${esc(g.o)}</p>`:''}<div class="avs"><span class="av">${badge(g.m)}<span><b>Crítica</b>${plural(g.rs.length,'crítica','críticas')}</span></span>${g.f?`<span class="av">${badge(pub?pub[0]:null)}<span><b>Público</b>${pub?plural(pub[1],'nota','notas'):'<a href="#notas">Dê a sua nota</a>'}</span></span>`:''}</div></div></div><div class="cri">${g.rs.slice().sort((a,b)=>(b.n??-1)-(a.n??-1)).map(r=>`<div class="cr">${badge(r.n,true)}<div><p class="cn">${crFoto(r.c)?`<img src="${esc(crFoto(r.c))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(r.c)}</p>${r.v?`<p class="vc">${esc(r.v)}</p>`:''}${r.t?`<q>${esc(r.t)}</q>`:''}${r.l?`<a class="lk" href="${esc(r.l)}" target="_blank" rel="noopener">Ler a crítica completa →</a>`:''}</div></div>`).join('')}</div></article>`}).join('');
+  $('#crl').innerHTML=sel+list.map(g=>{const pub=g.f&&NT[g.f.id];return `<article class="crf"><div class="hdr">${poster(g.f?g.f.img:'',g.t)}<div><h2>${esc(g.t)}</h2>${g.o&&norm(g.o)!==norm(g.t)?`<p class="o">${esc(g.o)}</p>`:''}<div class="avs"><span class="av">${avE(g.m)}<span><b>Crítica</b>${plural(g.rs.length,'crítica','críticas')}</span></span>${g.f?`<span class="av">${avE(pub?pub[0]/2:null)}<span><b>Público</b>${pub?plural(pub[1],'nota','notas'):'<a href="#notas">Dê a sua nota</a>'}</span></span>`:''}</div></div></div><div class="cri">${g.rs.slice().sort((a,b)=>(b.n??-1)-(a.n??-1)).map(r=>`<div class="cr">${r.n==null?'<span class="crs"><b>–</b></span>':`<span class="crs"><b>${dec1(r.n)}</b>${estr(r.n)}</span>`}<div><p class="cn">${crFoto(r.c)?`<img src="${esc(crFoto(r.c))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(r.c)}</p>${r.v?`<p class="vc">${esc(r.v)}</p>`:''}${r.t?`<q>${esc(r.t)}</q>`:''}${r.l?`<a class="lk" href="${esc(r.l)}" target="_blank" rel="noopener">Ler a crítica completa →</a>`:''}</div></div>`).join('')}</div></article>`}).join('');
   hydrate();
 }
 
@@ -1082,6 +1105,11 @@ const api=async(path,opt={})=>{
   if(!r.ok){const e=new Error(d&&d.erro?d.erro.charAt(0).toUpperCase()+d.erro.slice(1)+'.':'Não deu certo agora. Tenta de novo.');e.status=r.status;throw e}
   return d;
 };
+/* notas em estrelas: o público vota de meia em meia estrela (guardado de 1 a 10, aparece de 0,5 a 5) */
+const dec1=n=>String(Math.round(n*10)/10).replace('.',',');
+const estr=s=>`<span class="str" role="img" aria-label="${dec1(s)} de 5 estrelas"><span class="sb" aria-hidden="true">★★★★★</span><span class="sf" aria-hidden="true" style="width:${Math.max(0,Math.min(100,s/5*100)).toFixed(1)}%">★★★★★</span></span>`;
+const notaE=s=>`<span class="ne">${estr(s)}<b>${dec1(s)}</b></span>`;
+const avE=s=>s==null?'<span class="ne na"><b>–</b></span>':notaE(s);
 const dataBR=ms=>{try{return new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'')}catch(e){return ''}};
 const avatar=(c,s)=>`<span class="avt" style="--s:${s}px">${c&&c.foto?`<img src="${esc(c.foto)}" alt="">`:`<b>${esc(inic((c&&(c.nome||c.user))||'?'))}</b>`}</span>`;
 const selo=c=>`<span class="selo" title="${esc(c.critd||'Crítico verificado')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l2 2.2 3-.3.3 3L16 8l-2.2 2 .3 3-3 .3L8 16l-2-2.2-3 .3-.3-3L0 8l2.2-2-.3-3 3-.3z"/><path d="M4.6 8.2l2.2 2.2 4.6-4.7" fill="none" stroke="#fff" stroke-width="1.8"/></svg>Crítico</span>`;
@@ -1144,7 +1172,7 @@ function notasLista(){
 }
 function pcCard(x){
   const p=NT[x.id],m=MEUS[x.id];
-  return `<li><button class="pc" data-log="${esc(x.id)}" aria-label="${esc(x.t)}${m?`, sua nota ${m}`:''}">${poster(x.img,x.t)}${m?`<span class="me">${m}</span>`:''}<span class="tt">${esc(x.t)}</span><span class="st">${p?`<b>${dec(p[0])}</b> · ${plural(p[1],'nota','notas')}`:'Sem notas'}${p&&p[2]?` · ${plural(p[2],'crítica','críticas')}`:''}</span></button></li>`;
+  return `<li><button class="pc" data-log="${esc(x.id)}" aria-label="${esc(x.t)}${m?`, sua nota ${dec1(m/2)} estrelas`:''}">${poster(x.img,x.t)}${m?`<span class="me">★ ${dec1(m/2)}</span>`:''}<span class="tt">${esc(x.t)}</span><span class="st">${p?`<b class="sg">★ ${dec1(p[0]/2)}</b> · ${plural(p[1],'nota','notas')}`:'Sem notas'}${p&&p[2]?` · ${plural(p[2],'crítica','críticas')}`:''}</span></button></li>`;
 }
 function drawNotas(){
   if(!$('#ncats'))return;
@@ -1172,9 +1200,9 @@ function drawLog(){
   const id=LOG.id,x=fInfo(id),p=NT[id],m=MEUS[id]||0,c=typeof crAvg==='function'?crAvg(id):null,minha=EU&&EU.criticas&&EU.criticas[id];
   $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button>
   <div class="lgh">${poster(x.img,x.t)}<div><h3>${esc(x.t)}</h3><p class="o">${esc([x.o&&norm(x.o)!==norm(x.t)?x.o:'',x.d||'',x.y||''].filter(Boolean).join(' · '))}</p>
-  <div class="avs"><span class="av">${badge(p?p[0]:null)}<span><b>Público</b>${p?plural(p[1],'nota','notas'):'Sem notas ainda'}</span></span>${c?`<span class="av">${badge(c[0])}<span><b>Crítica</b>${plural(c[1],'crítica','críticas')}</span></span>`:''}</div></div></div>
-  <p class="lgq">${m?`Sua nota: <b>${m}</b>. Toque em outro número pra mudar.`:'Qual a sua nota?'}</p>
-  <div class="rtb" role="group" aria-label="Sua nota">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-nota="${n}" aria-pressed="${n===m}"${m&&n<m?' class="lit"':''} aria-label="Nota ${n}">${n}</button>`).join('')}</div>
+  <div class="avs"><span class="av">${avE(p?p[0]/2:null)}<span><b>Público</b>${p?plural(p[1],'nota','notas'):'Sem notas ainda'}</span></span>${c?`<span class="av">${avE(c[0])}<span><b>Crítica</b>${plural(c[1],'crítica','críticas')}</span></span>`:''}</div></div></div>
+  <p class="lgq">${m?`Sua nota: <b>${dec1(m/2)} ${m===2?'estrela':'estrelas'}</b>. Toque em outra estrela pra mudar.`:'Qual a sua nota? Toque na metade da estrela pra dar meia.'}</p>
+  <div class="rs" role="group" aria-label="Sua nota em estrelas">${[1,2,3,4,5].map(i=>{const f=m>=2*i?'c':m===2*i-1?'m':'';return `<span class="rsw ${f}"><span class="rsg" aria-hidden="true">★</span><button data-nota="${2*i-1}" aria-pressed="${m===2*i-1}" aria-label="${dec1(i-.5)} estrelas"></button><button data-nota="${2*i}" aria-pressed="${m===2*i}" aria-label="${i} ${i===1?'estrela':'estrelas'}"></button></span>`}).join('')}</div>
   ${EU?`<label class="lbl2" for="lgt">Sua crítica <small>(opcional, aparece no seu perfil)</small></label><textarea id="lgt" maxlength="3000" rows="4" placeholder="O que você achou do filme?">${esc(LOG.t)}</textarea><div class="lga"><button class="btn2" data-savecrit>${minha?'Atualizar crítica':'Publicar crítica'}</button>${minha?'<button class="btn2 ghost" data-rmcrit>Apagar crítica</button>':''}</div>`
   :`<p class="lgin"><a href="#conta" data-close2>Entre ou crie sua conta</a> pra escrever críticas e aparecer no ranking.</p>`}
   <h4 class="lgs">Críticas da galera</h4><div id="lgc"><p class="mut">Carregando...</p></div>`;
@@ -1183,7 +1211,7 @@ function drawLog(){
 function loadCriticasFilme(id){
   fetch('/api/criticas?f='+encodeURIComponent(id)).then(r=>r.ok?r.json():[]).then(l=>{
     if(!LOG||LOG.id!==id||!$('#lgc'))return;
-    $('#lgc').innerHTML=Array.isArray(l)&&l.length?`<ul class="cml">${l.map(r=>`<li><a class="cmh" href="#u/${esc(r.user)}" data-close2>${avatar(r,36)}<span><b>${esc(r.nome)}</b>${r.crit?selo(r):''}<small>@${esc(r.user)} · ${dataBR(r.em)}</small></span></a><p class="cmn">${badge(r.n)}</p><p class="cmt">${esc(r.t)}</p></li>`).join('')}</ul>`:'<p class="mut">Ninguém escreveu crítica desse filme ainda.</p>';
+    $('#lgc').innerHTML=Array.isArray(l)&&l.length?`<ul class="cml">${l.map(r=>`<li><a class="cmh" href="#u/${esc(r.user)}" data-close2>${avatar(r,36)}<span><b>${esc(r.nome)}</b>${r.crit?selo(r):''}<small>@${esc(r.user)} · ${dataBR(r.em)}</small></span></a><p class="cmn">${notaE(r.n/2)}</p><p class="cmt">${esc(r.t)}</p></li>`).join('')}</ul>`:'<p class="mut">Ninguém escreveu crítica desse filme ainda.</p>';
   }).catch(()=>{if($('#lgc'))$('#lgc').innerHTML='<p class="mut">Não deu pra carregar agora.</p>'});
 }
 function repaintNota(id){
@@ -1470,10 +1498,10 @@ function drawPerfil(){
         <p class="pac"><button class="btn2" data-shareperfil>Compartilhar perfil</button>${meu?'<a class="btn2 ghost" href="#conta">Editar perfil</a>':''}</p></div>
     </header>
     <ul class="tks"><li><b>${notas.length}</b><span>${notas.length===1?'Filme visto':'Filmes vistos'}</span></li><li><b>${crits.length}</b><span>${crits.length===1?'Crítica':'Críticas'}</span></li><li><b>${ac}</b><span>${ac===1?'Acerto':'Acertos'}${act?` de ${act}`:''}</span></li></ul>
-    ${crits.length?secLb('Críticas',`<ul class="pcl">${crits.slice(0,12).map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp sm" data-log="${esc(r.f)}" aria-label="${esc(x.t)}">${poster(x.img,x.t)}</button><div><h3>${esc(x.t)}</h3><p class="pcm">${badge(r.n)}<span>${dataBR(r.em)}</span></p><p class="pct">${esc(r.t)}</p></div></li>`}).join('')}</ul>`):''}
+    ${crits.length?secLb('Críticas',`<ul class="pcl">${crits.slice(0,12).map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp sm" data-log="${esc(r.f)}" aria-label="${esc(x.t)}">${poster(x.img,x.t)}</button><div><h3>${esc(x.t)}</h3><p class="pcm">${notaE(r.n/2)}<span>${dataBR(r.em)}</span></p><p class="pct">${esc(r.t)}</p></div></li>`}).join('')}</ul>`):''}
     ${favHtml?`<section class="czp">${favHtml}</section>`:''}
     ${prevHtml?`<section class="czp"><h2 class="czt">Previsões</h2>${prevHtml}</section>`:''}
-    ${notas.length?secLb('Notas',`<ul class="png">${notas.map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp" data-log="${esc(r.f)}" aria-label="${esc(x.t)}, nota ${r.n}">${poster(x.img,x.t)}<span class="nt sm ${tier(r.n)}">${r.n}</span></button></li>`}).join('')}</ul>`):''}
+    ${notas.length?secLb('Notas',`<ul class="png">${notas.map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp" data-log="${esc(r.f)}" aria-label="${esc(x.t)}, ${dec1(r.n/2)} estrelas">${poster(x.img,x.t)}<span class="me">★ ${dec1(r.n/2)}</span></button></li>`}).join('')}</ul>`):''}
     ${!notas.length&&!favHtml&&!prevHtml?`<p class="pvz">${meu?'Seu perfil ainda está vazio. <a href="#notas">Dê nota pra um filme</a> ou <a href="#previsoes">faça suas previsões</a>.':'Ainda não registrou nenhum filme.'}</p>`:''}
   </div>`;
   hydrate();

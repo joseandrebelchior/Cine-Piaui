@@ -306,7 +306,7 @@ function drawCriticosAdm(){
   const dl=document.getElementById('criticos');if(dl)dl.innerHTML=pfs.filter(x=>x.nome).map(x=>`<option value="${esc(x.nome)}">`).join('');
   const nf=crs.filter(r=>r.f&&!findFilm(r.f)).length;
   $('#app').innerHTML=`<h1>Críticos</h1>
-  <p class="intro">Cada bloco é uma crítica: quem escreveu, onde saiu, o filme, a nota de 0 a 10, um trecho curto e o link. Salva sozinho. No site, as críticas se juntam por filme e o site calcula a média.</p>
+  <p class="intro">Cada bloco é uma crítica: quem escreveu, onde saiu, o filme, as estrelas de 0 a 5 (pode 4,5), um trecho curto e o link. Salva sozinho. No site, as críticas se juntam por filme e o site calcula a média.</p>
   <p class="cnt2">${pfs.length} ${pfs.length===1?'crítico':'críticos'} · ${crs.length} ${crs.length===1?'crítica':'críticas'}</p>
   <h2 class="sec2">Perfis dos críticos</h2>
   <p class="intro">Aparecem no topo da aba, em cartões com a foto em preto e branco, o nome em caixa alta e a descrição em itálico. Toque em "Enviar foto" pra escolher a foto do celular. O nome tem que ser igual ao que você usa nas críticas. Marque "Esse sou eu" no seu perfil: ele aparece em destaque, como criador do site.</p>
@@ -320,11 +320,11 @@ function drawCriticosAdm(){
   </div></div>`).join('')}</div>
   <h2 class="sec2">Críticas</h2>
   <div class="tools"><button class="btn red" data-a="cadd">+ Adicionar crítica</button><button class="btn dark" data-a="cpaste">Colar lista</button><a class="btn" href="/#criticos" target="_blank" rel="noopener">Ver no site</a></div>
-  ${crPaste?`<div class="paste"><p>Uma crítica por linha, com os campos separados por barra:<br>Crítico | Veículo | Filme | Nota | Trecho | Link<br>Ex.: Isabela Boscov | Revista Veja | A Odisseia | 9 | Nolan no auge. | https://...</p><textarea id="cpt"></textarea><div class="tools"><button class="btn red" data-a="cappend">Adicionar estas</button><button class="btn" data-a="creplace">Trocar tudo por estas</button></div></div>`:''}
+  ${crPaste?`<div class="paste"><p>Uma crítica por linha, com os campos separados por barra:<br>Crítico | Veículo | Filme | Estrelas | Trecho | Link<br>Ex.: Isabela Boscov | Revista Veja | A Odisseia | 4,5 | Nolan no auge. | https://...</p><textarea id="cpt"></textarea><div class="tools"><button class="btn red" data-a="cappend">Adicionar estas</button><button class="btn" data-a="creplace">Trocar tudo por estas</button></div></div>`:''}
   <div class="rows">${crs.map((r,k)=>{const achou=!r.f||findFilm(r.f);return `<div class="row crow" data-ck="${k}">
     <div class="top"><b>${k+1}</b><button class="mini" data-a="cup" aria-label="Subir">↑</button><button class="mini" data-a="cdown" aria-label="Descer">↓</button><button class="mini" data-a="cdel" aria-label="Apagar">✕</button></div>
     <div class="g2"><input class="f" data-cf="c" list="criticos" value="${esc(r.c||'')}" placeholder="Crítico"><input class="f" data-cf="v" value="${esc(r.v||'')}" placeholder="Veículo (jornal, site, canal)"></div>
-    <div class="g3"><input class="f" data-cf="f" list="filmes" value="${esc(r.f||'')}" placeholder="Filme"><input class="f" data-cf="n" inputmode="decimal" value="${esc(r.n??'')}" placeholder="Nota"></div>
+    <div class="g3"><input class="f" data-cf="f" list="filmes" value="${esc(r.f||'')}" placeholder="Filme"><input class="f" data-cf="n" inputmode="decimal" value="${esc(r.n??'')}" placeholder="Estrelas (0 a 5)"></div>
     ${achou?'':'<p class="warn">Esse filme não está na minha lista. A crítica aparece igual, e o pôster vem do TMDB pelo nome.</p>'}
     <textarea data-cf="t" maxlength="500" placeholder="Trecho curto da crítica (até 500 letras)">${esc(r.t||'')}</textarea>
     <input class="f" data-cf="l" inputmode="url" value="${esc(r.l||'')}" placeholder="Link da crítica (https://...)" style="margin-top:6px">
@@ -333,7 +333,7 @@ function drawCriticosAdm(){
 function saveCr(){
   clearTimeout(crtimer);status('Salvando...');
   crtimer=setTimeout(async()=>{
-    const body=crs.filter(r=>String(r.c||'').trim()&&String(r.f||'').trim()).map(r=>{const o={c:String(r.c).trim(),v:String(r.v||'').trim(),f:String(r.f).trim()};const n=String(r.n??'').trim().replace(',','.');if(n!==''&&Number.isFinite(+n))o.n=Math.max(0,Math.min(10,+n));if(String(r.t||'').trim())o.t=String(r.t).trim();if(/^https:\/\/\S+$/i.test(String(r.l||'').trim()))o.l=String(r.l).trim();return o});
+    const body=crs.filter(r=>String(r.c||'').trim()&&String(r.f||'').trim()).map(r=>{const o={c:String(r.c).trim(),v:String(r.v||'').trim(),f:String(r.f).trim()};const n=String(r.n??'').trim().replace(',','.');if(n!==''&&Number.isFinite(+n))o.n=Math.round(Math.max(0,Math.min(5,+n))*2)/2;if(String(r.t||'').trim())o.t=String(r.t).trim();if(/^https:\/\/\S+$/i.test(String(r.l||'').trim()))o.l=String(r.l).trim();return o});
     const perfis=pfs.filter(x=>String(x.nome||'').trim()).map(x=>{const o={id:x.id,nome:String(x.nome).trim()};if(String(x.desc||'').trim())o.desc=String(x.desc).trim();if(x.fv)o.fv=x.fv;const u=String(x.u||'').trim().replace(/^@/,'').toLowerCase();if(u)o.u=u;if(x.criador)o.criador=true;return o});
     store.set('jb-adm-cr',{perfis:pfs,criticas:crs});
     try{const d=await put('/api/criticos',{perfis,criticas:body});status(`Salvo (${d.perfis} ${d.perfis===1?'crítico':'críticos'}, ${d.total} ${d.total===1?'crítica':'críticas'}). No site, aparece em até 1 minuto.`);setTimeout(()=>status(''),3000)}
@@ -444,7 +444,7 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.a;
   if(a==='cadd'){crs.unshift({c:'',v:'',f:'',n:'',t:'',l:''});drawCriticosAdm();const el=document.querySelector('.crow [data-cf=c]');if(el)el.focus();return}
   if(a==='cpaste'){crPaste=!crPaste;drawCriticosAdm();if(crPaste)$('#cpt').focus();return}
-  if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Nota | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
+  if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Estrelas | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
   if(a==='padd'){pfs.push({id:novoPid(),nome:'',desc:''});drawCriticosAdm();const els=document.querySelectorAll('.pfrow [data-pf=nome]');if(els.length)els[els.length-1].focus();return}
   const pfEl=b.closest('.pfrow');
   if(pfEl){const k=+pfEl.dataset.pk;
