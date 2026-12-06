@@ -692,14 +692,21 @@ export class Notas extends DurableObject {
     // ---------- previsões ----------
     if (p === '/previsoes') {
       // pub/crit: { premio: { cat: { q: quem participou, qv: quem escolheu vencedor, o: { nome: [indicações, vitórias] } } } }
-      const out = { pub: {}, crit: {}, criticos: {} };
+      const out = { pub: {}, crit: {}, criticos: {}, n: {} };
       const lado = (cr) => out[cr ? 'crit' : 'pub'];
+      for (const r of this.todos('SELECT premio, COUNT(DISTINCT quem) AS n FROM previsoes GROUP BY premio')) out.n[r.premio] = r.n;
       for (const r of this.todos(`SELECT p.premio, p.cat, COALESCE(c.crit, 0) AS cr, COUNT(DISTINCT p.quem) AS q, COUNT(DISTINCT CASE WHEN p.tipo = 'v' THEN p.quem END) AS qv
         FROM previsoes p LEFT JOIN contas c ON p.quem = 'c:' || c.id GROUP BY p.premio, p.cat, cr`)) ((lado(r.cr)[r.premio] ||= {})[r.cat] = { q: r.q, qv: r.qv, o: {} });
       for (const r of this.todos(`SELECT p.premio, p.cat, p.escolha, COALESCE(c.crit, 0) AS cr, COUNT(*) AS ni, SUM(CASE WHEN p.tipo = 'v' THEN 1 ELSE 0 END) AS nv
         FROM previsoes p LEFT JOIN contas c ON p.quem = 'c:' || c.id GROUP BY p.premio, p.cat, p.escolha, cr`)) {
         const x = lado(r.cr)[r.premio]?.[r.cat];
         if (x) x.o[r.escolha] = [r.ni, r.nv];
+      }
+      // em que posição cada nome foi colocado (1º, 2º, 3º...), pro gráfico da ficha
+      for (const r of this.todos(`SELECT p.premio, p.cat, p.escolha, p.pos, COALESCE(c.crit, 0) AS cr, COUNT(*) AS n FROM previsoes p
+        LEFT JOIN contas c ON p.quem = 'c:' || c.id WHERE p.pos < 15 GROUP BY p.premio, p.cat, p.escolha, p.pos, cr`)) {
+        const x = lado(r.cr)[r.premio]?.[r.cat]?.o?.[r.escolha];
+        if (x) { const d = (x[2] ||= []); while (d.length <= r.pos) d.push(0); d[r.pos] += r.n; }
       }
       for (const r of this.todos(`SELECT DISTINCT p.premio, c.* FROM previsoes p JOIN contas c ON p.quem = 'c:' || c.id WHERE c.crit = 1`)) (out.criticos[r.premio] ||= []).push(autorDe(r));
       return json(out, 200, { 'cache-control': 'public, max-age=20' });

@@ -858,6 +858,93 @@ html[data-tema=escuro] .conf{background:#2e2410;color:var(--ink)}
 
 .dlg2:focus{outline:none}
 
+/* ===== Previsões no estilo Gold Derby + Award Expert ===== */
+.gdev{background:var(--dk);color:#fff;border-radius:10px;padding:18px 18px 16px;margin-top:14px;position:relative;overflow:hidden}
+.gdev::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(242,193,78,.35),transparent 70%)}
+.gdev .k{font:500 12px Outfit,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#f2c14e}
+.gdev h2{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.05;text-transform:uppercase;margin-top:4px}
+.gdev .q{font-size:15px;color:#d8ccb8;margin-top:6px}
+.gdev .q a{color:#f2c14e;font-weight:700}
+.gdev .pr{margin-top:14px;font-size:15px}
+.gdev .pr b{color:#f2c14e;font-family:Oswald,sans-serif;font-size:20px}
+.bar2{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:#f2c14e;border-radius:4px}
+.pseg{margin-top:14px}
+.gdchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:14px 0 4px;margin-right:calc(-1 * max(4vw,16px))}
+.gdchips::-webkit-scrollbar{display:none}
+@media(min-width:960px){.gdchips{flex-wrap:wrap;margin-right:0}}
+.gdchip{flex:none;border:1px solid var(--ln);background:var(--pa);color:var(--ink);border-radius:4px;min-height:38px;padding:0 11px;font:700 13px 'Roboto Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.gdchip i{font-style:normal;color:#2f6b3a}
+.gdchip.on{background:var(--dk);border-color:var(--dk);color:#fff}
+.gdchip.on i{color:#7fd38b}
+.gdcat{margin-top:14px;background:var(--pa);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.gdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--dk);color:#fff;padding:11px 14px}
+.gdh span:first-child{font-family:Oswald,sans-serif;font-weight:600;font-size:20px;text-transform:uppercase;letter-spacing:.02em}
+.gdh span:last-child{font-size:13px;color:#cbbfa9}
+.gdhelp{font-size:14px;color:var(--mut);padding:10px 14px 0}
+.gdsec{font:700 12px 'Roboto Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--tag);padding:7px 14px;margin-top:10px}
+.gdl{list-style:none}
+.gdr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto auto;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-top:1px solid var(--ln)}
+.gdl .gdr:first-child{border-top:0}
+.gdr.top{background:linear-gradient(90deg,rgba(217,162,27,.16),transparent 70%)}
+.gdn{font:700 17px Oswald,sans-serif;color:var(--mut);text-align:right}
+.gdr.top .gdn{color:#b57f07}
+.gdinfo{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;border-radius:6px}
+.gdinfo:focus-visible{outline:3px solid var(--red)}
+.gdt{width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;position:relative;background:var(--dk);box-shadow:0 0 0 2px var(--ln)}
+.gdr.top .gdt{box-shadow:0 0 0 2px #d9a21b}
+.gdt .pos{position:absolute;inset:0;aspect-ratio:auto;width:100%;height:100%;border-radius:0;box-shadow:none}
+.gdt .pos .ph{display:none}
+.gdnm{min-width:0}
+.gdnm b{display:block;font-weight:700;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.gdnm small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
+.gdnm .st{font-style:normal;color:#d9a21b}
+.gdnm .ck2{font-style:normal;color:#2f6b3a}
+.gdo{font:700 15px Oswald,sans-serif;color:var(--ink);min-width:42px;text-align:right}
+.gdb{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--ln);background:var(--pa);color:var(--ink);font:700 17px/1 'Roboto Condensed',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.gdb:hover:not(:disabled){border-color:var(--ink)}
+.gdb:disabled{opacity:.3;cursor:default}
+.gdb.rm{color:var(--red);border-color:rgba(200,16,46,.45)}
+.gdadd{margin:12px 14px 0;width:calc(100% - 28px)}
+.gdnav{display:flex;justify-content:space-between;gap:10px;padding:14px}
+.gdnav .btn2{text-transform:none;letter-spacing:0;font-size:15px}
+.gdvz{padding:16px 14px 4px;color:var(--mut)}
+.gdver{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;color:var(--mut)}
+.gdver button{border:1px solid var(--ln);background:var(--pa);color:var(--ink);border-radius:16px;min-height:34px;padding:0 13px;font:700 13px 'Roboto Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.gdver button[aria-pressed=true]{background:var(--dk);border-color:var(--dk);color:#fff}
+.gdpr .gdr{grid-template-columns:28px minmax(0,1fr) auto auto}
+.gdpr .gdr.ab{background:var(--tag)}
+.gdpn{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 4px 6px;font-size:14px}
+.gdpn .k{font:700 11px 'Roboto Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.gdpn b{font-family:Oswald,sans-serif;font-size:16px}
+.gdg{grid-column:1/-1}
+.hist{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:84px;margin-top:4px}
+.hist span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hist i{display:block;width:100%;min-height:2px;background:#d9a21b;border-radius:3px 3px 0 0}
+.hist small{font-size:11px;color:var(--mut);margin-top:3px}
+.gdmais{all:unset;display:block;width:100%;box-sizing:border-box;text-align:center;padding:11px;border-top:1px solid var(--ln);font:700 13px 'Roboto Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red);cursor:pointer}
+.fch{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:14px;align-items:start;padding-right:30px}
+.fch .o{font-size:15px;color:var(--mut)}
+.fcp .pos{border-radius:8px}
+.fcs{margin:14px 0}
+.fcs>.k{font:700 12px 'Roboto Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.esc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.esc-h b{font-family:Oswald,sans-serif;font-weight:600;font-size:21px;text-transform:uppercase;text-align:center;flex:1}
+.esc-h .btn2{min-height:38px;padding:0 14px}
+.esc-cab{display:flex;justify-content:space-between;font:700 11px 'Roboto Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:12px;padding:0 4px}
+.pkl.esc .pki{gap:10px}
+.pkl.esc .pki.on{background:rgba(217,162,27,.12)}
+.escp{flex:none;text-align:right;line-height:1.1}
+.escp b{display:block;font:700 15px Oswald,sans-serif}
+.escp small{font-size:12px;color:var(--mut)}
+.escc{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.pki.on .escc{background:#d9a21b;border-color:#d9a21b}
+@media(max-width:420px){.gdr{grid-template-columns:22px minmax(0,1fr) auto auto auto auto;gap:4px;padding-left:8px}.gdt{width:40px;height:40px}.gdb{width:30px;height:30px}.gdnm b{font-size:15px}}
+html[data-tema=escuro] .gdchip.on,html[data-tema=escuro] .gdver button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html[data-tema=escuro] .gdchip.on i{color:#2f6b3a}
+html[data-tema=escuro] .gdev,html[data-tema=escuro] .gdh{box-shadow:inset 0 0 0 1px #2b2420}
+html[data-tema=escuro] .hist i{background:#e0b13a}
+
 </style>
 <script>try{var tm=localStorage.getItem('jb-tema');tm=tm?JSON.parse(tm):'';if(!tm&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)tm='escuro';if(tm==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 </head>
@@ -933,7 +1020,7 @@ html[data-tema=escuro] .conf{background:#2e2410;color:var(--ink)}
   <button class="btn2 ghost mais2" id="nmais" hidden>Mostrar mais filmes</button>
 </div></section>
 <section id="v-previsoes" class="view"><div class="in">
-  <header class="ph1"><h1>Suas previsões</h1><p class="intro">Monte os indicados e escolha quem leva em cada categoria. Depois é só compartilhar nos stories. A % mostra como o público está apostando.</p></header>
+  <header class="ph1"><h1>Suas previsões</h1><p class="intro">Escolha os indicados de cada categoria e coloque em ordem: o 1º é quem você acha que leva. Em Probabilidades, veja como o público e os críticos estão apostando.</p></header>
   <div class="cats" id="pcats" role="group" aria-label="Premiação"></div>
   <div id="pinfo"></div>
   <div id="prv"></div>
@@ -1540,7 +1627,9 @@ function pool(a,key){
 }
 const minhaPrev=(a,key)=>{const x=((MPRV[a]||(MPRV[a]={}))[key]||(MPRV[a][key]={i:[],v:''}));if(!Array.isArray(x.i))x.i=[];return x};
 const pctDe=(ag,nome,qual)=>{if(!ag)return null;const tot=qual?ag.qv:ag.q;if(!tot)return null;const s=ag.o[nome]||[0,0];return Math.round(s[qual]/tot*100)};
-/* Previsões no mesmo visual dos Favoritos: vagas de cartazes, vencedor com borda dourada, dá pra reordenar */
+/* Previsões: o melhor do Gold Derby (cartão da premiação, categorias com ✓, escolha principal + os outros com setas,
+   probabilidades por grupo) com o melhor do Award Expert (minha previsão x público, lista de escolha com % de vitória e
+   indicação, gráfico de posições). O 1º da lista é o vencedor. */
 const vagasDe=(a,c)=>c[2]||AWm[a].vagas||5;
 function listaPrev(a,key,pl){
   const me=(MPRV[a]&&MPRV[a][key])||{i:[],v:''};
@@ -1548,44 +1637,88 @@ function listaPrev(a,key,pl){
   const ofi=pl.l.map(o=>o.n),ordem=(me.i||[]).filter(n=>ofi.includes(n));
   return [...ordem,...ofi.filter(n=>!ordem.includes(n))];
 }
-function prvCat(a,c){
-  const key=c[1],pl=pool(a,key);if(!pl)return '';
-  const vag=pl.of?pl.l.length:vagasDe(a,c),me=(MPRV[a]&&MPRV[a][key])||{i:[],v:''},fx=fechado(a),win=VENC[a]&&VENC[a][key];
-  const ag=PRV&&PRV.pub[a]&&PRV.pub[a][key],agc=PRV&&PRV.crit[a]&&PRV.crit[a][key];
-  const lista=listaPrev(a,key,pl),det=n=>{const o=pl.l.find(r=>r.n===n);return o?o.s:''};
-  const slots=[];
-  for(let k=0;k<Math.max(vag,lista.length);k++){
-    const n=lista[k];
-    if(n){
-      const ven=me.v===n,ok=win&&win===n;
-      const tag=ven?`<i class="zb${win?(win===n?' ok':' no'):''}">${win?(win===n?'Acertou':'Errou'):'★ Vencedor'}</i>`:(ok?'<i class="zb ok">Venceu</i>':'');
-      const pv=pctDe(ag,n,1);
-      slots.push(`<li class="cz${ven?' ven':''}"><button class="czbt" data-prvi="${key}|${k}"${fx?' disabled':''} aria-label="${esc(n)}${ven?', vencedor':''}"><span class="czi"><span class="zn">${k+1}</span>${cartaz(key,n,det(n),'')}${tag}</span><b>${esc(n)}</b>${det(n)?`<small>${esc(det(n))}</small>`:''}${pv!=null?`<small class="zp">${pv}% vitória</small>`:''}</button></li>`);
-    }else slots.push(`<li class="cz vz"><button class="czbt" data-prvadd="${key}"${fx?' disabled':''} aria-label="Adicionar indicado em ${esc(c[0])}"><span class="czi"><span class="pos czv"><span>+</span></span></span></button></li>`);
-  }
-  const top=ag&&ag.qv?pl.l.map(o=>[o.n,pctDe(ag,o.n,1)||0,pl.of?null:pctDe(ag,o.n,0)]).filter(y=>y[1]>0||(y[2]||0)>0).sort((p,q)=>q[1]-p[1]||(q[2]||0)-(p[2]||0)).slice(0,3):[];
-  const cv=agc&&agc.qv?pl.l.map(o=>[o.n,pctDe(agc,o.n,1)||0]).filter(y=>y[1]>0).sort((p,q)=>q[1]-p[1]).slice(0,1):[];
-  const falta=!me.v&&(pl.of||lista.length);
-  return `<section class="fvs pcat" id="pc-${key}"><div class="czh"><h3>${esc(c[0])}</h3><span class="${falta&&!fx?'falta':''}">${pl.of?'Indicados oficiais':`${lista.length}/${vag}`}${falta&&!fx?' · escolha o vencedor':''}</span></div>
-  ${win&&me.v?(me.v===win?'<p class="phit ok">Você acertou!</p>':'<p class="phit">Não foi dessa vez.</p>'):''}
-  <ul class="czg">${slots.join('')}</ul>
-  <div class="ptop"><span>Segundo o público${ag?` · ${plural(ag.q,'previsão','previsões')}`:''}</span>${top.length?top.map(y=>`<b>${esc(y[0])}</b> · ${y[1]}% vitória${y[2]!=null?` · ${y[2]}% indicação`:''}`).join('<br>'):'ainda sem previsões nessa categoria. Seja o primeiro!'}${cv.length?`<br><em class="cvv">Críticos: ${esc(cv[0][0])} ${cv[0][1]}%</em>`:''}</div></section>`;
+// o 1º lugar é sempre o vencedor (corrige o que foi salvo no jeito antigo)
+for(const cats of Object.values(MPRV))for(const x of Object.values(cats||{}))if(x&&Array.isArray(x.i)&&x.v&&x.i.includes(x.v)&&x.i[0]!==x.v){x.i=[x.v,...x.i.filter(n=>n!==x.v)]}
+let prvModo='minhas',prvVer='todos',prvElenco=false;const prvCatSel={},prvAberto=new Set(),prvTodos=new Set();
+const catsPrev=a=>AWm[a]?AWm[a].cats.filter(c=>pool(a,c[1])):[];
+function agDe(a,key,ver){
+  const p=PRV&&PRV.pub[a]&&PRV.pub[a][key],c=PRV&&PRV.crit[a]&&PRV.crit[a][key];
+  if(ver==='pub')return p||null;if(ver==='crit')return c||null;
+  if(!p&&!c)return null;if(!c)return p;if(!p)return c;
+  const o={};for(const src of [p,c])for(const[n,v]of Object.entries(src.o)){const y=(o[n]||(o[n]=[0,0,[]]));y[0]+=v[0];y[1]+=v[1];(v[2]||[]).forEach((q,i2)=>{y[2][i2]=(y[2][i2]||0)+q})}
+  return {q:p.q+c.q,qv:p.qv+c.qv,o};
 }
-let prvElenco=false;
+const chanceDe=(ag,n,of)=>{if(!ag)return null;const v=pctDe(ag,n,1);if(of||ag.qv)return v;return pctDe(ag,n,0)};
+const miniFoto=(key,n,s)=>{const f=ehFilmeCat(key)?findFilm(n):null;const inner=f?poster(f.img,f.t):(CATS_PESSOA.includes(key)?cartaz(key,n,s,''):poster('',key==='song'?(s||n):n));return `<span class="gdt">${inner}</span>`};
+const curto=l=>String(l).replace(/^Melhor\s+/i,'');
 function drawPrev(){
   if(!$('#prv'))return;
   if(!prvElenco&&anoOk&&location.hash==='#previsoes'){prvElenco=true;Promise.all([loadElenco(),loadLista('anim'),loadLista('doc'),loadLista('intl')]).then(()=>drawPrev())}
   const a=AWm[paw];if(!a){$('#prv').innerHTML='';return}
   $('#pcats').innerHTML=PAWS.map(k=>`<button class="cat" data-paw="${k}" aria-pressed="${k===paw}">${esc(AWm[k].nome)}</button>`).join('');
-  const cats=a.cats.filter(c=>pool(paw,c[1]));
-  const comV=cats.filter(c=>MPRV[paw]&&MPRV[paw][c[1]]&&MPRV[paw][c[1]].v).length;
-  const fx=fechado(paw);
-  const crs=(PRV&&PRV.criticos&&PRV.criticos[paw])||[];
+  const cats=catsPrev(paw),fx=fechado(paw);
+  const feitas=cats.filter(c=>MPRV[paw]&&MPRV[paw][c[1]]&&MPRV[paw][c[1]].v).length;
   const quando=new Date(PRZ[paw]).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
-  $('#pinfo').innerHTML=`<p class="pst">${fx?`<b>Previsões encerradas.</b> A cerimônia já começou.`:`Salva sozinho. Fecha às 18h de ${quando}, dia da cerimônia.`} ${EU?'':'<a href="#conta">Entre na sua conta</a> pra sua previsão valer no ranking de acertos.'}</p>${crs.length?`<div class="pcr"><span>Críticos que já fizeram:</span>${crs.map(c=>`<a href="#u/${esc(c.user)}" title="${esc(c.nome)}">${avatar(c,34)}</a>`).join('')}</div>`:''}`;
-  $('#prv').innerHTML=cats.map(c=>prvCat(paw,c)).join('');
-  $('#psbar').innerHTML=`<span><b>${comV}</b> de ${cats.length} com vencedor</span><button class="btn2" data-pshare${comV?'':' disabled'}>Compartilhar</button>`;
+  const npes=(PRV&&PRV.n&&PRV.n[paw])||0;
+  $('#pinfo').innerHTML=`<div class="gdev"><p class="k">Previsões</p><h2>${esc(a.nome)} ${a.cer?a.cer.slice(0,4):''}</h2><p class="q">${fx?'<b>Encerrado:</b> a cerimônia já começou':`Fecha às 18h de ${quando}`}${npes?` · ${plural(npes,'pessoa já fez','pessoas já fizeram')}`:''}</p>
+    <p class="pr">Você previu <b>${feitas}</b> de ${cats.length} categorias</p><span class="bar2"><i style="width:${cats.length?Math.round(feitas/cats.length*100):0}%"></i></span>
+    ${EU?'':'<p class="q"><a href="#conta">Entre na sua conta</a> pra valer no ranking de acertos.</p>'}</div>
+  <div class="cseg pseg"><button data-pmodo="minhas" aria-pressed="${prvModo==='minhas'}">Minhas previsões</button><button data-pmodo="probs" aria-pressed="${prvModo==='probs'}">Probabilidades</button></div>`;
+  $('#prv').innerHTML=prvModo==='probs'?htmlProbs(paw,cats):htmlMinhas(paw,cats);
+  $('#psbar').innerHTML=`<span><b>${feitas}</b> de ${cats.length} feitas</span><button class="btn2" data-pshare${feitas?'':' disabled'}>Compartilhar</button>`;
   hydrate();
+}
+function htmlMinhas(a,cats){
+  if(!cats.length)return '';
+  let key=prvCatSel[a];if(!cats.some(c=>c[1]===key))key=prvCatSel[a]=cats[0][1];
+  const c=cats.find(y=>y[1]===key),pl=pool(a,key),fx=fechado(a),vag=pl.of?pl.l.length:vagasDe(a,c);
+  const lista=listaPrev(a,key,pl),ag=agDe(a,key,'todos'),det=n=>{const o=pl.l.find(r=>r.n===n);return o?o.s:(CATS_PESSOA.includes(key)?filmeDe(n,key):'')};
+  const chips=`<div class="gdchips">${cats.map(y=>{const ok=MPRV[a]&&MPRV[a][y[1]]&&MPRV[a][y[1]].v;return `<button class="gdchip${y[1]===key?' on':''}" data-pcat="${y[1]}">${esc(curto(y[0]))}${ok?' <i>✓</i>':''}</button>`}).join('')}</div>`;
+  const linha=(n,k)=>{const ch=chanceDe(ag,n,pl.of);return `<li class="gdr${k===0?' top':''}"><span class="gdn">${k+1}.</span><button class="gdinfo" data-pinfo="${key}|${esc(n)}" aria-label="Ver ficha de ${esc(n)}">${miniFoto(key,n,det(n))}<span class="gdnm"><b>${esc(n)}${k===0?' <i class="st">★</i>':''}</b>${det(n)?`<small>${esc(det(n))}</small>`:''}</span></button><span class="gdo">${ch!=null?ch+'%':'–'}</span>
+    ${fx?'':`${pl.of?'':`<button class="gdb rm" data-prm="${key}|${k}" aria-label="Tirar ${esc(n)}">−</button>`}<button class="gdb" data-pmv="${key}|${k}|-1"${k===0?' disabled':''} aria-label="Subir ${esc(n)}">↑</button><button class="gdb" data-pmv="${key}|${k}|1"${k===lista.length-1?' disabled':''} aria-label="Descer ${esc(n)}">↓</button>`}</li>`};
+  const idx=cats.indexOf(c);
+  return `${chips}<section class="gdcat" id="pc-${key}"><div class="gdh"><span>${esc(c[0])}</span><span>${pl.of?'indicados oficiais':`${lista.length}/${vag}`}</span></div>
+    <p class="gdhelp">${pl.of?'Coloque os indicados oficiais na ordem. O 1º é quem você acha que leva.':`Escolha até ${vag} indicados e coloque na ordem. O 1º é quem você acha que leva.`}</p>
+    ${lista.length?`<p class="gdsec">Escolha principal</p><ol class="gdl">${linha(lista[0],0)}</ol>${lista.length>1?`<p class="gdsec">Os outros</p><ol class="gdl" start="2">${lista.slice(1).map((n,k)=>linha(n,k+1)).join('')}</ol>`:''}`:'<p class="gdvz">Nenhum indicado ainda.</p>'}
+    ${!fx&&!pl.of?`<button class="btn2 wide gdadd" data-padd="${key}"${lista.length>=vag?' disabled':''}>+ ${lista.length>=vag?`Já tem ${vag}`:'Adicionar indicados'}</button>`:''}
+    <div class="gdnav">${!fx&&lista.length&&!pl.of?`<button class="btn2 ghost" data-plimpa="${key}">Limpar</button>`:'<span></span>'}${idx<cats.length-1?`<button class="btn2" data-pcat="${cats[idx+1][1]}">Próxima: ${esc(curto(cats[idx+1][0]))} →</button>`:''}</div>
+  </section>`;
+}
+function htmlProbs(a,cats){
+  const vers=[['todos','Todos'],['pub','Público'],['crit','Críticos']];
+  const topo=`<div class="gdver"><span>Ver:</span>${vers.map(([k,l])=>`<button data-pver="${k}" aria-pressed="${prvVer===k}">${l}</button>`).join('')}</div>`;
+  const blocos=cats.map(c=>{
+    const key=c[1],pl=pool(a,key),ag=agDe(a,key,prvVer),me=(MPRV[a]&&MPRV[a][key])||{i:[],v:''};
+    const nomes=[...new Set([...pl.l.map(o=>o.n),...Object.keys((ag&&ag.o)||{})])];
+    const lin=nomes.map(n=>[n,ag?pctDe(ag,n,1)||0:0,ag?pctDe(ag,n,0)||0:0]).filter(y=>y[1]>0||y[2]>0).sort((p,q)=>q[1]-p[1]||q[2]-p[2]);
+    const todos=prvTodos.has(key),vis=todos?lin:lin.slice(0,5);
+    const det=n=>{const o=pl.l.find(r=>r.n===n);return o?o.s:''};
+    return `<section class="gdcat gdpr"><div class="gdh"><span>${esc(c[0])}</span><span>${ag?plural(ag.q,'previsão','previsões'):''}</span></div>
+    ${vis.length?`<ol class="gdl">${vis.map((y,k)=>{const n=y[0],ab=prvAberto.has(key+'|'+n);return `<li class="gdr${ab?' ab':''}"><span class="gdn">${k+1}.</span><button class="gdinfo" data-pinfo="${key}|${esc(n)}">${miniFoto(key,n,det(n))}<span class="gdnm"><b>${esc(n)}${me.v===n?' <i class="st" title="Sua escolha principal">★</i>':(me.i||[]).includes(n)?' <i class="ck2" title="Está na sua lista">✓</i>':''}</b>${det(n)?`<small>${esc(det(n))}</small>`:''}</span></button><span class="gdo">${y[1]}%</span><button class="gdb" data-pab="${key}|${esc(n)}" aria-expanded="${ab}" aria-label="Detalhes de ${esc(n)}">${ab?'−':'+'}</button>${ab?painelProb(a,key,n):''}</li>`}).join('')}</ol>`:'<p class="gdvz">Ainda sem previsões aqui. Faça a sua!</p>'}
+    ${lin.length>5?`<button class="gdmais" data-ptodos="${key}">${todos?'Ver menos −':`Ver todos (${lin.length}) +`}</button>`:''}</section>`;
+  }).join('');
+  return topo+blocos;
+}
+function grafico(dist){
+  const d=(dist||[]).slice(0,10);while(d.length<10)d.push(0);const mx=Math.max(1,...d);
+  return `<div class="hist" aria-label="Em que posição a galera colocou">${d.map((v,i)=>`<span><i style="height:${Math.round(v/mx*100)}%"></i><small>${i+1}º</small></span>`).join('')}</div>`;
+}
+function painelProb(a,key,n){
+  const p=agDe(a,key,'pub'),c=agDe(a,key,'crit'),t=agDe(a,key,'todos');
+  const f=(ag,i)=>{const v=ag?pctDe(ag,n,i):null;return v==null?'–':v+'%'};
+  return `<div class="gdpn"><div><p class="k">Indicação</p><p>Público <b>${f(p,0)}</b></p><p>Críticos <b>${f(c,0)}</b></p></div><div><p class="k">Vitória</p><p>Público <b>${f(p,1)}</b></p><p>Críticos <b>${f(c,1)}</b></p></div>
+    <div class="gdg"><p class="k">Em que posição a galera colocou</p>${grafico(t&&t.o[n]&&t.o[n][2])}</div></div>`;
+}
+function fichaPrev(key,n){
+  const a=paw,c=AWm[a].cats.find(y=>y[1]===key),pl=pool(a,key);if(!c||!pl)return;
+  const o=pl.l.find(r=>r.n===n),s=o?o.s:(CATS_PESSOA.includes(key)?filmeDe(n,key):'');
+  const t=agDe(a,key,'todos'),q=t?t.q:0;
+  const f=ehFilmeCat(key)?findFilm(n):(s?findFilm(s):null);
+  $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><div class="fch">
+  <div class="fct2"><h3 class="pkh">${esc(n)}</h3>${s?`<p class="o">${esc(s)}</p>`:''}${f&&f.d&&ehFilmeCat(key)&&norm(f.d)!==norm(s)?`<p class="o">Direção: ${esc(f.d)}</p>`:''}</div><span class="fcp">${cartaz(key,n,s,'')}</span></div>
+  <div class="fcs"><p class="k">${esc(c[0])} · ${esc(AWm[a].nome)}${q?` · ${plural(q,'previsão','previsões')}`:''}</p>${painelProb(a,key,n)}</div>
+  ${f?`<button class="btn2 ghost wide" data-close2 data-logdepois="${esc(f.id)}">Ver o filme e dar nota</button>`:''}`;
+  openDlg2();hydrate();
 }
 let prvTimer=0;
 function salvarPrevSoon(){
@@ -1598,34 +1731,31 @@ function salvarPrevSoon(){
     catch(err){toast(err.message)}
   },700);
 }
-function redesenhaCat(key){const c=AWm[paw].cats.find(y=>y[1]===key);const el=$('#pc-'+key);if(el&&c){el.outerHTML=prvCat(paw,c);hydrate()}const cats=AWm[paw].cats.filter(y=>pool(paw,y[1]));const comV=cats.filter(y=>MPRV[paw]&&MPRV[paw][y[1]]&&MPRV[paw][y[1]].v).length;const sb=$('#psbar');if(sb){const b=sb.querySelector('b'),bt=sb.querySelector('button');if(b)b.textContent=comV;if(bt)bt.disabled=!comV}}
-function addPrev(key,troca){
+function mudouPrev(key){const me=minhaPrev(paw,key);me.v=me.i[0]||'';salvarPrevSoon();drawPrev()}
+function escolherIndicados(key){
   if(fechado(paw))return;
-  const c=AWm[paw].cats.find(y=>y[1]===key),pl=pool(paw,key);if(!c||!pl)return;
-  const me=minhaPrev(paw,key),ag=PRV&&PRV.pub[paw]&&PRV.pub[paw][key];
-  const pessoa=PEOPLE.has(key);
-  openPicker({titulo:(troca!=null?'Trocar · ':'Indicado · ')+c[0],modo:pessoa?'pessoa':'filme',cat:key,livre:!pl.of,
-    itens:()=>pl.l.filter(o=>!me.i.includes(o.n)).map(o=>{const f=ehFilmeCat(key)?findFilm(o.n):null;const fi=f?fInfo(f.id):null;return{id:'',t:o.n,s:o.s,img:fi?fi.img:''}}),
-    pct:y=>{const v=pctDe(ag,y.t,1),i2=pctDe(ag,y.t,0);return v==null?'':`${v}% vit. · ${i2}% ind.`},
-    pick:y=>{
-      if(me.i.includes(y.t)){toast('Esse já está na sua lista.');return}
-      if(troca!=null){const velho=me.i[troca];me.i[troca]=y.t;if(me.v===velho)me.v=y.t}
-      else{const vag=vagasDe(paw,c);if(me.i.length>=vag){toast(`Já tem ${vag}. Tire um pra colocar outro.`);return}me.i.push(y.t)}
-      redesenhaCat(key);salvarPrevSoon();closeDlg2();
-    }});
+  const c=AWm[paw].cats.find(y=>y[1]===key),pl=pool(paw,key);if(!c||!pl||pl.of)return;
+  const me=minhaPrev(paw,key),vag=vagasDe(paw,c),ag=agDe(paw,key,'todos');
+  PK={q:'',res:[],modo:CATS_PESSOA.includes(key)?'pessoa':'filme',cat:key,sel:me.i.slice(),vag,titulo:c[0],ag,pl,prev:true};
+  desenhaEscolha();openDlg2();
 }
-function acaoPrev(key,k){
-  if(fechado(paw))return;
-  const pl=pool(paw,key);if(!pl)return;
-  const me=minhaPrev(paw,key),lista=listaPrev(paw,key,pl),n=lista[k];if(!n)return;
-  if(pl.of&&me.i.length!==lista.length)me.i=lista.slice();
-  const ult=lista.length-1;
-  $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">${esc(n)}</h3><div class="acs">
-  <button class="btn2 wide" data-prvv="${key}|${k}">${me.v===n?'Tirar de vencedor':'★ Escolher como vencedor'}</button>
-  <div class="mov"><button class="btn2 ghost" data-prvmov="${key}|${k}|-1"${k===0?' disabled':''}>◀ Subir</button><button class="btn2 ghost" data-prvmov="${key}|${k}|1"${k===ult?' disabled':''}>Descer ▶</button></div>
-  ${pl.of?'':`<button class="btn2 ghost wide" data-prvtroca="${key}|${k}">Trocar por outro</button><button class="btn2 ghost wide" data-prvrm="${key}|${k}">Tirar da lista</button>`}</div>`;
-  openDlg2();
+function desenhaEscolha(){
+  const q=norm(PK.q),qt=PK.q.trim(),pl=PK.pl,key=PK.cat;
+  let l=pl.l.map(o=>({t:o.n,s:o.s}));
+  for(const n of PK.sel)if(!l.some(y=>y.t===n))l.unshift({t:n,s:CATS_PESSOA.includes(key)?filmeDe(n,key):''});
+  if(q)l=l.filter(y=>norm(y.t).includes(q)||norm(y.s||'').includes(q));
+  PK.vis=l;
+  const livre=qt.length>=2&&!l.some(y=>norm(y.t)===norm(qt));
+  const pc=(n,i)=>{const v=PK.ag?pctDe(PK.ag,n,i):null;return v==null?'–':v+'%'};
+  $('#lg').innerHTML=`<div class="esc-h"><button class="lnk" data-close2>Cancelar</button><b>${esc(PK.titulo)}</b><button class="btn2" data-pescok>Salvar</button></div>
+  <p class="hint">${PK.sel.length} de ${PK.vag} escolhidos. A ordem você ajusta depois, com as setas.</p>
+  <input id="pkq" class="srch" type="search" placeholder="Buscar" value="${esc(PK.q)}" autocomplete="off">
+  ${livre?`<button class="btn2 pkadd" data-pesclivre>+ Cadastrar “${esc(qt)}”</button>`:''}
+  <div class="esc-cab"><span>Concorrente</span><span>Vitória · Indicação</span></div>
+  <ul class="pkl esc">${l.map((y,i)=>{const on=PK.sel.includes(y.t);return `<li><button class="pki${on?' on':''}" data-pesc="${i}" aria-pressed="${on}">${miniFoto(key,y.t,y.s)}<span class="pkt"><b>${esc(y.t)}</b>${y.s?`<small>${esc(y.s)}</small>`:''}</span><span class="escp"><b>${pc(y.t,1)}</b><small>${pc(y.t,0)}</small></span><span class="escc" aria-hidden="true">${on?'✓':''}</span></button></li>`}).join('')}</ul>`;
+  hydrate();
 }
+
 function moverEm(arr,k,d){const j=k+d;if(j<0||j>=arr.length)return false;[arr[k],arr[j]]=[arr[j],arr[k]];return true}
 /* ---------- Favoritos do ano ---------- */
 const FAVCATS=[['filme','Filme','f'],['direcao','Direção','p'],['ator','Ator','p'],['atriz','Atriz','p'],['coator','Ator coadjuvante','p'],['coatriz','Atriz coadjuvante','p'],['roteiro','Roteiro','f'],['foto','Fotografia','f'],['trilha','Trilha sonora','f'],['anim','Animação','f'],['intl','Filme internacional','f'],['doc','Documentário','f'],['nacional','Filme brasileiro','f']];
@@ -1939,7 +2069,7 @@ drawTema();
 document.addEventListener('click',async e=>{
   if(e.target.id==='dlg2'){closeDlg2();return}
   const cl=e.target.closest('[data-close2]');
-  if(cl){closeDlg2();if(cl.tagName!=='A')return}
+  if(cl){closeDlg2();if(cl.dataset.logdepois){openLog(cl.dataset.logdepois);return}if(cl.tagName!=='A')return}
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.log){openLog(d.log)}
@@ -1948,12 +2078,19 @@ document.addEventListener('click',async e=>{
   else if(d.rmcrit!==undefined){if(confirm('Apagar sua crítica desse filme? A nota continua.'))salvarCritica(true)}
   else if(b.id==='nmais'){nLim+=48;drawNotas()}
   else if(d.paw){paw=d.paw;drawPrev()}
-  else if(d.prvadd){addPrev(d.prvadd)}
-  else if(d.prvi){const[k,i]=d.prvi.split('|');acaoPrev(k,+i)}
-  else if(d.prvv){const[k,i]=d.prvv.split('|');const pl=pool(paw,k),me=minhaPrev(paw,k),n=listaPrev(paw,k,pl)[+i];if(n){if(pl.of&&!me.i.length)me.i=listaPrev(paw,k,pl);me.v=me.v===n?'':n;redesenhaCat(k);salvarPrevSoon()}closeDlg2()}
-  else if(d.prvmov){const[k,i,dd]=d.prvmov.split('|');const pl=pool(paw,k),me=minhaPrev(paw,k);if(pl.of)me.i=listaPrev(paw,k,pl);if(moverEm(me.i,+i,+dd)){redesenhaCat(k);salvarPrevSoon();acaoPrev(k,+i+(+dd))}}
-  else if(d.prvtroca){const[k,i]=d.prvtroca.split('|');addPrev(k,+i)}
-  else if(d.prvrm){const[k,i]=d.prvrm.split('|');const me=minhaPrev(paw,k),n=me.i[+i];me.i.splice(+i,1);if(me.v===n)me.v='';redesenhaCat(k);salvarPrevSoon();closeDlg2()}
+  else if(d.pmodo){prvModo=d.pmodo;drawPrev()}
+  else if(d.pcat){prvCatSel[paw]=d.pcat;drawPrev();const el=$('.gdchips .on');if(el)el.scrollIntoView({block:'nearest',inline:'center'});const sec=$('#pc-'+d.pcat);if(sec&&b.closest('.gdnav'))sec.scrollIntoView({block:'start'})}
+  else if(d.pver){prvVer=d.pver;drawPrev()}
+  else if(d.pab){prvAberto.has(d.pab)?prvAberto.delete(d.pab):prvAberto.add(d.pab);drawPrev()}
+  else if(d.ptodos){prvTodos.has(d.ptodos)?prvTodos.delete(d.ptodos):prvTodos.add(d.ptodos);drawPrev()}
+  else if(d.pinfo){const p2=d.pinfo.indexOf('|');fichaPrev(d.pinfo.slice(0,p2),d.pinfo.slice(p2+1))}
+  else if(d.pmv){const[k,i,dd]=d.pmv.split('|');const pl=pool(paw,k),me=minhaPrev(paw,k);if(pl&&pl.of)me.i=listaPrev(paw,k,pl);if(moverEm(me.i,+i,+dd))mudouPrev(k)}
+  else if(d.prm){const[k,i]=d.prm.split('|');const me=minhaPrev(paw,k);me.i.splice(+i,1);mudouPrev(k)}
+  else if(d.plimpa){if(confirm('Tirar todos os indicados dessa categoria?')){const me=minhaPrev(paw,d.plimpa);me.i=[];mudouPrev(d.plimpa)}}
+  else if(d.padd){escolherIndicados(d.padd)}
+  else if(d.pesc!==undefined&&PK&&PK.prev){const y=PK.vis[+d.pesc];if(y){const ix=PK.sel.indexOf(y.t);if(ix>=0)PK.sel.splice(ix,1);else if(PK.sel.length>=PK.vag){toast(`Já tem ${PK.vag}. Tire um pra colocar outro.`);return}else PK.sel.push(y.t);desenhaEscolha()}}
+  else if(d.pesclivre!==undefined&&PK&&PK.prev){const n=PK.q.trim();if(PK.sel.length>=PK.vag){toast(`Já tem ${PK.vag}. Tire um pra colocar outro.`);return}if(!PK.sel.includes(n))PK.sel.push(n);PK.q='';desenhaEscolha()}
+  else if(d.pescok!==undefined&&PK&&PK.prev){const me=minhaPrev(paw,PK.cat);const novo=[...me.i.filter(n=>PK.sel.includes(n)),...PK.sel.filter(n=>!me.i.includes(n))];me.i=novo;closeDlg2();mudouPrev(PK.cat)}
   else if(d.pshare!==undefined){const a=AWm[paw];const linhas=a.cats.filter(c=>MPRV[paw]&&MPRV[paw][c[1]]&&MPRV[paw][c[1]].v).map(c=>[c[0],MPRV[paw][c[1]].v]);openShare({kicker:'Minhas previsões',titulo:a.nome,sub:[a.ed,new Date(a.cer+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · '),linhas,arq:'previsoes-'+paw})}
   else if(d.favmov){const[k,i,dd]=d.favmov.split('|');const me=MFAV[k];if(me){const a2=+i,b2=a2+(+dd);if(moverEm(me.i,a2,+dd)){if(me.v===a2)me.v=b2;else if(me.v===b2)me.v=a2;drawFav();salvarFav();acaoFav(k,b2)}}}
   else if(d.favadd){escolherFav(d.favadd)}
@@ -1978,6 +2115,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='nq'){NQ=t.value;nLim=48;buscaNotas();drawNotas()}
   else if(t.id==='lgt'&&LOG){LOG.t=t.value}
+  else if(t.id==='pkq'&&PK&&PK.prev){PK.q=t.value;const pos=t.selectionStart;desenhaEscolha();const i=$('#pkq');i.focus();try{i.setSelectionRange(pos,pos)}catch(err){}}
   else if(t.id==='pkq'&&PK){PK.q=t.value;const pos=t.selectionStart;drawPicker();const i=$('#pkq');i.focus();try{i.setSelectionRange(pos,pos)}catch(err){}pkBusca()}
   else if(t.id==='shn'){store.set('jb-nome',t.value.trim());clearTimeout(SH&&SH.tm);if(SH)SH.tm=setTimeout(desenhaShare,400)}
 });
