@@ -165,12 +165,12 @@ async function criticos(request, env) {
       if (!p || typeof p !== 'object') continue;
       const x = { nome: txt(p.nome, 80) };
       if (!x.nome) continue;
+      const id = String(p.id ?? '');
+      x.id = /^[a-z0-9]{6,20}$/.test(id) ? id : Math.random().toString(36).slice(2, 12).padEnd(8, '0');
       const desc = txt(p.desc, 160); if (desc) x.desc = desc;
-      const foto = txt(p.foto, 600);
-      if (foto) {
-        if (!okLink(foto)) return json({ erro: `link da foto inválido para ${x.nome}` }, 400);
-        x.foto = foto;
-      }
+      const fv = Number(p.fv); if (Number.isInteger(fv) && fv > 0) x.fv = fv;
+      const u = String(p.u ?? '').trim().toLowerCase().replace(/^@/, ''); if (/^[a-z0-9_.]{3,20}$/.test(u)) x.u = u;
+      if (p.criador === true && !perfis.some((y) => y.criador)) x.criador = true;
       perfis.push(x);
     }
     const limpo = [];
@@ -193,54 +193,649 @@ async function criticos(request, env) {
   return json({ erro: 'método não permitido' }, 405);
 }
 
-// Notas do público: um Durable Object guarda os votos (um por filme em cada aparelho)
-async function notas(request, env) {
-  if (!env.NOTAS) return json({ erro: 'notas não configuradas' }, 500);
-  if (request.method !== 'GET' && request.method !== 'POST') return json({ erro: 'método não permitido' }, 405);
-  const stub = env.NOTAS.get(env.NOTAS.idFromName('cine-piaui'));
-  if (request.method === 'GET') return stub.fetch('https://notas/lista');
-  let body;
-  try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
-  const f = String(body?.f ?? ''), u = String(body?.u ?? ''), n = Number(body?.n);
-  if (!/^[a-z0-9-]{1,60}$/.test(f)) return json({ erro: 'filme inválido' }, 400);
-  if (!/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
-  if (!Number.isInteger(n) || n < 1 || n > 10) return json({ erro: 'a nota vai de 1 a 10' }, 400);
-  const ip = request.headers.get('cf-connecting-ip') || 'local';
-  const voter = await sha256('v:' + u);
-  const quem = await sha256('ip:' + ip);
-  return stub.fetch('https://notas/votar', { method: 'POST', body: JSON.stringify({ f, n, voter, quem }) });
+// ---------------------------------------------------------------------------
+// Tudo que é do público fica num Durable Object só (SQLite): notas, críticas,
+// contas, sessões, fotos, previsões. O Worker só valida a entrada e repassa.
+// ---------------------------------------------------------------------------
+
+// As cartelas de previsão fecham às 18h (Brasília) do dia de cada cerimônia.
+const PRAZOS = {
+  cc: '2027-01-03T18:00:00-03:00',
+  gg: '2027-01-10T18:00:00-03:00',
+  oscar: '2027-03-14T18:00:00-03:00',
+};
+const RESERVADOS = new Set(['admin', 'adm', 'api', 'cinepiaui', 'cine.piaui', 'cine_piaui', 'conta', 'contas', 'perfil', 'suporte', 'oficial', 'moderador', 'root', 'null', 'undefined']);
+const USER_RE = /^[a-z0-9_][a-z0-9_.]{2,19}$/;
+const IMG_KEY_RE = /^(c:[a-z0-9]{10}:(foto|banner)|p:[a-z0-9]{6,20})$/;
+
+const stubDe = (env) => env.NOTAS.get(env.NOTAS.idFromName('cine-piaui'));
+
+function lerCookie(request, nome) {
+  const c = request.headers.get('cookie') || '';
+  for (const part of c.split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === nome) return v.join('=');
+  }
+  return '';
 }
+
+// Repassa para o Durable Object com cabeçalhos montados aqui (nada do cliente passa direto)
+async function paraDO(request, env, rota, { corpo, adm = false } = {}) {
+  const h = new Headers();
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  h.set('x-ip', await sha256('ip:' + ip));
+  const s = lerCookie(request, 'cp_s');
+  if (/^[A-Za-z0-9_-]{30,64}$/.test(s)) h.set('x-s', s);
+  if (adm) h.set('x-adm', '1');
+  const ct = request.headers.get('content-type');
+  if (ct) h.set('content-type', ct);
+  const init = { method: request.method, headers: h };
+  if (corpo !== undefined) {
+    init.body = corpo;
+    if (['GET', 'HEAD'].includes(init.method)) init.method = 'POST';
+  }
+  else if (!['GET', 'HEAD'].includes(request.method)) init.body = await request.arrayBuffer();
+  return stubDe(env).fetch('https://do' + rota, init);
+}
+
+// Pedidos que mudam algo só valem vindos do próprio site
+function mesmaOrigem(request) {
+  if (['GET', 'HEAD'].includes(request.method)) return true;
+  const o = request.headers.get('origin');
+  if (!o) return true;
+  return o === new URL(request.url).origin;
+}
+
+async function vencedores(request, env) {
+  if (request.method === 'GET') {
+    const d = await env.DADOS.get('vencedores', { type: 'json', cacheTtl: 60 });
+    return json(d || {}, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (request.method === 'PUT') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    let body;
+    try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
+    const out = {};
+    for (const [p, cats] of Object.entries(body || {})) {
+      if (!PRAZOS[p] || !cats || typeof cats !== 'object') continue;
+      for (const [c, e] of Object.entries(cats)) {
+        const v = txt(e, 120);
+        if (/^[a-z_]{2,30}$/.test(c) && v) (out[p] ||= {})[c] = v;
+      }
+    }
+    await env.DADOS.put('vencedores', JSON.stringify(out));
+    return json({ ok: true });
+  }
+  return json({ erro: 'método não permitido' }, 405);
+}
+
+// ---------- filmes do ano (TMDB) pra todo mundo poder registrar ----------
+const ANO_TEMPORADA = 2026;
+const TMDB_IMG = 'https://image.tmdb.org/t/p/w342';
+const IMG_TMDB_RE = /^https:\/\/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/[A-Za-z0-9_.-]+$/;
+async function tmdb(env, path, params = {}) {
+  const q = new URLSearchParams({ language: 'pt-BR', ...params });
+  const r = await fetch(`https://api.themoviedb.org/3/${path}?${q}`, { headers: { Authorization: `Bearer ${env.TMDB_TOKEN}`, accept: 'application/json' } });
+  if (!r.ok) throw new Error('tmdb ' + r.status);
+  return r.json();
+}
+const resumoTMDB = (m) => ({ id: 't' + m.id, t: m.title || m.original_title || '', o: m.original_title || '', y: (m.release_date || '').slice(0, 4), img: m.poster_path ? TMDB_IMG + m.poster_path : '' });
+async function comCache(request, ctx, chave, maxAge, gerar) {
+  const cache = caches.default;
+  const key = new Request(new URL(request.url).origin + chave);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let body;
+  try { body = await gerar(); } catch (e) { return json({ erro: 'não deu pra buscar os filmes agora' }, 502, { 'cache-control': 'no-store' }); }
+  const res = json(body, 200, { 'cache-control': `public, max-age=${maxAge}` });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+async function filmeMeta(request, env, ctx, id) {
+  const r = await comCache(request, ctx, `/api/filme?id=${id}`, 604800, async () => resumoTMDB(await tmdb(env, `movie/${id.slice(1)}`)));
+  return r.ok ? r.json() : null;
+}
+async function filmes(request, env, ctx, url) {
+  if (!['/api/filmes-ano', '/api/buscar', '/api/filme'].includes(url.pathname)) return null;
+  if (!env.TMDB_TOKEN) return json({ erro: 'TMDB_TOKEN não configurado' }, 500);
+  if (url.pathname === '/api/filmes-ano') {
+    return comCache(request, ctx, `/api/filmes-ano?a=${ANO_TEMPORADA}&v=1`, 43200, async () => {
+      const pags = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((page) => tmdb(env, 'discover/movie', {
+        primary_release_year: String(ANO_TEMPORADA), sort_by: 'popularity.desc', include_adult: 'false', include_video: 'false', 'vote_count.gte': '15', page: String(page),
+      }).catch(() => ({ results: [] }))));
+      const vistos = new Set();
+      return pags.flatMap((d) => d.results || []).filter((m) => m.poster_path && !vistos.has(m.id) && vistos.add(m.id)).map(resumoTMDB);
+    });
+  }
+  if (url.pathname === '/api/buscar') {
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+    if (q.length < 2) return json([]);
+    return comCache(request, ctx, `/api/buscar?q=${encodeURIComponent(q.toLowerCase())}`, 86400, async () => {
+      const d = await tmdb(env, 'search/movie', { query: q, include_adult: 'false' });
+      return (d.results || []).filter((m) => m.poster_path).slice(0, 24).map(resumoTMDB);
+    });
+  }
+  if (url.pathname === '/api/filme') {
+    const id = url.searchParams.get('id') || '';
+    if (!/^t\d{1,9}$/.test(id)) return json({ erro: 'filme inválido' }, 400);
+    return comCache(request, ctx, `/api/filme?id=${id}`, 604800, async () => resumoTMDB(await tmdb(env, `movie/${id.slice(1)}`)));
+  }
+  return null;
+}
+
+async function rotasPublico(request, env, url, ctx) {
+  if (!env.NOTAS) return json({ erro: 'não configurado' }, 500);
+  if (!mesmaOrigem(request)) return json({ erro: 'origem não permitida' }, 403);
+  const p = url.pathname, m = request.method;
+
+  if (p === '/api/notas' && m === 'GET') return paraDO(request, env, '/lista');
+  if (p === '/api/notas' && m === 'POST') {
+    let b;
+    try { b = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
+    const f = String(b?.f ?? '');
+    if (/^t\d{1,9}$/.test(f)) {
+      const meta = env.TMDB_TOKEN ? await filmeMeta(request, env, ctx, f) : null;
+      if (!meta || !meta.t) return json({ erro: 'não achei esse filme' }, 400);
+      b.meta = meta;
+    }
+    return paraDO(request, env, '/votar', { corpo: JSON.stringify(b) });
+  }
+  if (p === '/api/criticas' && m === 'GET') {
+    const f = url.searchParams.get('f') || '';
+    if (!/^[a-z0-9-]{1,60}$/.test(f)) return json({ erro: 'filme inválido' }, 400);
+    return paraDO(request, env, '/criticas?f=' + f);
+  }
+  if (p === '/api/previsoes' && m === 'GET') return paraDO(request, env, '/previsoes');
+  if (p === '/api/previsoes' && m === 'POST') return paraDO(request, env, '/prever');
+  if (p === '/api/favoritos' && m === 'GET') return paraDO(request, env, '/favoritos');
+  if (p === '/api/favoritos' && m === 'POST') {
+    // filmes do TMDB escolhidos como favoritos: o Worker confirma título e pôster no TMDB
+    let b;
+    try { b = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
+    const e = b && typeof b.e === 'object' ? b.e : {};
+    for (const x of Object.values(e).slice(0, 24)) {
+      if (x && /^t\d{1,9}$/.test(String(x.r || '')) && env.TMDB_TOKEN) {
+        const meta = await filmeMeta(request, env, ctx, String(x.r));
+        if (meta && meta.t) x.meta = meta; else delete x.r;
+      } else if (x) delete x.meta;
+    }
+    return paraDO(request, env, '/favoritar', { corpo: JSON.stringify(b) });
+  }
+  if (p === '/api/ranking' && m === 'GET') {
+    const venc = (await env.DADOS.get('vencedores', { type: 'json', cacheTtl: 60 })) || {};
+    return paraDO(request, env, '/ranking', { corpo: JSON.stringify(venc) });
+  }
+  if (p === '/api/perfil' && m === 'GET') {
+    const u = (url.searchParams.get('u') || '').toLowerCase();
+    if (!USER_RE.test(u)) return json({ erro: 'perfil não encontrado' }, 404);
+    return paraDO(request, env, '/perfil?u=' + encodeURIComponent(u));
+  }
+  if (p === '/api/img' && m === 'GET') {
+    const k = url.searchParams.get('k') || '';
+    if (!IMG_KEY_RE.test(k)) return new Response('não encontrado', { status: 404 });
+    return paraDO(request, env, '/img?k=' + encodeURIComponent(k));
+  }
+  if (p === '/api/eu' && m === 'GET') return paraDO(request, env, '/eu');
+  const conta = {
+    'POST /api/conta/criar': '/criar', 'POST /api/conta/entrar': '/entrar', 'POST /api/conta/sair': '/sair',
+    'PATCH /api/conta': '/editar', 'POST /api/conta/senha': '/senha', 'POST /api/conta/excluir': '/excluir',
+    'PUT /api/conta/foto': '/img-conta?t=foto', 'DELETE /api/conta/foto': '/img-conta?t=foto',
+    'PUT /api/conta/banner': '/img-conta?t=banner', 'DELETE /api/conta/banner': '/img-conta?t=banner',
+  }[m + ' ' + p];
+  if (conta) return paraDO(request, env, conta);
+
+  // Painel (chave do admin)
+  if (p.startsWith('/api/adm/') || p === '/api/criticos/foto') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (p === '/api/criticos/foto' && m === 'PUT') {
+      const id = url.searchParams.get('id') || '';
+      if (!/^[a-z0-9]{6,20}$/.test(id)) return json({ erro: 'perfil inválido' }, 400);
+      return paraDO(request, env, '/img-perfil?id=' + id, { adm: true });
+    }
+    if (p === '/api/adm/contas' && m === 'GET') return paraDO(request, env, '/adm/contas?q=' + encodeURIComponent(url.searchParams.get('q') || ''), { adm: true });
+    if (p === '/api/adm/conta' && m === 'POST') return paraDO(request, env, '/adm/conta', { adm: true });
+    if (p === '/api/adm/criticas' && m === 'GET') return paraDO(request, env, '/adm/criticas', { adm: true });
+  }
+  return null;
+}
+
+// ---------- utilidades do Durable Object ----------
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
+const aleatorio = (n) => crypto.getRandomValues(new Uint8Array(n));
+const novoId = () => [...aleatorio(10)].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+const ITER = 100000;
+
+async function derivar(senha, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256);
+  return hex(new Uint8Array(bits));
+}
+function iguais(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const ehJPEG = (u8) => u8.length > 3 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff;
+const cookieSessao = (token, maxAge) => `cp_s=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const NOSTORE = { 'cache-control': 'no-store' };
+const imgUrl = (k, v) => (v ? `/api/img?k=${encodeURIComponent(k)}&v=${v}` : null);
+const fotoDe = (c) => imgUrl(`c:${c.id}:foto`, c.fotov);
+const bannerDe = (c) => imgUrl(`c:${c.id}:banner`, c.bannerv);
+const autorDe = (c) => ({ user: c.user, nome: c.nome || c.user, foto: fotoDe(c), crit: !!c.crit, critd: c.critd || '' });
 
 export class Notas extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS votos (filme TEXT NOT NULL, quem TEXT NOT NULL, nota INTEGER NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (filme, quem))`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS limite (ip TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (ip, hora))`);
+    const sql = (this.sql = ctx.storage.sql);
+    sql.exec(`CREATE TABLE IF NOT EXISTS votos (filme TEXT NOT NULL, quem TEXT NOT NULL, nota INTEGER NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (filme, quem))`);
+    try { sql.exec('ALTER TABLE votos ADD COLUMN texto TEXT'); } catch {}
+    sql.exec(`CREATE TABLE IF NOT EXISTS limite (ip TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (ip, hora))`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS contas (id TEXT PRIMARY KEY, user TEXT NOT NULL UNIQUE, nome TEXT, bio TEXT, hash TEXT NOT NULL, salt TEXT NOT NULL, iter INTEGER NOT NULL,
+      crit INTEGER NOT NULL DEFAULT 0, critd TEXT, fotov INTEGER NOT NULL DEFAULT 0, bannerv INTEGER NOT NULL DEFAULT 0, favs TEXT, criado INTEGER NOT NULL)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS sessoes (th TEXT PRIMARY KEY, conta TEXT NOT NULL, expira INTEGER NOT NULL)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS imagens (k TEXT PRIMARY KEY, dado BLOB NOT NULL, v INTEGER NOT NULL)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS filmes (id TEXT PRIMARY KEY, t TEXT NOT NULL, o TEXT, y TEXT, img TEXT)`);
+    // previsões: cada linha é um nome que a pessoa pôs nos indicados (tipo i) ou escolheu como vencedor (tipo v, que também conta como indicado)
+    sql.exec(`CREATE TABLE IF NOT EXISTS previsoes (premio TEXT NOT NULL, quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, tipo TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (premio, quem, cat, escolha))`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS favoritos (quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, ref TEXT, em INTEGER NOT NULL, PRIMARY KEY (quem, cat))`);
   }
 
-  resumo(filme) {
-    const q = filme
-      ? this.sql.exec('SELECT filme, AVG(nota) AS m, COUNT(*) AS n FROM votos WHERE filme = ? GROUP BY filme', filme)
-      : this.sql.exec('SELECT filme, AVG(nota) AS m, COUNT(*) AS n FROM votos GROUP BY filme');
+  um(q, ...a) { return [...this.sql.exec(q, ...a)][0]; }
+  todos(q, ...a) { return [...this.sql.exec(q, ...a)]; }
+
+  // limite por janela de uma hora; devolve true se ainda pode
+  pode(chave, max) {
+    const hora = Math.floor(Date.now() / 3600000);
+    this.sql.exec('DELETE FROM limite WHERE hora < ?', hora - 1);
+    const lim = this.um('SELECT n FROM limite WHERE ip = ? AND hora = ?', chave, hora);
+    if (lim && lim.n >= max) return false;
+    this.sql.exec('INSERT INTO limite (ip, hora, n) VALUES (?, ?, 1) ON CONFLICT(ip, hora) DO UPDATE SET n = n + 1', chave, hora);
+    return true;
+  }
+
+  async contaDaSessao(request) {
+    const s = request.headers.get('x-s');
+    if (!s) return null;
+    const th = await sha256('s:' + s);
+    const r = this.um('SELECT c.* FROM sessoes s JOIN contas c ON c.id = s.conta WHERE s.th = ? AND s.expira > ?', th, Date.now());
+    return r || null;
+  }
+
+  async novaSessao(contaId) {
+    const token = b64url(aleatorio(32));
+    const dias = 90;
+    this.sql.exec('DELETE FROM sessoes WHERE expira < ?', Date.now());
+    this.sql.exec('INSERT INTO sessoes (th, conta, expira) VALUES (?, ?, ?)', await sha256('s:' + token), contaId, Date.now() + dias * 86400000);
+    return cookieSessao(token, dias * 86400);
+  }
+
+  fm(ids) {
     const out = {};
-    for (const r of q) out[r.filme] = [Math.round(r.m * 10) / 10, r.n];
+    const lista = [...new Set(ids.filter((i) => /^t\d+$/.test(i)))];
+    for (let i = 0; i < lista.length; i += 90) {
+      const parte = lista.slice(i, i + 90);
+      for (const r of this.todos(`SELECT * FROM filmes WHERE id IN (${parte.map(() => '?').join(',')})`, ...parte)) out[r.id] = { t: r.t, o: r.o, y: r.y, img: r.img };
+    }
     return out;
   }
 
+  resumo(filme) {
+    const base = 'SELECT filme, AVG(nota) AS m, COUNT(*) AS n, SUM(CASE WHEN texto IS NOT NULL AND texto <> \'\' THEN 1 ELSE 0 END) AS t FROM votos';
+    const q = filme ? this.sql.exec(base + ' WHERE filme = ? GROUP BY filme', filme) : this.sql.exec(base + ' GROUP BY filme');
+    const out = {};
+    for (const r of q) out[r.filme] = [Math.round(r.m * 10) / 10, r.n, r.t || 0];
+    return out;
+  }
+
+  meusDados(c) {
+    const notas = {}, criticas = {}, previsoes = {};
+    for (const r of this.todos('SELECT filme, nota, texto FROM votos WHERE quem = ?', 'c:' + c.id)) {
+      notas[r.filme] = r.nota;
+      if (r.texto) criticas[r.filme] = r.texto;
+    }
+    for (const r of this.todos('SELECT premio, cat, escolha, tipo FROM previsoes WHERE quem = ? ORDER BY em', 'c:' + c.id)) {
+      const x = ((previsoes[r.premio] ||= {})[r.cat] ||= { i: [], v: '' });
+      x.i.push(r.escolha);
+      if (r.tipo === 'v') x.v = r.escolha;
+    }
+    const favoritos = {};
+    for (const r of this.todos('SELECT cat, escolha, ref FROM favoritos WHERE quem = ?', 'c:' + c.id)) favoritos[r.cat] = r.ref ? { t: r.escolha, r: r.ref } : { t: r.escolha };
+    let favs = [];
+    try { favs = JSON.parse(c.favs || '[]'); } catch {}
+    return { user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm([...Object.keys(notas), ...Object.values(favoritos).map((x) => x.r || '')]) };
+  }
+
+  apagarConta(id) {
+    this.sql.exec('DELETE FROM sessoes WHERE conta = ?', id);
+    this.sql.exec('DELETE FROM imagens WHERE k = ? OR k = ?', `c:${id}:foto`, `c:${id}:banner`);
+    this.sql.exec('DELETE FROM votos WHERE quem = ?', 'c:' + id);
+    this.sql.exec('DELETE FROM previsoes WHERE quem = ?', 'c:' + id);
+    this.sql.exec('DELETE FROM favoritos WHERE quem = ?', 'c:' + id);
+    this.sql.exec('DELETE FROM contas WHERE id = ?', id);
+  }
+
   async fetch(request) {
+    try {
+      return await this.rota(request);
+    } catch (e) {
+      return json({ erro: 'deu um erro aqui, tenta de novo' }, 500);
+    }
+  }
+
+  async corpoJSON(request) {
+    try { return (await request.json()) || {}; } catch { return {}; }
+  }
+
+  async rota(request) {
     const url = new URL(request.url);
-    if (url.pathname === '/lista') return json(this.resumo(), 200, { 'cache-control': 'public, max-age=15' });
-    if (url.pathname === '/votar') {
-      const { f, n, voter, quem } = await request.json();
-      const hora = Math.floor(Date.now() / 3600000);
-      this.sql.exec('DELETE FROM limite WHERE hora < ?', hora - 1);
-      const lim = [...this.sql.exec('SELECT n FROM limite WHERE ip = ? AND hora = ?', quem, hora)][0];
-      // até 60 votos por hora vindo da mesma conexão, pra ninguém inflar uma nota
-      if (lim && lim.n >= 60) return json({ erro: 'muitas notas seguidas, tenta daqui a pouco' }, 429);
-      this.sql.exec('INSERT INTO limite (ip, hora, n) VALUES (?, ?, 1) ON CONFLICT(ip, hora) DO UPDATE SET n = n + 1', quem, hora);
-      this.sql.exec('INSERT INTO votos (filme, quem, nota, em) VALUES (?, ?, ?, ?) ON CONFLICT(filme, quem) DO UPDATE SET nota = excluded.nota, em = excluded.em', f, voter, n, Date.now());
+    const p = url.pathname, m = request.method;
+    const ip = request.headers.get('x-ip') || 'local';
+    const adm = request.headers.get('x-adm') === '1';
+
+    // ---------- notas e críticas ----------
+    if (p === '/lista') {
+      const r = this.resumo();
+      return json({ notas: r, fm: this.fm(Object.keys(r)) }, 200, { 'cache-control': 'public, max-age=15' });
+    }
+    if (p === '/votar') {
+      const b = await this.corpoJSON(request);
+      const f = String(b.f ?? ''), u = String(b.u ?? ''), n = Number(b.n);
+      if (!/^[a-z0-9-]{1,60}$/.test(f)) return json({ erro: 'filme inválido' }, 400);
+      if (!Number.isInteger(n) || n < 1 || n > 10) return json({ erro: 'a nota vai de 1 a 10' }, 400);
+      const c = await this.contaDaSessao(request);
+      if (!c && !/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
+      if (b.meta && /^t\d{1,9}$/.test(f)) this.sql.exec('INSERT INTO filmes (id, t, o, y, img) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET t = excluded.t, o = excluded.o, y = excluded.y, img = excluded.img', f, txt(b.meta.t, 160), txt(b.meta.o, 160), txt(b.meta.y, 4), IMG_TMDB_RE.test(b.meta.img || '') ? b.meta.img : '');
+      if (!this.pode('n:' + ip, 60)) return json({ erro: 'muitas notas seguidas, tenta daqui a pouco' }, 429);
+      const aparelho = /^[A-Za-z0-9-]{12,64}$/.test(u) ? await sha256('v:' + u) : null;
+      if (c) {
+        // com conta, a nota fica na conta; a nota anônima deste aparelho sai pra não contar duas vezes
+        if (aparelho) this.sql.exec('DELETE FROM votos WHERE filme = ? AND quem = ?', f, aparelho);
+        const atual = this.um('SELECT texto FROM votos WHERE filme = ? AND quem = ?', f, 'c:' + c.id);
+        let texto = atual ? atual.texto : null;
+        if (b.t !== undefined) texto = txt(b.t, 3000) || null;
+        this.sql.exec('INSERT INTO votos (filme, quem, nota, em, texto) VALUES (?, ?, ?, ?, ?) ON CONFLICT(filme, quem) DO UPDATE SET nota = excluded.nota, em = excluded.em, texto = excluded.texto', f, 'c:' + c.id, n, Date.now(), texto);
+      } else {
+        if (b.t) return json({ erro: 'entre na sua conta pra escrever uma crítica' }, 401);
+        this.sql.exec('INSERT INTO votos (filme, quem, nota, em) VALUES (?, ?, ?, ?) ON CONFLICT(filme, quem) DO UPDATE SET nota = excluded.nota, em = excluded.em', f, aparelho, n, Date.now());
+      }
       return json({ ok: true, filme: f, nota: this.resumo(f)[f] || null });
+    }
+    if (p === '/criticas') {
+      const f = url.searchParams.get('f');
+      const rows = this.todos(`SELECT v.nota, v.texto, v.em, c.* FROM votos v JOIN contas c ON v.quem = 'c:' || c.id
+        WHERE v.filme = ? AND v.texto IS NOT NULL AND v.texto <> '' ORDER BY c.crit DESC, v.em DESC LIMIT 200`, f);
+      return json(rows.map((r) => ({ ...autorDe(r), n: r.nota, t: r.texto, em: r.em })), 200, { 'cache-control': 'public, max-age=20' });
+    }
+
+    // ---------- previsões ----------
+    if (p === '/previsoes') {
+      // pub/crit: { premio: { cat: { q: quem participou, qv: quem escolheu vencedor, o: { nome: [indicações, vitórias] } } } }
+      const out = { pub: {}, crit: {}, criticos: {} };
+      const lado = (cr) => out[cr ? 'crit' : 'pub'];
+      for (const r of this.todos(`SELECT p.premio, p.cat, COALESCE(c.crit, 0) AS cr, COUNT(DISTINCT p.quem) AS q, COUNT(DISTINCT CASE WHEN p.tipo = 'v' THEN p.quem END) AS qv
+        FROM previsoes p LEFT JOIN contas c ON p.quem = 'c:' || c.id GROUP BY p.premio, p.cat, cr`)) ((lado(r.cr)[r.premio] ||= {})[r.cat] = { q: r.q, qv: r.qv, o: {} });
+      for (const r of this.todos(`SELECT p.premio, p.cat, p.escolha, COALESCE(c.crit, 0) AS cr, COUNT(*) AS ni, SUM(CASE WHEN p.tipo = 'v' THEN 1 ELSE 0 END) AS nv
+        FROM previsoes p LEFT JOIN contas c ON p.quem = 'c:' || c.id GROUP BY p.premio, p.cat, p.escolha, cr`)) {
+        const x = lado(r.cr)[r.premio]?.[r.cat];
+        if (x) x.o[r.escolha] = [r.ni, r.nv];
+      }
+      for (const r of this.todos(`SELECT DISTINCT p.premio, c.* FROM previsoes p JOIN contas c ON p.quem = 'c:' || c.id WHERE c.crit = 1`)) (out.criticos[r.premio] ||= []).push(autorDe(r));
+      return json(out, 200, { 'cache-control': 'public, max-age=20' });
+    }
+    if (p === '/prever') {
+      const b = await this.corpoJSON(request);
+      const premio = String(b.p ?? '');
+      if (!PRAZOS[premio]) return json({ erro: 'premiação inválida' }, 400);
+      if (Date.now() >= Date.parse(PRAZOS[premio])) return json({ erro: 'as previsões dessa premiação já fecharam' }, 409);
+      const e = b.e && typeof b.e === 'object' ? b.e : {};
+      // e: { cat: { i: [indicados], v: vencedor } }
+      const linhas = [];
+      for (const [cat, x] of Object.entries(e).slice(0, 40)) {
+        if (!/^[a-z_]{2,30}$/.test(cat) || !x || typeof x !== 'object') continue;
+        const v = txt(x.v, 120);
+        const ind = [...new Set((Array.isArray(x.i) ? x.i : []).slice(0, 12).map((s) => txt(s, 120)).filter(Boolean))];
+        if (v && !ind.includes(v)) ind.push(v);
+        for (const s of ind) linhas.push([cat, s, s === v ? 'v' : 'i']);
+      }
+      const c = await this.contaDaSessao(request);
+      const u = String(b.u ?? '');
+      if (!c && !/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
+      if (!this.pode('p:' + ip, 40)) return json({ erro: 'muitas tentativas seguidas, tenta daqui a pouco' }, 429);
+      const aparelho = /^[A-Za-z0-9-]{12,64}$/.test(u) ? await sha256('v:' + u) : null;
+      const quem = c ? 'c:' + c.id : aparelho;
+      if (c && aparelho) this.sql.exec('DELETE FROM previsoes WHERE premio = ? AND quem = ?', premio, aparelho);
+      this.sql.exec('DELETE FROM previsoes WHERE premio = ? AND quem = ?', premio, quem);
+      const agora = Date.now();
+      for (const [cat, s, tipo] of linhas) this.sql.exec('INSERT OR REPLACE INTO previsoes (premio, quem, cat, escolha, tipo, em) VALUES (?, ?, ?, ?, ?, ?)', premio, quem, cat, s, tipo, agora);
+      return json({ ok: true, total: linhas.length, conta: !!c });
+    }
+    if (p === '/favoritos') {
+      // { q: { cat: participantes }, o: { cat: [[nome, votos, ref]] } } com os nomes juntados sem acento e sem maiúsculas
+      const chave = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const g = {};
+      for (const r of this.todos('SELECT cat, escolha, ref, COUNT(*) AS n FROM favoritos GROUP BY cat, escolha, ref')) {
+        const k = r.ref || chave(r.escolha);
+        const x = ((g[r.cat] ||= {})[k] ||= { n: 0, nomes: {}, ref: r.ref || '' });
+        x.n += r.n;
+        x.nomes[r.escolha] = (x.nomes[r.escolha] || 0) + r.n;
+      }
+      const out = { q: {}, o: {}, fm: {} };
+      const refs = [];
+      for (const [cat, m] of Object.entries(g)) {
+        const itens = Object.values(m);
+        out.q[cat] = itens.reduce((a, x) => a + x.n, 0);
+        out.o[cat] = itens.sort((a, b) => b.n - a.n).slice(0, 10).map((x) => {
+          if (x.ref) refs.push(x.ref);
+          return [Object.entries(x.nomes).sort((a, b) => b[1] - a[1])[0][0], x.n, x.ref];
+        });
+      }
+      out.fm = this.fm(refs);
+      return json(out, 200, { 'cache-control': 'public, max-age=20' });
+    }
+    if (p === '/favoritar') {
+      const b = await this.corpoJSON(request);
+      const c = await this.contaDaSessao(request);
+      const u = String(b.u ?? '');
+      if (!c && !/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
+      if (!this.pode('f:' + ip, 40)) return json({ erro: 'muitas tentativas seguidas, tenta daqui a pouco' }, 429);
+      const aparelho = /^[A-Za-z0-9-]{12,64}$/.test(u) ? await sha256('v:' + u) : null;
+      const quem = c ? 'c:' + c.id : aparelho;
+      if (c && aparelho) this.sql.exec('DELETE FROM favoritos WHERE quem = ?', aparelho);
+      this.sql.exec('DELETE FROM favoritos WHERE quem = ?', quem);
+      const e = b.e && typeof b.e === 'object' ? b.e : {};
+      let n = 0;
+      for (const [cat, x] of Object.entries(e).slice(0, 24)) {
+        if (!/^[a-z_]{2,20}$/.test(cat) || !x || typeof x !== 'object') continue;
+        const nome = txt(x.t, 120);
+        if (!nome) continue;
+        const ref = /^[a-z0-9-]{1,60}$/.test(String(x.r || '')) ? String(x.r) : null;
+        if (ref && x.meta && /^t\d{1,9}$/.test(ref)) this.sql.exec('INSERT INTO filmes (id, t, o, y, img) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING', ref, txt(x.meta.t, 160) || nome, txt(x.meta.o, 160), txt(x.meta.y, 4), IMG_TMDB_RE.test(x.meta.img || '') ? x.meta.img : '');
+        this.sql.exec('INSERT INTO favoritos (quem, cat, escolha, ref, em) VALUES (?, ?, ?, ?, ?)', quem, cat, nome, ref, Date.now());
+        n++;
+      }
+      return json({ ok: true, total: n, conta: !!c });
+    }
+    if (p === '/ranking') {
+      const venc = await this.corpoJSON(request);
+      const contas = new Map(this.todos('SELECT * FROM contas').map((c) => [c.id, c]));
+      const placar = new Map();
+      let possivel = 0;
+      for (const cats of Object.values(venc)) possivel += Object.keys(cats || {}).length;
+      if (possivel) {
+        for (const r of this.todos(`SELECT quem, premio, cat, escolha FROM previsoes WHERE quem LIKE 'c:%' AND tipo = 'v'`)) {
+          const v = venc[r.premio] && venc[r.premio][r.cat];
+          if (!v) continue;
+          const id = r.quem.slice(2);
+          const x = placar.get(id) || { n: 0, tot: 0 };
+          x.tot++;
+          if (v === r.escolha) x.n++;
+          placar.set(id, x);
+        }
+      }
+      const acertos = [...placar.entries()].filter(([id]) => contas.has(id)).map(([id, x]) => ({ ...autorDe(contas.get(id)), n: x.n, tot: x.tot }))
+        .sort((a, b) => b.n - a.n || a.tot - b.tot || a.nome.localeCompare(b.nome)).slice(0, 50);
+      const criticas = this.todos(`SELECT c.*, COUNT(*) AS n FROM votos v JOIN contas c ON v.quem = 'c:' || c.id
+        WHERE v.texto IS NOT NULL AND v.texto <> '' GROUP BY c.id ORDER BY n DESC, MAX(v.em) DESC LIMIT 50`).map((r) => ({ ...autorDe(r), n: r.n }));
+      return json({ acertos, criticas, possivel }, 200, { 'cache-control': 'public, max-age=60' });
+    }
+
+    // ---------- imagens ----------
+    if (p === '/img') {
+      const r = this.um('SELECT dado, v FROM imagens WHERE k = ?', url.searchParams.get('k'));
+      if (!r) return new Response('não encontrado', { status: 404 });
+      return new Response(r.dado, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
+    }
+
+    // ---------- perfil público ----------
+    if (p === '/perfil') {
+      const c = this.um('SELECT * FROM contas WHERE user = ?', url.searchParams.get('u'));
+      if (!c) return json({ erro: 'perfil não encontrado' }, 404, { 'cache-control': 'public, max-age=10' });
+      const d = this.meusDados(c);
+      const notas = this.todos('SELECT filme, nota, texto, em FROM votos WHERE quem = ? ORDER BY em DESC', 'c:' + c.id);
+      return json({
+        user: d.user, nome: d.nome || d.user, bio: d.bio, crit: d.crit, critd: d.critd, foto: d.foto, banner: d.banner, favs: d.favs, desde: d.desde,
+        notas: notas.map((r) => ({ f: r.filme, n: r.nota, em: r.em, ...(r.texto ? { t: r.texto } : {}) })),
+        previsoes: d.previsoes, favoritos: d.favoritos, fm: this.fm([...notas.map((r) => r.filme), ...Object.values(d.favoritos).map((x) => x.r || '')]),
+      }, 200, { 'cache-control': 'public, max-age=15' });
+    }
+
+    // ---------- minha conta ----------
+    if (p === '/eu') {
+      const c = await this.contaDaSessao(request);
+      return json({ conta: c ? this.meusDados(c) : null }, 200, NOSTORE);
+    }
+    if (p === '/criar') {
+      const b = await this.corpoJSON(request);
+      const user = String(b.user ?? '').trim().toLowerCase().replace(/^@/, '');
+      const senha = String(b.senha ?? '');
+      const nome = txt(b.nome, 40);
+      if (!USER_RE.test(user)) return json({ erro: 'o usuário precisa ter de 3 a 20 letras, números, ponto ou _' }, 400);
+      if (RESERVADOS.has(user)) return json({ erro: 'esse usuário não está disponível' }, 409);
+      if (senha.length < 8) return json({ erro: 'a senha precisa ter pelo menos 8 caracteres' }, 400);
+      if (senha.length > 200) return json({ erro: 'senha longa demais' }, 400);
+      if (this.um('SELECT id FROM contas WHERE user = ?', user)) return json({ erro: 'esse usuário já existe' }, 409);
+      if (!this.pode('c:' + ip, 8)) return json({ erro: 'muitas contas criadas daqui, tenta mais tarde' }, 429);
+      const salt = aleatorio(16);
+      const id = novoId();
+      this.sql.exec('INSERT INTO contas (id, user, nome, hash, salt, iter, criado) VALUES (?, ?, ?, ?, ?, ?, ?)', id, user, nome || null, await derivar(senha, salt, ITER), hex(salt), ITER, Date.now());
+      const c = this.um('SELECT * FROM contas WHERE id = ?', id);
+      return json({ ok: true, conta: this.meusDados(c) }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(id) });
+    }
+    if (p === '/entrar') {
+      const b = await this.corpoJSON(request);
+      const user = String(b.user ?? '').trim().toLowerCase().replace(/^@/, '');
+      const senha = String(b.senha ?? '');
+      if (!this.pode('e:' + ip, 30) || !this.pode('u:' + user, 12)) return json({ erro: 'muitas tentativas, espera um pouco e tenta de novo' }, 429);
+      const c = USER_RE.test(user) ? this.um('SELECT * FROM contas WHERE user = ?', user) : null;
+      const salt = c ? fromHex(c.salt) : aleatorio(16);
+      const h = await derivar(senha.slice(0, 200), salt, c ? c.iter : ITER);
+      if (!c || !iguais(h, c.hash)) return json({ erro: 'usuário ou senha errados' }, 401);
+      return json({ ok: true, conta: this.meusDados(c) }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(c.id) });
+    }
+    if (p === '/sair') {
+      const s = request.headers.get('x-s');
+      if (s) this.sql.exec('DELETE FROM sessoes WHERE th = ?', await sha256('s:' + s));
+      return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': cookieSessao('', 0) });
+    }
+
+    const c = await this.contaDaSessao(request);
+    if (['/editar', '/senha', '/excluir', '/img-conta'].includes(p) && !c) return json({ erro: 'entre na sua conta de novo' }, 401, NOSTORE);
+    if (p === '/editar') {
+      const b = await this.corpoJSON(request);
+      const nome = b.nome !== undefined ? txt(b.nome, 40) || null : c.nome;
+      const bio = b.bio !== undefined ? txt(b.bio, 300) || null : c.bio;
+      let favs = c.favs;
+      if (Array.isArray(b.favs)) favs = JSON.stringify(b.favs.slice(0, 4).filter((x) => x && /^[a-z0-9-]{1,60}$/.test(String(x.id || ''))).map((x) => ({ id: String(x.id), t: txt(x.t, 120), img: IMG_TMDB_RE.test(x.img || '') ? x.img : '' })));
+      this.sql.exec('UPDATE contas SET nome = ?, bio = ?, favs = ? WHERE id = ?', nome, bio, favs, c.id);
+      return json({ ok: true, conta: this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)) }, 200, NOSTORE);
+    }
+    if (p === '/senha') {
+      const b = await this.corpoJSON(request);
+      if (!this.pode('u:' + c.user, 12)) return json({ erro: 'muitas tentativas, espera um pouco' }, 429);
+      if (!iguais(await derivar(String(b.atual ?? '').slice(0, 200), fromHex(c.salt), c.iter), c.hash)) return json({ erro: 'a senha atual está errada' }, 401);
+      const nova = String(b.nova ?? '');
+      if (nova.length < 8 || nova.length > 200) return json({ erro: 'a senha nova precisa ter pelo menos 8 caracteres' }, 400);
+      const salt = aleatorio(16);
+      this.sql.exec('UPDATE contas SET hash = ?, salt = ?, iter = ? WHERE id = ?', await derivar(nova, salt, ITER), hex(salt), ITER, c.id);
+      this.sql.exec('DELETE FROM sessoes WHERE conta = ?', c.id);
+      return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': await this.novaSessao(c.id) });
+    }
+    if (p === '/excluir') {
+      const b = await this.corpoJSON(request);
+      if (!iguais(await derivar(String(b.senha ?? '').slice(0, 200), fromHex(c.salt), c.iter), c.hash)) return json({ erro: 'senha errada' }, 401);
+      this.apagarConta(c.id);
+      return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': cookieSessao('', 0) });
+    }
+    if (p === '/img-conta') {
+      const t = url.searchParams.get('t');
+      const col = t === 'foto' ? 'fotov' : 'bannerv';
+      const k = `c:${c.id}:${t}`;
+      if (m === 'DELETE') {
+        this.sql.exec('DELETE FROM imagens WHERE k = ?', k);
+        this.sql.exec(`UPDATE contas SET ${col} = 0 WHERE id = ?`, c.id);
+      } else {
+        const u8 = new Uint8Array(await request.arrayBuffer());
+        if (!ehJPEG(u8)) return json({ erro: 'formato de imagem inválido' }, 400);
+        if (u8.length > (t === 'foto' ? 400000 : 900000)) return json({ erro: 'imagem grande demais' }, 413);
+        if (!this.pode('i:' + c.id, 30)) return json({ erro: 'muitas trocas seguidas, tenta daqui a pouco' }, 429);
+        const v = (c[col] || 0) + 1;
+        this.sql.exec('INSERT INTO imagens (k, dado, v) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET dado = excluded.dado, v = excluded.v', k, u8, v);
+        this.sql.exec(`UPDATE contas SET ${col} = ? WHERE id = ?`, v, c.id);
+      }
+      return json({ ok: true, conta: this.meusDados(this.um('SELECT * FROM contas WHERE id = ?', c.id)) }, 200, NOSTORE);
+    }
+
+    // ---------- painel ----------
+    if (!adm) return json({ erro: 'não encontrado' }, 404);
+    if (p === '/img-perfil') {
+      const id = url.searchParams.get('id');
+      const u8 = new Uint8Array(await request.arrayBuffer());
+      if (!ehJPEG(u8)) return json({ erro: 'formato de imagem inválido' }, 400);
+      if (u8.length > 600000) return json({ erro: 'imagem grande demais' }, 413);
+      const atual = this.um('SELECT v FROM imagens WHERE k = ?', 'p:' + id);
+      const v = (atual ? atual.v : 0) + 1;
+      this.sql.exec('INSERT INTO imagens (k, dado, v) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET dado = excluded.dado, v = excluded.v', 'p:' + id, u8, v);
+      return json({ ok: true, fv: v });
+    }
+    if (p === '/adm/contas') {
+      const q = (url.searchParams.get('q') || '').toLowerCase().replace(/^@/, '');
+      const rows = q
+        ? this.todos(`SELECT * FROM contas WHERE user LIKE ? OR lower(nome) LIKE ? ORDER BY crit DESC, criado DESC LIMIT 100`, `%${q}%`, `%${q}%`)
+        : this.todos('SELECT * FROM contas ORDER BY criado DESC LIMIT 100');
+      const total = this.um('SELECT COUNT(*) AS n FROM contas').n;
+      return json({ total, contas: rows.map((c) => ({ ...autorDe(c), banner: bannerDe(c), bio: c.bio || '', desde: c.criado,
+        criticas: this.um(`SELECT COUNT(*) AS n FROM votos WHERE quem = ? AND texto IS NOT NULL AND texto <> ''`, 'c:' + c.id).n })) }, 200, NOSTORE);
+    }
+    if (p === '/adm/criticas') {
+      const rows = this.todos(`SELECT v.filme, v.nota, v.texto, v.em, c.* FROM votos v JOIN contas c ON v.quem = 'c:' || c.id
+        WHERE v.texto IS NOT NULL AND v.texto <> '' ORDER BY v.em DESC LIMIT 200`);
+      return json({ lista: rows.map((r) => ({ ...autorDe(r), f: r.filme, n: r.nota, t: r.texto, em: r.em })), fm: this.fm(rows.map((r) => r.filme)) }, 200, NOSTORE);
+    }
+    if (p === '/adm/conta') {
+      const b = await this.corpoJSON(request);
+      const alvo = this.um('SELECT * FROM contas WHERE user = ?', String(b.user ?? '').toLowerCase());
+      if (!alvo) return json({ erro: 'conta não encontrada' }, 404);
+      const a = b.acao;
+      if (a === 'verificar') this.sql.exec('UPDATE contas SET crit = 1, critd = ? WHERE id = ?', txt(b.critd, 80) || null, alvo.id);
+      else if (a === 'desverificar') this.sql.exec('UPDATE contas SET crit = 0, critd = NULL WHERE id = ?', alvo.id);
+      else if (a === 'tirarfoto' || a === 'tirarbanner') {
+        const t = a === 'tirarfoto' ? 'foto' : 'banner';
+        this.sql.exec('DELETE FROM imagens WHERE k = ?', `c:${alvo.id}:${t}`);
+        this.sql.exec(`UPDATE contas SET ${t}v = 0 WHERE id = ?`, alvo.id);
+      } else if (a === 'tirarbio') this.sql.exec('UPDATE contas SET bio = NULL WHERE id = ?', alvo.id);
+      else if (a === 'apagarcritica') this.sql.exec('UPDATE votos SET texto = NULL WHERE quem = ? AND filme = ?', 'c:' + alvo.id, String(b.f ?? ''));
+      else if (a === 'novasenha') {
+        const senha = [...aleatorio(10)].map((x) => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
+        const salt = aleatorio(16);
+        this.sql.exec('UPDATE contas SET hash = ?, salt = ?, iter = ? WHERE id = ?', await derivar(senha, salt, ITER), hex(salt), ITER, alvo.id);
+        this.sql.exec('DELETE FROM sessoes WHERE conta = ?', alvo.id);
+        return json({ ok: true, senha }, 200, NOSTORE);
+      } else if (a === 'excluir') this.apagarConta(alvo.id);
+      else return json({ erro: 'ação inválida' }, 400);
+      return json({ ok: true }, 200, NOSTORE);
     }
     return json({ erro: 'não encontrado' }, 404);
   }
@@ -256,7 +851,12 @@ export default {
     if (url.pathname === '/api/palpites') return palpites(request, env);
     if (url.pathname === '/api/carreira') return carreira(request, env);
     if (url.pathname === '/api/criticos') return criticos(request, env);
-    if (url.pathname === '/api/notas') return notas(request, env);
+    if (url.pathname === '/api/vencedores') return vencedores(request, env);
+    if (url.pathname.startsWith('/api/')) {
+      const r = (await filmes(request, env, ctx, url)) || (await rotasPublico(request, env, url, ctx));
+      if (r) return r;
+      return json({ erro: 'não encontrado' }, 404);
+    }
     return env.ASSETS.fetch(request);
   },
 };

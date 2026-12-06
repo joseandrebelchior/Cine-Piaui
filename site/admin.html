@@ -20,9 +20,10 @@ h1,h2,p{margin:0}
 a{color:inherit}
 button,input,textarea{font:inherit;color:inherit}
 .hd{background:var(--red);color:#fff;position:sticky;top:0;z-index:5}
-.hd .in{display:flex;align-items:center;gap:6px;min-height:56px}
-.hd b{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;letter-spacing:.01em;margin-right:auto}
-.hd button{border:0;background:none;color:#fff;font-weight:700;font-size:15px;min-height:44px;padding:0 12px;cursor:pointer;opacity:.8}
+.hd .in{display:flex;align-items:center;gap:6px;min-height:56px;overflow-x:auto;scrollbar-width:none}
+.hd .in::-webkit-scrollbar{display:none}
+.hd b{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;letter-spacing:.01em;margin-right:auto;white-space:nowrap;flex:none;padding-right:8px}
+.hd button{flex:none;white-space:nowrap;border:0;background:none;color:#fff;font-weight:700;font-size:15px;min-height:44px;padding:0 12px;cursor:pointer;opacity:.8}
 .hd button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px 0 #fff}
 .in{max-width:760px;margin:0 auto;padding:0 16px}
 h1{font-family:Oswald,sans-serif;font-weight:600;font-size:28px;text-transform:uppercase;line-height:1.1;margin-top:20px}
@@ -103,11 +104,19 @@ details .f{margin-top:6px;font-size:14px}
 .pfrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
 .pfrow .ph{width:64px;aspect-ratio:4/5;border:2px solid var(--ln);border-radius:12px 3px 26px 3px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;font-size:22px;color:var(--mut);position:relative}
 .pfrow .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.chk input{width:22px;height:22px}
+.ac .acx{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}
+.ac .aav{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
+.ac .abn{width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:6px;margin-top:8px}
+.ac .tools{margin-top:8px}
+.tagv{background:#1f6fd1;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:10px}
+.vrow{display:grid;gap:6px}
 .sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
 </style>
 </head>
 <body>
-<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button></div></header>
+<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button><button data-tab="contas" aria-pressed="false">Contas</button><button data-tab="comunidade" aria-pressed="false">Comunidade</button><button data-tab="vencedores" aria-pressed="false">Vencedores</button></div></header>
 <datalist id="filmes"></datalist><datalist id="criticos"></datalist>
 <main class="in" id="app"></main>
 <div class="st" id="st" hidden></div>
@@ -300,13 +309,14 @@ function drawCriticosAdm(){
   <p class="intro">Cada bloco é uma crítica: quem escreveu, onde saiu, o filme, a nota de 0 a 10, um trecho curto e o link. Salva sozinho. No site, as críticas se juntam por filme e o site calcula a média.</p>
   <p class="cnt2">${pfs.length} ${pfs.length===1?'crítico':'críticos'} · ${crs.length} ${crs.length===1?'crítica':'críticas'}</p>
   <h2 class="sec2">Perfis dos críticos</h2>
-  <p class="intro">Aparecem no topo da aba, em cartões com a foto em preto e branco, o nome em caixa alta e a descrição em itálico. Pra foto, cole o link direto da imagem (segure o dedo em cima da foto e escolha copiar o endereço da imagem). O nome tem que ser igual ao que você usa nas críticas.</p>
+  <p class="intro">Aparecem no topo da aba, em cartões com a foto em preto e branco, o nome em caixa alta e a descrição em itálico. Toque em "Enviar foto" pra escolher a foto do celular. O nome tem que ser igual ao que você usa nas críticas. Marque "Esse sou eu" no seu perfil: ele aparece em destaque, como criador do site.</p>
   <div class="tools"><button class="btn red" data-a="padd">+ Adicionar crítico</button></div>
-  <div class="rows">${pfs.map((x,k)=>`<div class="row crow pfrow" data-pk="${k}"><span class="ph">${esc(String(x.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase())}${x.foto?`<img src="${esc(x.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><div>
+  <div class="rows">${pfs.map((x,k)=>`<div class="row crow pfrow" data-pk="${k}"><span class="ph">${esc(String(x.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase())}${x.fv?`<img src="/api/img?k=${encodeURIComponent('p:'+x.id)}&v=${x.fv}" alt="">`:''}</span><div>
     <div class="top"><b>${k+1}</b><button class="mini" data-a="pup" aria-label="Subir">↑</button><button class="mini" data-a="pdown" aria-label="Descer">↓</button><button class="mini" data-a="pdel" aria-label="Apagar">✕</button></div>
     <input class="f" data-pf="nome" value="${esc(x.nome||'')}" placeholder="Nome (ex.: Isabela Boscov)" style="margin-top:6px">
     <input class="f" data-pf="desc" value="${esc(x.desc||'')}" placeholder="Descrição (ex.: jornalista e crítica de cinema e séries)" style="margin-top:6px">
-    <input class="f" data-pf="foto" inputmode="url" value="${esc(x.foto||'')}" placeholder="Link da foto (https://...)" style="margin-top:6px">
+    <input class="f" data-pf="u" value="${esc(x.u||'')}" autocapitalize="none" placeholder="Usuário da conta no site (opcional, ex.: joseandre)" style="margin-top:6px">
+    <div class="tools" style="margin-top:8px"><label class="btn dark">${x.fv?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" data-pfup hidden></label><label class="chk"><input type="checkbox" data-pf="criador"${x.criador?' checked':''}> Esse sou eu (criador)</label></div>
   </div></div>`).join('')}</div>
   <h2 class="sec2">Críticas</h2>
   <div class="tools"><button class="btn red" data-a="cadd">+ Adicionar crítica</button><button class="btn dark" data-a="cpaste">Colar lista</button><a class="btn" href="/#criticos" target="_blank" rel="noopener">Ver no site</a></div>
@@ -324,7 +334,7 @@ function saveCr(){
   clearTimeout(crtimer);status('Salvando...');
   crtimer=setTimeout(async()=>{
     const body=crs.filter(r=>String(r.c||'').trim()&&String(r.f||'').trim()).map(r=>{const o={c:String(r.c).trim(),v:String(r.v||'').trim(),f:String(r.f).trim()};const n=String(r.n??'').trim().replace(',','.');if(n!==''&&Number.isFinite(+n))o.n=Math.max(0,Math.min(10,+n));if(String(r.t||'').trim())o.t=String(r.t).trim();if(/^https:\/\/\S+$/i.test(String(r.l||'').trim()))o.l=String(r.l).trim();return o});
-    const perfis=pfs.filter(x=>String(x.nome||'').trim()).map(x=>{const o={nome:String(x.nome).trim()};if(String(x.desc||'').trim())o.desc=String(x.desc).trim();if(/^https:\/\/\S+$/i.test(String(x.foto||'').trim()))o.foto=String(x.foto).trim();return o});
+    const perfis=pfs.filter(x=>String(x.nome||'').trim()).map(x=>{const o={id:x.id,nome:String(x.nome).trim()};if(String(x.desc||'').trim())o.desc=String(x.desc).trim();if(x.fv)o.fv=x.fv;const u=String(x.u||'').trim().replace(/^@/,'').toLowerCase();if(u)o.u=u;if(x.criador)o.criador=true;return o});
     store.set('jb-adm-cr',{perfis:pfs,criticas:crs});
     try{const d=await put('/api/criticos',{perfis,criticas:body});status(`Salvo (${d.perfis} ${d.perfis===1?'crítico':'críticos'}, ${d.total} ${d.total===1?'crítica':'críticas'}). No site, aparece em até 1 minuto.`);setTimeout(()=>status(''),3000)}
     catch(e){status(e.message||'Sem conexão. Tenta de novo.',true)}
@@ -333,9 +343,94 @@ function saveCr(){
 function parseCr(text){
   return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[|\t]\s*/);const o={c:p[0]||'',v:p[1]||'',f:p[2]||'',n:p[3]||'',t:p[4]||'',l:p[5]||''};if(/^https:\/\//i.test(o.t)&&!o.l){o.l=o.t;o.t=''}return o}).filter(o=>o.c&&o.f);
 }
+
+const novoPid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+async function adm(path,opt={}){
+  const o={method:opt.method||'GET',headers:{authorization:'Bearer '+key},cache:'no-store'};
+  if(opt.blob){o.body=opt.blob;o.headers['content-type']='image/jpeg'}
+  else if(opt.body!==undefined){o.body=JSON.stringify(opt.body);o.headers['content-type']='application/json'}
+  const r=await fetch(path,o);const d=await r.json().catch(()=>({}));
+  if(r.status===401)throw new Error('A chave do painel não confere. Abra pelo link certo.');
+  if(!r.ok)throw new Error(d.erro?d.erro.charAt(0).toUpperCase()+d.erro.slice(1)+'.':'Erro '+r.status);
+  return d;
+}
+async function recortarFoto(file,w,h){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não consegui abrir essa imagem.'));i.src=url});
+    const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
+    g.drawImage(img,(img.naturalWidth-sw)/2,Math.max(0,(img.naturalHeight-sh)*.3),sw,sh,0,0,w,h);
+    for(const q of [.88,.8,.7,.6]){const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<580000)return b}
+    throw new Error('Imagem grande demais.');
+  }finally{URL.revokeObjectURL(url)}
+}
+const dataBR=ms=>new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+
+/* ---------- contas do site ---------- */
+let contas=null,cq='',cqTimer=null;
+async function loadContas(){try{contas=await adm('/api/adm/contas?q='+encodeURIComponent(cq))}catch(e){status(e.message,true);contas={total:0,contas:[]}}drawContasAdm()}
+function drawContasAdm(){
+  if(tab!=='contas')return;
+  const l=contas?contas.contas:[];
+  $('#app').innerHTML=`<h1>Contas</h1>
+  <p class="intro">Todo mundo que criou conta no site. Aqui você verifica críticos (eles ganham o selo azul), tira foto, banner ou bio impróprios, gera uma senha nova pra quem esqueceu e exclui contas.</p>
+  <input class="fld" id="cq" type="search" placeholder="Buscar por usuário ou nome" value="${esc(cq)}" style="margin-top:12px">
+  <p class="cnt2">${contas?`${contas.total} ${contas.total===1?'conta':'contas'} no site${cq?` · ${l.length} na busca`:''}`:'Carregando...'}</p>
+  <div class="rows">${l.map(c=>`<div class="row ac" data-user="${esc(c.user)}">
+    <div class="acx">${c.foto?`<img class="aav" src="${esc(c.foto)}" alt="">`:`<span class="aav">${esc((c.nome||c.user).slice(0,1).toUpperCase())}</span>`}<div><b>${esc(c.nome)}</b>${c.crit?' <span class="tagv">Crítico</span>':''}<br><a href="/#u/${esc(c.user)}" target="_blank" rel="noopener">@${esc(c.user)}</a> · desde ${dataBR(c.desde)} · ${c.criticas} ${c.criticas===1?'crítica':'críticas'}${c.critd?`<br><i>${esc(c.critd)}</i>`:''}${c.bio?`<br><small>${esc(c.bio)}</small>`:''}</div></div>
+    ${c.banner?`<img class="abn" src="${esc(c.banner)}" alt="">`:''}
+    <div class="tools">${c.crit?'<button class="btn" data-ca="desverificar">Tirar selo</button><button class="btn" data-ca="verificar">Editar descrição</button>':'<button class="btn red" data-ca="verificar">Verificar como crítico</button>'}${c.foto?'<button class="btn" data-ca="tirarfoto">Tirar foto</button>':''}${c.banner?'<button class="btn" data-ca="tirarbanner">Tirar banner</button>':''}${c.bio?'<button class="btn" data-ca="tirarbio">Tirar bio</button>':''}<button class="btn" data-ca="novasenha">Senha nova</button><button class="btn" data-ca="excluir">Excluir</button></div>
+  </div>`).join('')||'<p class="intro">Nenhuma conta ainda.</p>'}</div>`;
+}
+async function acaoConta(user,acao){
+  const body={user,acao};
+  if(acao==='verificar'){const c=contas.contas.find(x=>x.user===user);const d=prompt('Descrição do crítico (aparece no perfil). Ex.: Crítico da Folha de S.Paulo',c&&c.critd||'');if(d===null)return;body.critd=d}
+  if(acao==='excluir'&&!confirm(`Excluir a conta @${user}? Apaga notas, críticas, previsões e favoritos dela. Não dá pra desfazer.`))return;
+  if(acao==='novasenha'&&!confirm(`Gerar uma senha nova pra @${user}? A senha antiga para de funcionar.`))return;
+  try{const r=await adm('/api/adm/conta',{method:'POST',body});
+    if(r.senha)prompt(`Senha nova de @${user}. Copie e mande pra pessoa (ela pode trocar depois na aba Conta):`,r.senha);
+    status('Feito.');setTimeout(()=>status(''),2000);loadContas();
+  }catch(e){status(e.message,true)}
+}
+
+/* ---------- críticas escritas pela comunidade ---------- */
+let comu=null;
+async function loadComu(){try{comu=await adm('/api/adm/criticas')}catch(e){status(e.message,true);comu={lista:[],fm:{}}}drawComuAdm()}
+function drawComuAdm(){
+  if(tab!=='comunidade')return;
+  const l=comu?comu.lista:[];
+  const tit=id=>{const f=F.find(x=>x.id===id);return f?f.t:((comu.fm||{})[id]||{}).t||id};
+  $('#app').innerHTML=`<h1>Comunidade</h1><p class="intro">As últimas críticas que a galera escreveu no site. Se alguma for imprópria, apague o texto (a nota da pessoa continua).</p>
+  <div class="rows">${l.map(r=>`<div class="row ac" data-user="${esc(r.user)}" data-f="${esc(r.f)}"><p><b>${esc(tit(r.f))}</b> · nota ${r.n} · <a href="/#u/${esc(r.user)}" target="_blank" rel="noopener">@${esc(r.user)}</a>${r.crit?' <span class="tagv">Crítico</span>':''} · ${dataBR(r.em)}</p><p style="white-space:pre-line;margin-top:4px">${esc(r.t)}</p><div class="tools"><button class="btn" data-ca="apagarcritica">Apagar texto</button></div></div>`).join('')||(comu?'<p class="intro">Ninguém escreveu crítica ainda.</p>':'<p class="intro">Carregando...</p>')}</div>`;
+}
+
+/* ---------- vencedores (contam os acertos do ranking) ---------- */
+let venc=null,vaw='cc';
+const VAWS=['cc','gg','oscar'];
+function poolAdm(a,key){
+  const of=OFICIAIS[a]&&OFICIAIS[a][key];if(Array.isArray(of)&&of.length)return of.map(r=>r[0]);
+  const pr=(pv[a]&&pv[a][key])||(PALPITES[a]&&PALPITES[a][key]);if(pr&&Array.isArray(pr.rows)&&pr.rows.length)return pr.rows.map(r=>r.n);
+  if(a==='oscar'&&Array.isArray(P[key]))return P[key].map(r=>r[0]);
+  const pp=PREVISTOS[a]&&PREVISTOS[a][key];if(Array.isArray(pp))return pp.map(r=>r[0]);
+  return null;
+}
+async function loadVenc(){try{const r=await fetch('/api/vencedores',{cache:'no-store'});venc=r.ok?await r.json():{}}catch(e){venc={}}drawVencAdm()}
+function drawVencAdm(){
+  if(tab!=='vencedores')return;
+  const a=AW.find(x=>x.id===vaw);
+  const cats=a?a.cats.filter(c=>poolAdm(vaw,c[1])):[];
+  const v=(venc&&venc[vaw])||{};
+  $('#app').innerHTML=`<h1>Vencedores</h1><p class="intro">Marque quem ganhou cada prêmio na noite da cerimônia. O ranking de acertos do site conta na hora. Salva sozinho.</p>
+  <div class="tools">${VAWS.map(k=>{const x=AW.find(y=>y.id===k);return x?`<button class="btn${k===vaw?' red':''}" data-vaw="${k}">${esc(x.nome)}</button>`:''}).join('')}</div>
+  <div class="rows">${cats.map(c=>`<label class="row vrow"><b>${esc(c[0])}</b><select class="fld" data-vk="${esc(c[1])}"><option value="">Ainda não saiu</option>${poolAdm(vaw,c[1]).map(n=>`<option${v[c[1]]===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}</div>`;
+}
+async function salvarVenc(){
+  try{await put('/api/vencedores',venc);status('Salvo. O ranking atualiza em até 1 minuto.');setTimeout(()=>status(''),2500)}catch(e){status(e.message,true)}
+}
 /* ---------- eventos ---------- */
 function lockScreen(){$('#app').innerHTML=`<h1>Painel</h1><div class="lock"><p>Pra editar, abra o painel pelo link que tem a chave. Ou cole a chave aqui:</p><input class="fld" id="k" autocomplete="off" placeholder="Chave do painel"><button class="btn red" id="kok">Entrar</button></div>`}
-function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else drawPalpites()}
+function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else if(tab==='contas'){drawContasAdm();loadContas()}else if(tab==='comunidade'){drawComuAdm();loadComu()}else if(tab==='vencedores'){drawVencAdm();loadVenc()}else drawPalpites()}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -344,11 +439,13 @@ document.addEventListener('click',async e=>{
   if(b.dataset.aw){awSel=b.dataset.aw;store.set('jb-adm-aw',awSel);showPaste=false;loadRows();drawPalpites();return}
   if(b.dataset.cat){catSel[awObj().id]=b.dataset.cat;showPaste=false;loadRows();drawPalpites();return}
   if(b.dataset.fase){const a=awObj();if(!pv[a.id])pv[a.id]={};pv[a.id].fase=b.dataset.fase;saveSoon();drawPalpites();return}
+  if(b.dataset.ca){const el=b.closest('[data-user]');if(!el)return;if(b.dataset.ca==='apagarcritica'){if(!confirm('Apagar o texto dessa crítica?'))return;try{await adm('/api/adm/conta',{method:'POST',body:{user:el.dataset.user,acao:'apagarcritica',f:el.dataset.f}});status('Apagada.');loadComu()}catch(err){status(err.message,true)}return}acaoConta(el.dataset.user,b.dataset.ca);return}
+  if(b.dataset.vaw){vaw=b.dataset.vaw;drawVencAdm();return}
   const a=b.dataset.a;
   if(a==='cadd'){crs.unshift({c:'',v:'',f:'',n:'',t:'',l:''});drawCriticosAdm();const el=document.querySelector('.crow [data-cf=c]');if(el)el.focus();return}
   if(a==='cpaste'){crPaste=!crPaste;drawCriticosAdm();if(crPaste)$('#cpt').focus();return}
   if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Nota | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
-  if(a==='padd'){pfs.push({nome:'',desc:'',foto:''});drawCriticosAdm();const els=document.querySelectorAll('.pfrow [data-pf=nome]');if(els.length)els[els.length-1].focus();return}
+  if(a==='padd'){pfs.push({id:novoPid(),nome:'',desc:''});drawCriticosAdm();const els=document.querySelectorAll('.pfrow [data-pf=nome]');if(els.length)els[els.length-1].focus();return}
   const pfEl=b.closest('.pfrow');
   if(pfEl){const k=+pfEl.dataset.pk;
     if(a==='pdel'){if(confirm('Apagar este crítico? As críticas dele continuam.')){pfs.splice(k,1);saveCr();drawCriticosAdm()}return}
@@ -383,9 +480,11 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='cq'){cq=e.target.value.trim();clearTimeout(cqTimer);cqTimer=setTimeout(loadContas,350);return}
   const carEl=e.target.closest&&e.target.closest('.car');
   if(carEl&&e.target.dataset.c!=null){const li=carEl.closest('li[data-n]');const n=li.dataset.n;const c=(carOf(n)||['','','']).slice();c[+e.target.dataset.c]=e.target.dataset.c==='2'?e.target.value:e.target.value.replace(/\D/g,'');const i=parseInt(c[0],10)||0,v=Math.min(i,parseInt(c[1],10)||0);carOv[n]=c[2]?[i,v,c[2]]:[i,v];saveCar();return}
   const pfI=e.target.closest&&e.target.closest('.pfrow');
+  if(pfI&&e.target.dataset.pf==='criador'){const k=+pfI.dataset.pk;pfs.forEach((x,i)=>{x.criador=i===k&&e.target.checked});saveCr();drawCriticosAdm();return}
   if(pfI&&e.target.dataset.pf){const k=+pfI.dataset.pk;if(pfs[k]){pfs[k][e.target.dataset.pf]=e.target.value;saveCr();if(e.target.dataset.pf==='foto'||e.target.dataset.pf==='nome'){const ph=pfI.querySelector('.ph');const x=pfs[k];const ini=String(x.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();ph.textContent=ini;if(/^https:\/\//i.test(x.foto||'')){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>im.remove();im.src=x.foto;ph.appendChild(im)}}}return}
   const crEl=e.target.closest&&e.target.closest('.crow');
   if(crEl&&e.target.dataset.cf){const k=+crEl.dataset.ck;if(crs[k]){crs[k][e.target.dataset.cf]=e.target.value;saveCr()}return}
@@ -394,7 +493,16 @@ document.addEventListener('input',e=>{
   rows[k][f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
   commit();
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.vk!==undefined){venc=venc||{};(venc[vaw]||(venc[vaw]={}));if(e.target.value)venc[vaw][e.target.dataset.vk]=e.target.value;else delete venc[vaw][e.target.dataset.vk];salvarVenc();return}
+  if(e.target.dataset&&e.target.dataset.pfup!==undefined&&e.target.files&&e.target.files[0]){
+    const row=e.target.closest('.pfrow');const k=+row.dataset.pk;const x=pfs[k];if(!x)return;
+    if(!x.id)x.id=novoPid();
+    status('Enviando a foto...');
+    try{const blob=await recortarFoto(e.target.files[0],600,750);const r=await adm('/api/criticos/foto?id='+x.id,{method:'PUT',blob});x.fv=r.fv;saveCr();drawCriticosAdm()}
+    catch(err){status(err.message,true)}
+    return;
+  }
   if(e.target.id==='falta'){soFalta=e.target.checked;drawFotos();return}
   const rowEl=e.target.closest&&e.target.closest('.row');
   if(rowEl&&e.target.dataset.f==='n'){const k=+rowEl.dataset.k,c=curCat();if(rows[k]&&!String(rows[k].s||'').trim()){rows[k].s=guessDetail(c[1],rows[k].n);if(rows[k].s){commit();drawPalpites()}}return}
@@ -412,7 +520,7 @@ async function start(){
   if(local&&local._t&&(!pv._t||local._t>pv._t))pv=local; /* se o servidor ainda não mostrou o último salvamento, vale o deste aparelho */
   try{const r=await fetch('/api/fotos',{cache:'no-store'});fotos=r.ok?await r.json():{}}catch(e){fotos={}}
   try{const r=await fetch('/api/carreira?fresco=1',{cache:'no-store'});carOv=r.ok?await r.json():{}}catch(e){carOv={}}
-  {const take=d=>{if(Array.isArray(d)){crs=d;pfs=[]}else{crs=d&&Array.isArray(d.criticas)?d.criticas:[];pfs=d&&Array.isArray(d.perfis)?d.perfis:[]}};
+  {const take=d=>{if(Array.isArray(d)){crs=d;pfs=[]}else{crs=d&&Array.isArray(d.criticas)?d.criticas:[];pfs=d&&Array.isArray(d.perfis)?d.perfis:[]}pfs.forEach(x=>{if(!x.id)x.id=novoPid()})};
   try{const r=await fetch('/api/criticos?fresco=1',{cache:'no-store'});if(!r.ok)throw 0;take(await r.json())}catch(e){take(store.get('jb-adm-cr',[]))}}
   $('#filmes').innerHTML=F.map(f=>`<option value="${esc(f.t)}">`).join('');
   loadRows();draw();
