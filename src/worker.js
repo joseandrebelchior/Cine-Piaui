@@ -496,13 +496,14 @@ export class Notas extends DurableObject {
       notas[r.filme] = r.nota;
       if (r.texto) criticas[r.filme] = r.texto;
     }
-    for (const r of this.todos('SELECT premio, cat, escolha, tipo FROM previsoes WHERE quem = ? ORDER BY em', 'c:' + c.id)) {
-      const x = ((previsoes[r.premio] ||= {})[r.cat] ||= { i: [], v: '' });
+    for (const r of this.todos('SELECT premio, cat, escolha, tipo, em FROM previsoes WHERE quem = ? ORDER BY em', 'c:' + c.id)) {
+      const x = ((previsoes[r.premio] ||= {})[r.cat] ||= { i: [], v: '', e: 0 });
       x.i.push(r.escolha);
       if (r.tipo === 'v') x.v = r.escolha;
+      if (r.em > x.e) x.e = r.em;
     }
     const favoritos = {};
-    for (const r of this.todos('SELECT cat, escolha, ref FROM favoritos WHERE quem = ?', 'c:' + c.id)) favoritos[r.cat] = r.ref ? { t: r.escolha, r: r.ref } : { t: r.escolha };
+    for (const r of this.todos('SELECT cat, escolha, ref, em FROM favoritos WHERE quem = ?', 'c:' + c.id)) favoritos[r.cat] = r.ref ? { t: r.escolha, r: r.ref, e: r.em } : { t: r.escolha, e: r.em };
     let favs = [];
     try { favs = JSON.parse(c.favs || '[]'); } catch {}
     return { user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm([...Object.keys(notas), ...Object.values(favoritos).map((x) => x.r || '')]) };

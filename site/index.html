@@ -701,6 +701,29 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 
 .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)!important}
 
+/* previsões e favoritos no perfil: cartazes com borda creme e o nome embaixo */
+.czp{background:var(--ink);color:#fff;border-radius:10px;padding:18px 16px 6px;margin-top:30px}
+.czt{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(26px,4vw,34px);text-transform:uppercase;margin-bottom:4px}
+.cza+.cza{margin-top:10px;border-top:1px solid rgba(244,232,208,.18);padding-top:14px}
+.czaw{display:inline-block;font:700 12px/1 'Roboto Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;background:var(--red);color:#fff;padding:6px 9px;border-radius:3px;margin-top:6px}
+.czb{padding:10px 0 18px}
+.czh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.czh h3{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(22px,3.2vw,28px);line-height:1.1}
+.czh span{font-size:15px;color:#b3a89c;white-space:nowrap}
+.czg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+@media(min-width:600px){.czg{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 12px}}
+.cz{min-width:0}
+.czi{display:block;position:relative}
+.cz .pos{border-radius:12px;box-shadow:0 0 0 2px #ecd59b;background:#2b211c}
+.cz .pos.ini{display:flex;align-items:center;justify-content:center}
+.cz .pos.ini b{font:700 32px Oswald,sans-serif;color:#ecd59b}
+
+.cz.ven .pos{box-shadow:0 0 0 3px #f2c14e,0 0 18px rgba(242,193,78,.35)}
+.zb{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;font:700 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#f2c14e;color:var(--ink);padding:5px 8px;border-radius:10px;font-style:normal}
+.zb.ok{background:#46c25a;color:#fff}.zb.no{background:var(--red);color:#fff}
+.cz b{display:block;font-weight:700;font-size:15px;line-height:1.2;margin-top:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cz small{display:block;font-size:13px;color:#b3a89c;line-height:1.25;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -1377,7 +1400,6 @@ function drawConta(){
     <ul class="why"><li>Suas notas, críticas, previsões e favoritos salvos em qualquer aparelho</li><li>Um perfil com foto e banner pra mandar pros amigos</li><li>Lugar no ranking de acertos e de críticas</li></ul>`;
     return;
   }
-  const favs=(EU.favs||[]).slice(0,4);
   el.innerHTML=`<div class="ced"><div class="cbn">${EU.banner?`<img src="${esc(EU.banner)}" alt="">`:'<span class="cbv">Seu banner</span>'}<div class="cbt"><label class="btn3">Trocar banner<input type="file" accept="image/*" data-up="banner" hidden></label>${EU.banner?'<button class="btn3" data-rmimg="banner">Tirar</button>':''}</div></div>
     <div class="cav">${avatar(EU,104)}<div class="cbt"><label class="btn3">Trocar foto<input type="file" accept="image/*" data-up="foto" hidden></label>${EU.foto?'<button class="btn3" data-rmimg="foto">Tirar</button>':''}</div></div></div>
   <p class="who2"><b>@${esc(EU.user)}</b>${EU.crit?selo(EU):''}</p>
@@ -1386,8 +1408,6 @@ function drawConta(){
     <label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Conta um pouco de você e do cinema que você gosta">${esc(EU.bio)}</textarea></label>
     <button class="btn2 big" type="submit">Salvar</button>
   </form>
-  <h2 class="sh2">Filmes favoritos</h2><p class="hint">Os 4 filmes que aparecem no topo do seu perfil.</p>
-  <div class="f4">${[0,1,2,3].map(i=>{const x=favs[i];return x?`<button type="button" class="f4b" data-fav4="${i}">${poster(x.img,x.t)}<span>${esc(x.t)}</span></button>`:`<button type="button" class="f4b vazio" data-fav4="${i}"><span class="mais">+</span><span>Escolher</span></button>`}).join('')}</div>
   <p class="links"><a class="btn2" href="#u/${esc(EU.user)}">Ver meu perfil</a><button class="btn2 ghost" data-sair>Sair</button></p>
   <details class="dt"><summary>Trocar senha</summary><form id="fsenha" class="frm"><label>Senha atual<input name="atual" type="password" autocomplete="current-password" required></label><label>Senha nova<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn2" type="submit">Trocar senha</button></form></details>
   <details class="dt"><summary>Excluir conta</summary><form id="fexcluir" class="frm"><p class="hint">Apaga sua conta, suas notas, críticas, previsões e favoritos. Não dá pra desfazer.</p><label>Sua senha<input name="senha" type="password" autocomplete="current-password" required></label><button class="btn2 danger" type="submit">Excluir minha conta</button></form></details>`;
@@ -1404,12 +1424,6 @@ async function recortar(file,w,h){
     throw new Error('Essa imagem ficou grande demais. Tenta outra.');
   }finally{URL.revokeObjectURL(url)}
 }
-async function salvarFav4(i,x){
-  const favs=(EU.favs||[]).slice(0,4);
-  if(x)favs[i]={id:x.id,t:x.t,img:x.img||''};else favs.splice(i,1);
-  try{const d=await api('/api/conta',{method:'PATCH',body:{favs:favs.filter(Boolean)}});setEu(d.conta);toast('Favoritos salvos.')}catch(err){toast(err.message)}
-}
-
 /* ---------- Perfil público (estilo diário de filmes) ---------- */
 let PERFIL=null,perfilU='';
 async function loadPerfil(u){
@@ -1419,18 +1433,34 @@ async function loadPerfil(u){
   drawPerfil();
 }
 const acertosDe=prv=>{let n=0,t=0;for(const[a,cats]of Object.entries(prv||{}))for(const[k,x]of Object.entries(cats||{})){const w=VENC[a]&&VENC[a][k];if(w&&x.v){t++;if(x.v===w)n++}}return[n,t]};
+const dataCurta=ms=>{try{return new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}catch(e){return ''}};
+const cartaz=(key,n,s,ref)=>{
+  if(ref){const x=fInfo(ref);if(x)return poster(x.img,x.t)}
+  const r={n,s};
+  if(PEOPLE.has(key)&&!imgOf(key,r)&&!s)return `<span class="pos ini"><b>${esc(inic(n))}</b></span>`;
+  return poster(imgOf(key,r),filmOf(key,r));
+};
+const czCard=(key,n,s,extra,ref,cls='')=>`<li class="cz${cls}"><span class="czi">${cartaz(key,n,s,ref)}${extra||''}</span><b>${esc(n)}</b>${s?`<small>${esc(s)}</small>`:''}</li>`;
 const secLb=(t,h,cls='')=>`<section class="ps2 ${cls}"><h2>${t}</h2>${h}</section>`;
 function drawPerfil(){
   const el=$('#pfl');if(!el)return;
   if(!PERFIL){el.innerHTML='<div class="in"><p class="mut pvz">Carregando...</p></div>';return}
   if(PERFIL.erro){el.innerHTML=`<div class="in"><p class="pvz">${esc(PERFIL.erro)}</p></div>`;return}
-  const p=PERFIL,notas=p.notas||[],crits=notas.filter(x=>x.t),favs=p.favs||[],fav=p.favoritos||{},[ac,act]=acertosDe(p.previsoes);
+  const p=PERFIL,notas=p.notas||[],crits=notas.filter(x=>x.t),fav=p.favoritos||{},[ac,act]=acertosDe(p.previsoes);
   const meu=EU&&EU.user===p.user;
   const prevHtml=Object.entries(p.previsoes||{}).filter(([a])=>AWm[a]).map(([a,cats])=>{
-    const l=AWm[a].cats.filter(c=>cats[c[1]]&&cats[c[1]].v).map(c=>{const v=cats[c[1]].v,w=VENC[a]&&VENC[a][c[1]];return `<li${w?(w===v?' class="ok"':' class="no"'):''}><span>${esc(c[0])}</span><b>${esc(v)}</b>${w?(w===v?'<i>Acertou</i>':'<i>Errou</i>'):''}</li>`}).join('');
-    return l?`<div class="pvc"><h3>${esc(AWm[a].nome)}</h3><ul>${l}</ul></div>`:'';
+    const blocos=AWm[a].cats.filter(c=>cats[c[1]]&&(cats[c[1]].v||(cats[c[1]].i||[]).length)).map(c=>{
+      const x=cats[c[1]],pl=pool(a,c[1]),w=VENC[a]&&VENC[a][c[1]];
+      const base=pl&&pl.of?pl.l.map(o=>o.n):(x.i||[]);
+      const nomes=[...(x.v?[x.v]:[]),...base.filter(n=>n!==x.v)];
+      const cards=nomes.map(n=>{const o=pl&&pl.l.find(r=>r.n===n),ven=n===x.v;const tag=ven?`<i class="zb${w?(w===n?' ok':' no'):''}">${w?(w===n?'Acertou':'Errou'):'★ Vence'}</i>`:'';return czCard(c[1],n,o?o.s:'',tag,'',ven?' ven':'')}).join('');
+      return `<div class="czb"><div class="czh"><h3>${esc(c[0])}</h3>${x.e?`<span>${dataCurta(x.e)}</span>`:''}</div><ul class="czg">${cards}</ul></div>`;
+    }).join('');
+    return blocos?`<div class="cza"><p class="czaw">${esc(AWm[a].nome)}</p>${blocos}</div>`:'';
   }).join('');
-  const favHtml=FAVCATS.filter(c=>fav[c[0]]).map(c=>{const x=fav[c[0]];return `<li><small>${esc(c[1])}</small><b>${esc(x.t)}</b></li>`}).join('');
+  const favL=FAVCATS.filter(c=>fav[c[0]]);
+  const favE=Math.max(0,...favL.map(c=>fav[c[0]].e||0));
+  const favHtml=favL.length?`<div class="czb"><div class="czh"><h3>Favoritos de 2026</h3>${favE?`<span>${dataCurta(favE)}</span>`:''}</div><ul class="czg">${favL.map(c=>{const x=fav[c[0]];const pp=c[2]==='p'?pessoasDe(c[0]).find(y=>norm(y.t)===norm(x.t)):null;return `<li class="cz"><span class="czi">${cartaz(c[0],x.t,pp?pp.s:'',x.r||'')}</span><b>${esc(x.t)}</b><small>${esc(c[1])}</small></li>`}).join('')}</ul></div>`:'';
   const fr=`<span class="fr pfr"><span class="in">${esc(inic(p.nome||p.user))}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}</span></span>`;
   el.innerHTML=`<div class="in pv0">
     <div class="pbn${p.banner?'':' semb'}">${p.banner?`<img src="${esc(p.banner)}" alt="">`:'<svg aria-hidden="true"><use href="#piaui"/></svg>'}</div>
@@ -1440,12 +1470,11 @@ function drawPerfil(){
         <p class="pac"><button class="btn2" data-shareperfil>Compartilhar perfil</button>${meu?'<a class="btn2 ghost" href="#conta">Editar perfil</a>':''}</p></div>
     </header>
     <ul class="tks"><li><b>${notas.length}</b><span>${notas.length===1?'Filme visto':'Filmes vistos'}</span></li><li><b>${crits.length}</b><span>${crits.length===1?'Crítica':'Críticas'}</span></li><li><b>${ac}</b><span>${ac===1?'Acerto':'Acertos'}${act?` de ${act}`:''}</span></li></ul>
-    ${favs.length?secLb('Os 4 da vida',`<div class="strip"><div class="sf">${favs.map(x=>`<button class="sp" data-log="${esc(x.id)}" aria-label="${esc(x.t)}">${poster(x.img,x.t)}</button>`).join('')}</div></div>`):''}
     ${crits.length?secLb('Críticas',`<ul class="pcl">${crits.slice(0,12).map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp sm" data-log="${esc(r.f)}" aria-label="${esc(x.t)}">${poster(x.img,x.t)}</button><div><h3>${esc(x.t)}</h3><p class="pcm">${badge(r.n)}<span>${dataBR(r.em)}</span></p><p class="pct">${esc(r.t)}</p></div></li>`}).join('')}</ul>`):''}
-    ${favHtml?secLb('Favoritos de 2026',`<ul class="pfv">${favHtml}</ul>`,'red'):''}
-    ${prevHtml?secLb('Previsões',`<div class="pvs">${prevHtml}</div>`):''}
+    ${favHtml?`<section class="czp">${favHtml}</section>`:''}
+    ${prevHtml?`<section class="czp"><h2 class="czt">Previsões</h2>${prevHtml}</section>`:''}
     ${notas.length?secLb('Notas',`<ul class="png">${notas.map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp" data-log="${esc(r.f)}" aria-label="${esc(x.t)}, nota ${r.n}">${poster(x.img,x.t)}<span class="nt sm ${tier(r.n)}">${r.n}</span></button></li>`}).join('')}</ul>`):''}
-    ${!notas.length&&!favs.length&&!favHtml&&!prevHtml?`<p class="pvz">${meu?'Seu perfil ainda está vazio. <a href="#notas">Dê nota pra um filme</a> ou <a href="#previsoes">faça suas previsões</a>.':'Ainda não registrou nenhum filme.'}</p>`:''}
+    ${!notas.length&&!favHtml&&!prevHtml?`<p class="pvz">${meu?'Seu perfil ainda está vazio. <a href="#notas">Dê nota pra um filme</a> ou <a href="#previsoes">faça suas previsões</a>.':'Ainda não registrou nenhum filme.'}</p>`:''}
   </div>`;
   hydrate();
 }
@@ -1547,7 +1576,6 @@ document.addEventListener('click',async e=>{
   else if(d.cmodo){contaModo=d.cmodo;drawConta()}
   else if(d.sair!==undefined){try{await api('/api/conta/sair',{method:'POST',body:{}})}catch(err){}EU=null;setEu(null);toast('Você saiu da conta.')}
   else if(d.rmimg){try{const r=await api('/api/conta/'+d.rmimg,{method:'DELETE'});setEu(r.conta)}catch(err){toast(err.message)}}
-  else if(d.fav4!==undefined){const i=+d.fav4;openPicker({titulo:'Filme favorito',modo:'filme',atual:(EU.favs||[])[i],itens:todosFilmes,pick:x=>{if(!x.id){toast('Escolha um filme da lista.');return}closeDlg2();salvarFav4(i,x)},tirar:()=>{closeDlg2();salvarFav4(i,null)}})}
   else if(d.shareperfil!==undefined&&PERFIL){const url=location.origin+'/#u/'+PERFIL.user;try{if(navigator.share)await navigator.share({title:PERFIL.nome+' no Cine Piauí',url});else{await navigator.clipboard.writeText(url);toast('Link do perfil copiado.')}}catch(err){}}
 });
 document.addEventListener('input',e=>{
