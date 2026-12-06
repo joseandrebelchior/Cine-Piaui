@@ -442,7 +442,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .btn2.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .btn2.ghost:hover{background:var(--ink);color:var(--pa)}
 .btn2.danger{background:#7a0d1d}
-.btn2.big{width:100%;min-height:50px;font-size:16px}
+.btn2.wide{width:100%;min-height:50px;font-size:16px}
 .btn3{text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;font:700 13px/1 'Roboto Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .btn3:hover{background:#000}
 .mut{color:var(--mut)}
@@ -497,8 +497,8 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .pc:hover .pos{box-shadow:0 0 0 3px var(--red)}
 .pc .me{position:absolute;top:6px;right:6px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:var(--red);color:#fff;font:700 16px/30px Oswald,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pc .tt{display:block;font-family:Oswald,sans-serif;font-weight:500;font-size:16px;line-height:1.15;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pc .st{display:block;font-size:13px;color:var(--mut);margin-top:2px}
-.pc .st b{color:var(--ink)}
+.pc .nst{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.pc .nst b{color:var(--ink)}
 .mais2{display:block;margin:6px auto 56px}
 
 /* abas com barra fixa embaixo */
@@ -518,18 +518,18 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .cnt3{font-family:Oswald,sans-serif;font-weight:600;font-size:18px;color:var(--red)}
 .cnt3.full{color:#2f6b3a}
 .qq{font-size:14px;color:var(--mut)}
-.hit{margin-top:6px;font-weight:700;color:var(--red)}
-.hit.ok{color:#2f6b3a}
+.phit{margin-top:6px;font-weight:700;color:var(--red)}
+.phit.ok{color:#2f6b3a}
 .pol{margin-top:6px}
 .po{display:grid;grid-template-columns:minmax(0,1fr) 52px;grid-template-areas:"b s" "p s";column-gap:6px;border-bottom:1px solid var(--ln);padding:4px 0 8px}
 @media(min-width:760px){.po{grid-template-columns:minmax(0,1fr) minmax(170px,240px) 52px;grid-template-areas:"b p s";align-items:center}}
 .pob{grid-area:b;all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 2px;cursor:pointer;border-radius:4px}
 .pob:disabled{cursor:default}
-.pob:not(:disabled):hover .ck{border-color:var(--red)}
+.pob:not(:disabled):hover .pck{border-color:var(--red)}
 .pob:focus-visible{outline:3px solid var(--red)}
-.ck{width:26px;height:26px;flex:none;border:2px solid var(--ln);border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:var(--pa)}
-.pob:disabled .ck{display:none}
-.po.in .ck{background:var(--red);border-color:var(--red)}
+.pck{width:26px;height:26px;flex:none;border:2px solid var(--ln);border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:var(--pa)}
+.pob:disabled .pck{display:none}
+.po.sel .pck{background:var(--red);border-color:var(--red)}
 .po .nm b{display:block;font-weight:700;font-size:17px;line-height:1.2}
 .po .nm small{display:block;font-size:14px;color:var(--mut);line-height:1.25}
 .vt{display:inline-block;margin-top:3px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#2f6b3a;color:#fff;padding:2px 6px;border-radius:3px}
@@ -589,16 +589,16 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 
 /* Conta */
 .cta{max-width:560px;padding:12px 0 56px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:12px}
-.seg button{border:0;min-height:46px;background:var(--pa);font:700 16px 'Roboto Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cseg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:12px}
+.cseg button{border:0;min-height:46px;background:var(--pa);font:700 16px 'Roboto Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.cseg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .frm{display:grid;gap:14px;margin-top:18px}
 .frm label{display:grid;gap:6px;font-weight:700;font-size:16px}
 .frm input,.frm textarea{width:100%;min-height:48px;border:1px solid var(--ln);border-radius:6px;padding:10px 12px;font:400 17px 'Roboto Condensed',sans-serif;background:#fff;color:var(--ink)}
 .frm input:focus,.frm textarea:focus{outline:3px solid var(--red);outline-offset:0;border-color:transparent}
-.why{margin-top:24px;padding:16px 18px;background:var(--pa);border:1px solid var(--ln);border-radius:8px;display:grid;gap:8px;font-size:16px}
-.why li{padding-left:22px;position:relative}
-.why li::before{content:'★';position:absolute;left:0;color:var(--red)}
+.cwhy{margin-top:24px;padding:16px 18px;background:var(--pa);border:1px solid var(--ln);border-radius:8px;display:grid;gap:8px;font-size:16px}
+.cwhy li{padding-left:22px;position:relative}
+.cwhy li::before{content:'★';position:absolute;left:0;color:var(--red)}
 .ced{position:relative;margin-top:14px}
 .cbn{position:relative;aspect-ratio:3/1;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--red),var(--ink))}
 .cbn img{width:100%;height:100%;object-fit:cover}
@@ -711,15 +711,15 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 .czh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 .czh h3{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(22px,3.2vw,28px);line-height:1.1}
 .czh span{font-size:15px;color:#b3a89c;white-space:nowrap}
-.czg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
-@media(min-width:600px){.czg{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 12px}}
+.czg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 7px}
+@media(min-width:600px){.czg{gap:18px 12px}}
 .cz{min-width:0}
 .czi{display:block;position:relative}
-.cz .pos{border-radius:12px;box-shadow:0 0 0 2px #ecd59b;background:#2b211c}
+.cz .pos{border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.3);background:#2b211c}
 .cz .pos.ini{display:flex;align-items:center;justify-content:center}
 .cz .pos.ini b{font:700 32px Oswald,sans-serif;color:#ecd59b}
 
-.cz.ven .pos{box-shadow:0 0 0 3px #f2c14e,0 0 18px rgba(242,193,78,.35)}
+.cz.ven .pos{box-shadow:0 0 0 2px #d9a21b}
 .zb{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;font:700 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#f2c14e;color:var(--ink);padding:5px 8px;border-radius:10px;font-style:normal}
 .zb.ok{background:#46c25a;color:#fff}.zb.no{background:var(--red);color:#fff}
 .cz b{display:block;font-weight:700;font-size:15px;line-height:1.2;margin-top:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -750,6 +750,34 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
 .btn3{position:relative}
+
+.pkadd{width:100%;margin-top:10px;justify-content:flex-start;text-transform:none;font-size:16px;letter-spacing:0}
+.pkhint{margin-top:8px}
+.pki-a{width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--cr);display:flex;align-items:center;justify-content:center;font:600 17px Oswald,sans-serif}
+.pkt{flex:1;min-width:0}
+.pkp{flex:none;font:700 16px Oswald,sans-serif;color:var(--red);padding-left:6px}
+.fcb .pos{width:52px;flex:none}
+.fpv{font-size:13px;color:var(--mut);margin-top:4px}
+.ptop{margin-top:6px;font-size:15px;line-height:1.45;background:var(--tag);border-radius:6px;padding:8px 10px}
+.ptop span{display:block;font:500 11px Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ptop b{color:var(--ink)}
+
+/* Favoritos: cédula de 10/5 com o vencedor de borda dourada */
+.fvs{border-top:3px solid var(--ink);margin-top:24px;padding-top:12px}
+.fvs .czh h3{text-transform:uppercase}
+.fvs .czh span{color:var(--mut)}
+.fvs .czh span.falta{color:var(--red);font-weight:700}
+.czbt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:12px}
+.czbt:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.cz.vz .pos.czv{background:transparent;box-shadow:none;border:2px dashed var(--ln);display:flex;align-items:center;justify-content:center}
+.cz.vz .pos.czv span{font:600 30px Oswald,sans-serif;color:var(--red)}
+.cz.vz:hover .pos.czv{border-color:var(--red)}
+.fvs .cz small{color:var(--mut)}
+.fvs .zb,.czp .zb{font-size:10px;padding:4px 6px}
+.fvl2{padding-bottom:20px}
+.acs{display:grid;gap:10px;margin-top:6px}
+.vrf{display:inline-block;margin-top:4px;font:700 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#1f6fd1;color:#fff;padding:4px 7px;border-radius:10px}
+@media(max-width:599px){.cz b{font-size:12px;margin-top:10px}.cz small{font-size:11px}.czh h3{font-size:20px}}
 
 </style>
 </head>
@@ -831,8 +859,8 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
   <div class="sbar" id="psbar"></div>
 </div></section>
 <section id="v-favoritos" class="view"><div class="in">
-  <header class="ph1"><h1>Favoritos de 2026</h1><p class="intro">Não é aposta, é gosto: escolha o seu favorito do ano em cada categoria e compartilhe. Embaixo de cada uma aparecem os favoritos do público.</p></header>
-  <ul class="fvl" id="fvl"></ul>
+  <header class="ph1"><h1>Favoritos de 2026</h1><p class="intro">Não é aposta, é gosto: monte o seu Oscar do ano. São 10 em Melhor Filme e 5 nas outras categorias, e você escolhe o vencedor de cada uma. Embaixo, a % de indicação e de vitória segundo o público.</p></header>
+  <div class="fvl2" id="fvl"></div>
   <div class="sbar" id="fvbar"></div>
 </div></section>
 <section id="v-ranking" class="view"><div class="in">
@@ -1041,7 +1069,7 @@ function drawCal(){
 const plural=(n,s,p)=>n===1?`1 ${s}`:`${n} ${p}`;
 
 /* ---------- críticos: notas e trechos que eu insiro no painel ---------- */
-let CR=[],PF=[],crOk=false,NT={},crf='todos',crc='',nf='todos';
+let CR=[],PF=[],CRV=null,crOk=false,NT={},crf='todos',crc='',nf='todos';
 const MEUS=store.get('jb-notas',{});
 let UID=store.get('jb-uid','');
 if(!UID){UID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);store.set('jb-uid',UID)}
@@ -1052,22 +1080,28 @@ const crPerfil=n=>PF.find(p=>nkey(p.nome)===nkey(n));
 const pfFoto=p=>p&&p.id&&p.fv?`/api/img?k=${encodeURIComponent('p:'+p.id)}&v=${p.fv}`:'';
 const crFoto=n=>pfFoto(crPerfil(n));
 const inic=n=>String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+function crTodas(){
+  if(!CRV||!CRV.criticas||!CRV.criticas.length)return CR;
+  const nomeDe={};for(const c of CRV.contas||[]){const p=PF.find(x=>x.u===c.user);nomeDe[c.user]={nome:p?p.nome:c.nome,v:c.critd||'Cine Piauí'}}
+  return CR.concat(CRV.criticas.filter(r=>nomeDe[r.user]).map(r=>{const fi=fInfo(r.f);return {c:nomeDe[r.user].nome,v:nomeDe[r.user].v,f:fi?fi.t:r.f,fid:r.f,n:Math.round(r.n)/2,t:r.t,u:r.user}}));
+}
 const crKey=r=>{const f=findFilm(r.f);return f?f.id:'x-'+norm(r.f).replace(/ /g,'-')};
 function crGroups(){
   const g=new Map();
-  for(const r of CR){if(crc&&nkey(r.c)!==crc)continue;const k=crKey(r);if(!g.has(k)){const f=findFilm(r.f);g.set(k,{k,f,t:f?f.t:r.f,o:f?f.o:'',rs:[]})}g.get(k).rs.push(r)}
+  for(const r of crTodas()){if(crc&&nkey(r.c)!==crc)continue;const f=findFilm(r.f);const k=!f&&r.fid?r.fid:crKey(r);if(!g.has(k)){const fi=r.fid?fInfo(r.fid):null;g.set(k,{k,f,t:f?f.t:r.f,o:f?f.o:(fi&&fi.o)||'',img:fi?fi.img:'',rs:[]})}g.get(k).rs.push(r)}
   return [...g.values()].map(x=>{const ns=x.rs.filter(r=>r.n!=null).map(r=>r.n);x.m=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;x.c=ns.length;return x});
 }
 function crPessoas(){
   const m=new Map();
   for(const p of PF)m.set(nkey(p.nome),{k:nkey(p.nome),nome:p.nome,desc:p.desc||'',foto:pfFoto(p),u:p.u||'',cri:!!p.criador,n:0,vs:new Set()});
-  for(const r of CR){const k=nkey(r.c);if(!m.has(k))m.set(k,{k,nome:r.c,desc:'',foto:'',n:0,vs:new Set()});const x=m.get(k);x.n++;if(r.v)x.vs.add(r.v)}
+  for(const c of (CRV&&CRV.contas)||[]){const p=PF.find(x=>x.u===c.user);if(p){const e=m.get(nkey(p.nome));if(e){if(!e.foto)e.foto=c.foto||'';e.ver=1}continue}const k=nkey(c.nome);if(!m.has(k))m.set(k,{k,nome:c.nome,desc:c.critd||'',foto:c.foto||'',u:c.user,ver:1,n:0,vs:new Set()})}
+  for(const r of crTodas()){const k=nkey(r.c);if(!m.has(k))m.set(k,{k,nome:r.c,desc:'',foto:'',n:0,vs:new Set()});const x=m.get(k);x.n++;if(r.v)x.vs.add(r.v)}
   const out=[...m.values()];
   const fixos=PF.length;
   return out.map((x,i)=>({...x,i,desc:x.desc||[...x.vs].join(', ')})).sort((a,b)=>(a.i<fixos||b.i<fixos)?a.i-b.i:b.n-a.n);
 }
 function pfCard(x){
-  return `<button class="pf" data-crc="${esc(x.k)}" aria-pressed="${x.k===crc}"><span class="fr"><span class="fi">${esc(inic(x.nome))}${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>${x.n?`<span class="q" aria-hidden="true">${x.n}</span>`:''}</span><span><span class="nm">${esc(x.nome)}</span>${x.desc?`<span class="ds">${esc(x.desc)}</span>`:''}<span class="ct">${x.n?plural(x.n,'crítica','críticas'):'Críticas em breve'}${x.k===crc?' · mostrando':''}</span></span></button>`;
+  return `<button class="pf" data-crc="${esc(x.k)}" aria-pressed="${x.k===crc}"><span class="fr"><span class="fi">${esc(inic(x.nome))}${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>${x.n?`<span class="q" aria-hidden="true">${x.n}</span>`:''}</span><span><span class="nm">${esc(x.nome)}</span>${x.ver?'<span class="vrf">✓ Crítico verificado</span>':''}${x.desc?`<span class="ds">${esc(x.desc)}</span>`:''}<span class="ct">${x.n?plural(x.n,'crítica','críticas'):'Críticas em breve'}${x.k===crc?' · mostrando':''}</span></span></button>`;
 }
 const crAvg=id=>{const sv=crc;crc='';const g=crGroups().find(x=>x.k===id);crc=sv;return g&&g.c?[g.m,g.c]:null};
 const badge=(n,big)=>`<span class="nt${big?'':' sm'} ${tier(n)}">${n==null?'–':dec(n)}</span>`;
@@ -1088,7 +1122,7 @@ function drawCriticos(){
   const nb=document.querySelector('.pfs');if(nb&&sx)nb.scrollLeft=sx;
   if(!gs.length){$('#crl').innerHTML=sel+`<p class="empty2">${crc?'Esse crítico ainda não tem crítica publicada aqui.':'Ainda não publiquei nenhuma crítica aqui. Logo, logo as primeiras aparecem.'}</p>`;return}
   const list=crf==='todos'?gs:gs.filter(g=>g.k===crf);
-  $('#crl').innerHTML=sel+list.map(g=>{const pub=g.f&&NT[g.f.id];return `<article class="crf"><div class="hdr">${poster(g.f?g.f.img:'',g.t)}<div><h2>${esc(g.t)}</h2>${g.o&&norm(g.o)!==norm(g.t)?`<p class="o">${esc(g.o)}</p>`:''}<div class="avs"><span class="av">${avE(g.m)}<span><b>Crítica</b>${plural(g.rs.length,'crítica','críticas')}</span></span>${g.f?`<span class="av">${avE(pub?pub[0]/2:null)}<span><b>Público</b>${pub?plural(pub[1],'nota','notas'):'<a href="#notas">Dê a sua nota</a>'}</span></span>`:''}</div></div></div><div class="cri">${g.rs.slice().sort((a,b)=>(b.n??-1)-(a.n??-1)).map(r=>`<div class="cr">${r.n==null?'<span class="crs"><b>–</b></span>':`<span class="crs"><b>${dec1(r.n)}</b>${estr(r.n)}</span>`}<div><p class="cn">${crFoto(r.c)?`<img src="${esc(crFoto(r.c))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(r.c)}</p>${r.v?`<p class="vc">${esc(r.v)}</p>`:''}${r.t?`<q>${esc(r.t)}</q>`:''}${r.l?`<a class="lk" href="${esc(r.l)}" target="_blank" rel="noopener">Ler a crítica completa →</a>`:''}</div></div>`).join('')}</div></article>`}).join('');
+  $('#crl').innerHTML=sel+list.map(g=>{const pub=g.f&&NT[g.f.id];return `<article class="crf"><div class="hdr">${poster(g.f?g.f.img:(g.img||''),g.t)}<div><h2>${esc(g.t)}</h2>${g.o&&norm(g.o)!==norm(g.t)?`<p class="o">${esc(g.o)}</p>`:''}<div class="avs"><span class="av">${avE(g.m)}<span><b>Crítica</b>${plural(g.rs.length,'crítica','críticas')}</span></span>${g.f?`<span class="av">${avE(pub?pub[0]/2:null)}<span><b>Público</b>${pub?plural(pub[1],'nota','notas'):'<a href="#notas">Dê a sua nota</a>'}</span></span>`:''}</div></div></div><div class="cri">${g.rs.slice().sort((a,b)=>(b.n??-1)-(a.n??-1)).map(r=>`<div class="cr">${r.n==null?'<span class="crs"><b>–</b></span>':`<span class="crs"><b>${dec1(r.n)}</b>${estr(r.n)}</span>`}<div><p class="cn">${crFoto(r.c)?`<img src="${esc(crFoto(r.c))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(r.c)}</p>${r.v?`<p class="vc">${esc(r.v)}</p>`:''}${r.t?`<q>${esc(r.t)}</q>`:''}${r.l?`<a class="lk" href="${esc(r.l)}" target="_blank" rel="noopener">Ler a crítica completa →</a>`:''}${r.u?`<a class="lk" href="#u/${esc(r.u)}">Ver no perfil →</a>`:''}</div></div>`).join('')}</div></article>`}).join('');
   hydrate();
 }
 
@@ -1121,16 +1155,43 @@ const selo=c=>`<span class="selo" title="${esc(c.critd||'Crítico verificado')}"
 
 /* ---------- filmes: os da temporada (F) + os populares do ano no TMDB ---------- */
 const FM={};
-let ANO=[],anoOk=false;
+let ANO=[],ANOALL=[],anoOk=false;
 const FKEYS=new Set(F.flatMap(f=>[norm(f.t),norm(f.o)]).filter(Boolean));
 const fInfo=id=>{const f=F.find(x=>x.id===id);if(f)return{id,t:f.t,o:f.o||'',y:'',img:f.img||'',d:f.d||'',f:1};const m=FM[id];return m?{id,t:m.t,o:m.o||'',y:m.y||'',img:m.img||''}:null};
 const guardaFM=l=>{for(const m of l||[])if(m&&m.id&&!FM[m.id])FM[m.id]={t:m.t,o:m.o,y:m.y,img:m.img}};
-const loadAno=()=>fetch('/api/filmes-ano').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){guardaFM(d);ANO=d.filter(m=>!FKEYS.has(norm(m.t))&&!FKEYS.has(norm(m.o)))}anoOk=true;drawNotas()}).catch(()=>{anoOk=true;drawNotas()});
+const loadAno=()=>fetch('/api/filmes-ano').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){guardaFM(d);ANOALL=d;ANO=d.filter(m=>!FKEYS.has(norm(m.t))&&!FKEYS.has(norm(m.o)))}anoOk=true;drawNotas()}).catch(()=>{anoOk=true;drawNotas()});
+
+/* listas por categoria (animação, documentário, internacional, brasileiro) e elencos, tudo do TMDB */
+const FTIPO={anim:'anim',doc:'doc',intl:'intl',nacional:'br'};
+const LISTA={},listaP={};
+const loadLista=tipo=>listaP[tipo]||(listaP[tipo]=fetch('/api/filmes-ano?tipo='+tipo).then(r=>r.ok?r.json():[]).then(d=>{LISTA[tipo]=Array.isArray(d)?d:[];guardaFM(LISTA[tipo]);return LISTA[tipo]}).catch(()=>(LISTA[tipo]=[])));
+let ELENCO=null,elencoP=null;
+function loadElenco(){
+  if(elencoP)return elencoP;
+  if(!anoOk)return Promise.resolve(null);
+  const ids=[],nomeDe={};
+  for(const f of F){const m=ANOALL.find(x=>norm(x.t)===norm(f.t)||(f.o&&norm(x.o)===norm(f.o))||norm(x.o)===norm(f.t));if(m&&!nomeDe[m.id]){ids.push(m.id);nomeDe[m.id]=f.t}}
+  for(const m of ANO.slice(0,84))if(!nomeDe[m.id]){ids.push(m.id);nomeDe[m.id]=m.t}
+  const lotes=[];for(let i=0;i<ids.length;i+=12)lotes.push(ids.slice(i,i+12));
+  elencoP=Promise.all(lotes.map(l=>fetch('/api/elenco?ids='+l.join(',')).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(rs=>{
+    const out=[];
+    for(const r of rs.flat()){const film=nomeDe[r.id]||'';for(const[n,g,o]of r.c||[])out.push({t:n,s:film,g,o});for(const n of r.d||[])out.push({t:n,s:film,dir:1})}
+    out.sort((a,b)=>(a.o??0)-(b.o??0));
+    ELENCO=out;return out;
+  });
+  return elencoP;
+}
+
+const loadCrv=()=>fetch('/api/criticos-contas').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.contas){CRV=d;Object.assign(FM,d.fm||{});drawCriticos()}}).catch(()=>{});
 
 /* ---------- minha conta ---------- */
 let EU=null,euOk=false;
 const MPRV=store.get('jb-prev',{});
 let MFAV=store.get('jb-fav',{});
+const favMax=key=>key==='filme'?10:5;
+/* cada categoria: {i:[{t, r?, s?, img?}], v: posição do vencedor ou -1} (converte o formato antigo de um nome só) */
+const normFav=o=>{const out={};for(const[k,x]of Object.entries(o||{})){if(!x)continue;out[k]=Array.isArray(x.i)?{i:x.i.filter(y=>y&&y.t),v:Number.isInteger(x.v)?x.v:-1,e:x.e}:{i:[{t:x.t,...(x.r?{r:x.r}:{}),...(x.s?{s:x.s}:{})}],v:0}}return out};
+MFAV=normFav(MFAV);
 function setEu(c){
   EU=c||null;euOk=true;
   if(EU){
@@ -1138,7 +1199,7 @@ function setEu(c){
     Object.assign(FM,EU.fm||{});
     for(const[k,v]of Object.entries(EU.previsoes||{}))MPRV[k]=v;
     store.set('jb-prev',MPRV);
-    if(EU.favoritos&&Object.keys(EU.favoritos).length){MFAV=Object.assign({},EU.favoritos);store.set('jb-fav',MFAV)}
+    if(EU.favoritos&&Object.keys(EU.favoritos).length){MFAV=normFav(EU.favoritos);store.set('jb-fav',MFAV)}
   }
   drawAcct();drawConta();drawNotas();drawPrev();drawFav();
   if(LOG&&$('#dlg2').open&&$('#lg .lgh'))drawLog();
@@ -1177,7 +1238,7 @@ function notasLista(){
 }
 function pcCard(x){
   const p=NT[x.id],m=MEUS[x.id];
-  return `<li><button class="pc" data-log="${esc(x.id)}" aria-label="${esc(x.t)}${m?`, sua nota ${dec1(m/2)} estrelas`:''}">${poster(x.img,x.t)}${m?`<span class="me">★ ${dec1(m/2)}</span>`:''}<span class="tt">${esc(x.t)}</span><span class="st">${p?`<b class="sg">★ ${dec1(p[0]/2)}</b> · ${plural(p[1],'nota','notas')}`:'Sem notas'}${p&&p[2]?` · ${plural(p[2],'crítica','críticas')}`:''}</span></button></li>`;
+  return `<li><button class="pc" data-log="${esc(x.id)}" aria-label="${esc(x.t)}${m?`, sua nota ${dec1(m/2)} estrelas`:''}">${poster(x.img,x.t)}${m?`<span class="me">★ ${dec1(m/2)}</span>`:''}<span class="tt">${esc(x.t)}</span><span class="nst">${p?`<b class="sg">★ ${dec1(p[0]/2)}</b> · ${plural(p[1],'nota','notas')}`:'Sem notas'}${p&&p[2]?` · ${plural(p[2],'crítica','críticas')}`:''}</span></button></li>`;
 }
 function drawNotas(){
   if(!$('#ncats'))return;
@@ -1261,23 +1322,46 @@ function pkItens(){
   const q=norm(PK.q);
   let l=PK.itens();
   if(q)l=l.filter(x=>norm(x.t).includes(q)||norm(x.o||'').includes(q)||norm(x.s||'').includes(q));
-  if(PK.modo==='filme'&&PK.q.trim().length>=2){const ids=new Set(l.map(x=>x.id));for(const m of PK.res){const x=fInfo(m.id);if(x&&!ids.has(x.id)&&!FKEYS.has(norm(m.t)))l.push(x)}}
-  return l.slice(0,80);
+  if(PK.q.trim().length>=2){
+    const ids=new Set(l.map(x=>x.id||'n:'+norm(x.t)));
+    if(PK.modo==='filme'){
+      const tipo=FTIPO[PK.cat];
+      for(const m of PK.res){
+        if(tipo==='anim'&&!(m.g||[]).includes(16))continue;
+        if(tipo==='doc'&&!(m.g||[]).includes(99))continue;
+        if(tipo==='intl'&&(!m.l||m.l==='en'))continue;
+        if(tipo==='br'&&m.l!=='pt')continue;
+        const x=fInfo(m.id);if(x&&!ids.has(x.id)){l.push(x);ids.add(x.id)}
+      }
+    }else{
+      const dir=PK.cat==='direcao',fem=PK.cat==='atriz'||PK.cat==='coatriz';
+      for(const m of PK.res){
+        if(dir?m.dep!=='Directing':(m.dep&&m.dep!=='Acting'))continue;
+        if(!dir&&(fem?m.g===2:m.g===1))continue;
+        const k='n:'+norm(m.n);if(!ids.has(k)){l.push({id:'',t:m.n,s:m.s});ids.add(k)}
+      }
+    }
+  }
+  return l.slice(0,100);
 }
+function drawPickerMantendo(){const inp=$('#pkq'),pos=inp?inp.selectionStart:0,foco=document.activeElement===inp;drawPicker();const i2=$('#pkq');if(i2&&foco){i2.focus();try{i2.setSelectionRange(pos,pos)}catch(e){}}}
 function drawPicker(){
   const l=pkItens();PK.vis=l;
-  const livre=PK.livre&&PK.q.trim().length>=2&&!l.some(x=>norm(x.t)===norm(PK.q));
+  const qt=PK.q.trim();
+  const livre=PK.livre&&qt.length>=2&&!l.some(x=>norm(x.t)===norm(qt));
+  const carregando=(PK.modo==='pessoa'&&!ELENCO)||(PK.modo==='filme'&&FTIPO[PK.cat]&&!LISTA[FTIPO[PK.cat]]);
   $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">${esc(PK.titulo)}</h3>
   <input id="pkq" class="srch" type="search" placeholder="${PK.modo==='filme'?'Buscar filme':'Buscar nome'}" value="${esc(PK.q)}" autocomplete="off">
+  ${PK.livre?(livre?`<button class="btn2 pkadd" data-pklivre>+ Cadastrar “${esc(qt)}”</button>`:`<p class="hint pkhint">Não achou? Digite o nome ${PK.modo==='filme'?'do filme':'da pessoa'} e toque em Cadastrar.</p>`):''}
   ${PK.atual?'<button class="btn2 ghost pkrm" data-pkrm>Tirar minha escolha</button>':''}
-  <ul class="pkl">${livre?`<li><button class="pki" data-pklivre><span class="pkt"><b>Usar “${esc(PK.q.trim())}”</b><small>Escrever do meu jeito</small></span></button></li>`:''}${l.map((x,i)=>`<li><button class="pki" data-pk="${i}">${PK.modo==='filme'?poster(x.img,x.t):''}<span class="pkt"><b>${esc(x.t)}</b>${x.s||x.o||x.y?`<small>${esc(x.s||[x.o&&norm(x.o)!==norm(x.t)?x.o:'',x.y].filter(Boolean).join(' · '))}</small>`:''}</span></button></li>`).join('')||(livre?'':'<li class="mut">Nada por aqui. Tenta outro nome.</li>')}</ul>`;
+  <ul class="pkl">${l.map((x,i)=>{const pc=PK.pct?PK.pct(x):'';return `<li><button class="pki" data-pk="${i}">${PK.modo==='filme'?poster(x.img,x.t):`<span class="pki-a">${esc(inic(x.t))}</span>`}<span class="pkt"><b>${esc(x.t)}</b>${x.s||x.o||x.y?`<small>${esc(x.s||[x.o&&norm(x.o)!==norm(x.t)?x.o:'',x.y].filter(Boolean).join(' · '))}</small>`:''}</span>${pc?`<span class="pkp">${pc}</span>`:''}</button></li>`}).join('')||(livre?'':`<li class="mut">${carregando?'Carregando a lista...':'Nada por aqui. Tenta outro nome.'}</li>`)}</ul>`;
   hydrate();
 }
 function pkBusca(){
   clearTimeout(pkTimer);
-  if(PK.modo!=='filme'||PK.q.trim().length<2)return;
-  const q=PK.q.trim();
-  pkTimer=setTimeout(()=>fetch('/api/buscar?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():[]).then(d=>{if(!PK||PK.q.trim()!==q)return;PK.res=Array.isArray(d)?d:[];guardaFM(PK.res);const inp=$('#pkq'),pos=inp?inp.selectionStart:0;drawPicker();const i2=$('#pkq');if(i2){i2.focus();try{i2.setSelectionRange(pos,pos)}catch(e){}}}).catch(()=>{}),350);
+  if(PK.q.trim().length<2){PK.res=[];return}
+  const q=PK.q.trim(),url=(PK.modo==='filme'?'/api/buscar?q=':'/api/pessoas?q=')+encodeURIComponent(q);
+  pkTimer=setTimeout(()=>fetch(url).then(r=>r.ok?r.json():[]).then(d=>{if(!PK||PK.q.trim()!==q)return;PK.res=Array.isArray(d)?d:[];if(PK.modo==='filme')guardaFM(PK.res);drawPickerMantendo()}).catch(()=>{}),350);
 }
 
 /* ---------- Previsões: indicados + vencedor, com a % do público ---------- */
@@ -1307,13 +1391,15 @@ function prvCat(a,c){
   const rows=pl.l.map((o,i)=>{
     const ind=pl.of||(me.i||[]).includes(o.n),ven=me.v===o.n;
     const pi=pl.of?null:pctDe(ag,o.n,0),pv=pctDe(ag,o.n,1),cv=pctDe(agc,o.n,1);
-    return `<li class="po${ind&&!pl.of?' in':''}${ven?' win':''}${win&&win===o.n?' ok':''}">
-      <button class="pob" data-pi="${key}|${i}"${pl.of||fx?' disabled':''} aria-pressed="${ind}"><span class="ck" aria-hidden="true">${pl.of?'':ind?'✓':''}</span><span class="nm"><b>${esc(o.n)}</b>${o.s?`<small>${esc(o.s)}</small>`:''}${win&&win===o.n?'<em class="vt">Venceu</em>':''}</span></button>
+    return `<li class="po${ind&&!pl.of?' sel':''}${ven?' win':''}${win&&win===o.n?' ok':''}">
+      <button class="pob" data-pi="${key}|${i}"${pl.of||fx?' disabled':''} aria-pressed="${ind}"><span class="pck" aria-hidden="true">${pl.of?'':ind?'✓':''}</span><span class="nm"><b>${esc(o.n)}</b>${o.s?`<small>${esc(o.s)}</small>`:''}${win&&win===o.n?'<em class="vt">Venceu</em>':''}</span></button>
       <span class="pp">${pi!=null?`<span class="bar"><i style="width:${pi}%"></i></span><span>Indicação <b>${pi}%</b></span>`:''}${pv!=null?`<span class="bar v"><i style="width:${pv}%"></i></span><span>Vitória <b>${pv}%</b></span>`:''}${cv?`<span class="cvv">Críticos: <b>${cv}%</b></span>`:''}</span>
       <button class="star" data-pv="${key}|${i}" aria-pressed="${ven}" aria-label="${esc(o.n)} vence"${fx?' disabled':''}>★</button></li>`;
   }).join('');
-  const acertou=win&&me.v?(me.v===win?'<p class="hit ok">Você acertou!</p>':'<p class="hit">Não foi dessa vez.</p>'):'';
-  return `<section class="pcat" id="pc-${key}"><div class="pch"><h3>${esc(c[0])}</h3><p>${pl.of?'Indicados oficiais. Toque na estrela de quem você acha que leva.':`Monte seus ${vag} indicados tocando nos nomes. Depois toque na estrela de quem leva.`}</p>${pl.of?'':`<span class="cnt3${nInd>=vag?' full':''}">${nInd}/${vag}</span>`}${ag?`<span class="qq">${plural(ag.q,'previsão','previsões')}</span>`:''}</div>${acertou}<ul class="pol">${rows}</ul></section>`;
+  const top=ag&&ag.qv?pl.l.map(o=>[o.n,pctDe(ag,o.n,1)||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3):[];
+  const pubTop=`<p class="ptop"><span>Segundo o público</span>${top.length?top.map(([n,v])=>`<b>${esc(n)}</b> ${v}%`).join(' · '):'ainda sem previsões nessa categoria. Seja o primeiro!'}</p>`;
+  const acertou=win&&me.v?(me.v===win?'<p class="phit ok">Você acertou!</p>':'<p class="phit">Não foi dessa vez.</p>'):'';
+  return `<section class="pcat" id="pc-${key}"><div class="pch"><h3>${esc(c[0])}</h3><p>${pl.of?'Indicados oficiais. Toque na estrela de quem você acha que leva.':`Monte seus ${vag} indicados tocando nos nomes. Depois toque na estrela de quem leva.`}</p>${pl.of?'':`<span class="cnt3${nInd>=vag?' full':''}">${nInd}/${vag}</span>`}${ag?`<span class="qq">${plural(ag.q,'previsão','previsões')}</span>`:''}</div>${pubTop}${acertou}<ul class="pol">${rows}</ul></section>`;
 }
 function drawPrev(){
   if(!$('#prv'))return;
@@ -1377,30 +1463,74 @@ function pessoasDe(key){
     if(Array.isArray(P[k]))for(const r of P[k])add(r[0],r[1]);
     for(const a of ['oscar','gg','cc','bafta','aa']){const pr=pal(a,k);if(pr&&pr.rows)for(const r of pr.rows)add(r.n,r.s);const of=OFICIAIS[a]&&OFICIAIS[a][k];if(Array.isArray(of))for(const r of of)add(r[0],r[1])}
   }
+  if(ELENCO){
+    const fem=key==='atriz'||key==='coatriz',dir=key==='direcao';
+    for(const x of ELENCO){if(dir?!x.dir:(x.dir||(fem?x.g===2:x.g===1)))continue;add(x.t,x.s)}
+  }
   return out;
 }
-function favCard(c){
-  const[key,lab,tipo]=c,me=MFAV[key],ag=(FAVAG&&FAVAG.o[key])||[],q=(FAVAG&&FAVAG.q[key])||0,fi=me&&me.r?fInfo(me.r):null;
-  return `<li class="fc"><h3>${esc(lab)}</h3><button class="fcb${me?'':' vazio'}" data-fav="${key}">${me?(tipo==='f'?poster(fi?fi.img:'',me.t):`<span class="fci">${esc(inic(me.t))}</span>`)+`<span class="fct"><b>${esc(me.t)}</b><small>Toque pra trocar</small></span>`:'<span class="mais">+</span><span class="fct"><b>Escolher</b></span>'}</button>
-  ${ag.length?`<p class="fpt">Do público · ${plural(q,'voto','votos')}</p><ol class="fpub">${ag.slice(0,3).map(([t,n])=>`<li><span>${esc(t)}</span><b>${Math.round(n/q*100)}%</b></li>`).join('')}</ol>`:''}</li>`;
+function filmesDaCat(key){
+  const tipo=FTIPO[key];
+  if(!tipo)return todosFilmes();
+  const out=[],vistos=new Set();
+  const add=x=>{if(!x)return;const k=x.id||'n:'+norm(x.t);if(vistos.has(k))return;vistos.add(k);out.push(x)};
+  const conc=key==='nacional'?[]:(P[key]||[]).map(r=>r[0]);
+  for(const n of conc){const f=findFilm(n);if(f){add(fInfo(f.id));continue}const m=(LISTA[tipo]||[]).find(y=>norm(y.t)===norm(n)||norm(y.o)===norm(n));add(m?fInfo(m.id):{id:'',t:n,o:'',y:'',img:''})}
+  for(const m of LISTA[tipo]||[])add(fInfo(m.id));
+  return out;
+}
+const agFav=(key,it)=>{const ag=FAVAG&&FAVAG.o[key];if(!ag)return null;return ag.find(y=>(it.r&&y[3]===it.r)||norm(y[0])===norm(it.t))||null};
+const pctFav=(key,it)=>{const y=agFav(key,it),q=(FAVAG&&FAVAG.q[key])||0,qv=(FAVAG&&FAVAG.qv[key])||0;if(!y||!q)return '';return `${qv?Math.round(y[2]/qv*100):0}% vit. · ${Math.round(y[1]/q*100)}% ind.`};
+function favSec(c){
+  const[key,lab]=c,me=MFAV[key]||{i:[],v:-1},max=favMax(key),ag=(FAVAG&&FAVAG.o[key])||[],q=(FAVAG&&FAVAG.q[key])||0,qv=(FAVAG&&FAVAG.qv[key])||0;
+  const slots=[];
+  for(let k=0;k<max;k++){
+    const it=me.i[k],ven=me.v===k;
+    slots.push(it?`<li class="cz${ven?' ven':''}"><button class="czbt" data-favi="${key}|${k}" aria-label="${esc(it.t)}${ven?', vencedor':''}"><span class="czi">${cartaz(key,it.t,it.s||'',it.r||'',it.img||'')}${ven?'<i class="zb">★ Vencedor</i>':''}</span><b>${esc(it.t)}</b>${it.s?`<small>${esc(it.s)}</small>`:''}</button></li>`
+      :`<li class="cz vz"><button class="czbt" data-favadd="${key}" aria-label="Adicionar em ${esc(lab)}"><span class="czi"><span class="pos czv"><span>+</span></span></span></button></li>`);
+  }
+  const top=ag.slice(0,3);
+  return `<section class="fvs" id="fv-${key}"><div class="czh"><h3>${esc(lab)}</h3><span class="${me.i.length&&me.v<0?'falta':''}">${me.i.length}/${max}${me.i.length&&me.v<0?' · escolha o vencedor':''}</span></div>
+  <ul class="czg">${slots.join('')}</ul>
+  <div class="ptop"><span>Segundo o público${q?` · ${plural(q,'voto','votos')}`:''}</span>${top.length?top.map(y=>`<b>${esc(y[0])}</b> · ${qv?Math.round(y[2]/qv*100):0}% vitória · ${Math.round(y[1]/q*100)}% indicação`).join('<br>'):'ninguém votou ainda nessa categoria. Seja o primeiro!'}</div></section>`;
 }
 function drawFav(){
   if(!$('#fvl'))return;
-  $('#fvl').innerHTML=FAVCATS.map(favCard).join('');
-  const n=Object.keys(MFAV).length;
-  $('#fvbar').innerHTML=`<span><b>${n}</b> de ${FAVCATS.length} escolhidos</span><button class="btn2" data-fshare${n?'':' disabled'}>Compartilhar</button>`;
+  $('#fvl').innerHTML=FAVCATS.map(favSec).join('');
+  const n=FAVCATS.filter(c=>MFAV[c[0]]&&MFAV[c[0]].v>=0).length;
+  $('#fvbar').innerHTML=`<span><b>${n}</b> de ${FAVCATS.length} com vencedor</span><button class="btn2" data-fshare${n?'':' disabled'}>Compartilhar</button>`;
   hydrate();
 }
 function salvarFav(){
-  clearTimeout(favTimer);
-  favTimer=setTimeout(()=>api('/api/favoritos',{method:'POST',body:{e:MFAV,u:UID}}).then(()=>{if(EU)EU.favoritos=Object.assign({},MFAV);loadFav()}).catch(err=>toast(err.message)),500);
+  clearTimeout(favTimer);store.set('jb-fav',MFAV);
+  favTimer=setTimeout(()=>api('/api/favoritos',{method:'POST',body:{e:MFAV,u:UID}}).then(()=>{if(EU)EU.favoritos=JSON.parse(JSON.stringify(MFAV));loadFav()}).catch(err=>toast(err.message)),600);
 }
-function escolherFav(key){
-  const c=FAVCATS.find(x=>x[0]===key);if(!c)return;
-  openPicker({titulo:'Seu favorito: '+c[1],modo:c[2]==='f'?'filme':'pessoa',livre:true,atual:MFAV[key],
-    itens:()=>c[2]==='f'?todosFilmes():pessoasDe(key),
-    pick:x=>{MFAV[key]=x.id?{t:x.t,r:x.id}:{t:x.t};store.set('jb-fav',MFAV);drawFav();salvarFav();closeDlg2()},
-    tirar:()=>{delete MFAV[key];store.set('jb-fav',MFAV);drawFav();salvarFav();closeDlg2()}});
+const mesmoFav=(a,b)=>(a.r&&b.r&&a.r===b.r)||norm(a.t)===norm(b.t);
+function escolherFav(key,troca){
+  const c=FAVCATS.find(y=>y[0]===key);if(!c)return;
+  const pessoa=c[2]==='p';
+  openPicker({titulo:(troca!=null?'Trocar · ':'Adicionar · ')+c[1],modo:pessoa?'pessoa':'filme',cat:key,livre:true,
+    itens:()=>{const ja=(MFAV[key]&&MFAV[key].i)||[];return (pessoa?pessoasDe(key):filmesDaCat(key)).filter(y=>!ja.some(z=>mesmoFav(z,{t:y.t,r:y.id})))},
+    pct:y=>pctFav(key,{t:y.t,r:y.id}),
+    pick:y=>{
+      const me=MFAV[key]||(MFAV[key]={i:[],v:-1});
+      const it={t:y.t};if(y.id)it.r=y.id;if(y.s&&pessoa)it.s=y.s;if(y.id&&!y.f&&y.img)it.img=y.img;
+      if(me.i.some((z,k)=>k!==troca&&mesmoFav(z,it))){toast('Esse já está na sua lista.');return}
+      if(troca!=null)me.i[troca]=it;
+      else{if(me.i.length>=favMax(key)){toast(`Já tem ${favMax(key)}. Tire um pra colocar outro.`);return}me.i.push(it)}
+      drawFav();salvarFav();closeDlg2();
+    }});
+  const re=()=>{if(PK&&PK.cat===key&&$('#dlg2').open)drawPickerMantendo()};
+  if(pessoa){if(!anoOk)loadAno().then(()=>loadElenco()).then(re);else loadElenco().then(re)}
+  else if(FTIPO[key])loadLista(FTIPO[key]).then(re);
+}
+function acaoFav(key,k){
+  const me=MFAV[key],it=me&&me.i[k];if(!it)return;
+  $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">${esc(it.t)}</h3><div class="acs">
+  <button class="btn2 wide" data-favv="${key}|${k}">${me.v===k?'Tirar de vencedor':'★ Escolher como vencedor'}</button>
+  <button class="btn2 ghost wide" data-favtroca="${key}|${k}">Trocar por outro</button>
+  <button class="btn2 ghost wide" data-favrm="${key}|${k}">Tirar da lista</button></div>`;
+  openDlg2();
 }
 
 /* ---------- Ranking ---------- */
@@ -1422,15 +1552,15 @@ function drawConta(){
   if(!euOk){el.innerHTML='<p class="mut">Carregando...</p>';return}
   if(!EU){
     const cr=contaModo==='criar';
-    el.innerHTML=`<div class="seg"><button data-cmodo="entrar" aria-pressed="${!cr}">Entrar</button><button data-cmodo="criar" aria-pressed="${cr}">Criar conta</button></div>
+    el.innerHTML=`<div class="cseg"><button data-cmodo="entrar" aria-pressed="${!cr}">Entrar</button><button data-cmodo="criar" aria-pressed="${cr}">Criar conta</button></div>
     <form id="fconta" class="frm" novalidate>
       <label>Usuário<input name="user" required minlength="3" maxlength="20" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="ex.: maria.cinefila"></label>
       ${cr?'<label>Nome que aparece no perfil<input name="nome" maxlength="40" autocomplete="name" placeholder="ex.: Maria Silva"></label>':''}
       <label>Senha<input name="senha" type="password" required minlength="8" maxlength="200" autocomplete="${cr?'new-password':'current-password'}"></label>
       <p class="hint">${cr?'O usuário pode ter letras, números, ponto e _. A senha precisa de pelo menos 8 caracteres.':'Esqueceu a senha? Manda mensagem pro Cine Piauí no Instagram que a gente gera uma nova pra você.'}</p>
-      <button class="btn2 big" type="submit">${cr?'Criar conta':'Entrar'}</button>
+      <button class="btn2 wide" type="submit">${cr?'Criar conta':'Entrar'}</button>
     </form>
-    <ul class="why"><li>Suas notas, críticas, previsões e favoritos salvos em qualquer aparelho</li><li>Um perfil com foto e banner pra mandar pros amigos</li><li>Lugar no ranking de acertos e de críticas</li></ul>`;
+    <ul class="cwhy"><li>Suas notas, críticas, previsões e favoritos salvos em qualquer aparelho</li><li>Um perfil com foto e banner pra mandar pros amigos</li><li>Lugar no ranking de acertos e de críticas</li></ul>`;
     return;
   }
   el.innerHTML=`<div class="ced"><div class="cbn">${EU.banner?`<img src="${esc(EU.banner)}" alt="">`:'<span class="cbv">Seu banner</span>'}<div class="cbt"><label class="btn3">Trocar banner<input type="file" accept="image/*" data-up="banner" class="vh"></label>${EU.banner?'<button class="btn3" data-rmimg="banner">Tirar</button>':''}</div></div>
@@ -1439,7 +1569,7 @@ function drawConta(){
   <form id="fperfil" class="frm">
     <label>Nome<input name="nome" maxlength="40" value="${esc(EU.nome)}"></label>
     <label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Conta um pouco de você e do cinema que você gosta">${esc(EU.bio)}</textarea></label>
-    <button class="btn2 big" type="submit">Salvar</button>
+    <button class="btn2 wide" type="submit">Salvar</button>
   </form>
   <p class="links"><a class="btn2" href="#u/${esc(EU.user)}">Ver meu perfil</a><button class="btn2 ghost" data-sair>Sair</button></p>
   <details class="dt"><summary>Trocar senha</summary><form id="fsenha" class="frm"><label>Senha atual<input name="atual" type="password" autocomplete="current-password" required></label><label>Senha nova<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn2" type="submit">Trocar senha</button></form></details>
@@ -1449,15 +1579,17 @@ function drawConta(){
 /* ---------- Perfil público (estilo diário de filmes) ---------- */
 let PERFIL=null,perfilU='';
 async function loadPerfil(u){
-  perfilU=u;PERFIL=null;drawPerfil();
-  try{const r=await fetch('/api/perfil?u='+encodeURIComponent(u));const d=await r.json().catch(()=>({}));if(perfilU!==u)return;PERFIL=r.ok?d:{erro:'Não achei esse perfil.'};if(r.ok)Object.assign(FM,d.fm||{})}
+  // sempre busca de novo: selo de crítico, foto e notas podem ter mudado
+  if(perfilU!==u||!PERFIL||PERFIL.erro){perfilU=u;PERFIL=null;drawPerfil()}
+  try{const r=await fetch('/api/perfil?u='+encodeURIComponent(u),{cache:'no-store'});const d=await r.json().catch(()=>({}));if(perfilU!==u)return;PERFIL=r.ok?d:{erro:'Não achei esse perfil.'};if(r.ok)Object.assign(FM,d.fm||{})}
   catch(e){PERFIL={erro:'Sem conexão. Tenta de novo.'}}
   drawPerfil();
 }
 const acertosDe=prv=>{let n=0,t=0;for(const[a,cats]of Object.entries(prv||{}))for(const[k,x]of Object.entries(cats||{})){const w=VENC[a]&&VENC[a][k];if(w&&x.v){t++;if(x.v===w)n++}}return[n,t]};
 const dataCurta=ms=>{try{return new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}catch(e){return ''}};
-const cartaz=(key,n,s,ref)=>{
-  if(ref){const x=fInfo(ref);if(x)return poster(x.img,x.t)}
+const cartaz=(key,n,s,ref,img)=>{
+  if(ref){const x=fInfo(ref);if(x)return poster(x.img||img||'',x.t)}
+  if(img)return poster(img,n);
   const r={n,s};
   if(PEOPLE.has(key)&&!imgOf(key,r)&&!s)return `<span class="pos ini"><b>${esc(inic(n))}</b></span>`;
   return poster(imgOf(key,r),filmOf(key,r));
@@ -1480,9 +1612,11 @@ function drawPerfil(){
     }).join('');
     return blocos?`<div class="cza"><p class="czaw">${esc(AWm[a].nome)}</p>${blocos}</div>`:'';
   }).join('');
-  const favL=FAVCATS.filter(c=>fav[c[0]]);
-  const favE=Math.max(0,...favL.map(c=>fav[c[0]].e||0));
-  const favHtml=favL.length?`<div class="czb"><div class="czh"><h3>Favoritos de 2026</h3>${favE?`<span>${dataCurta(favE)}</span>`:''}</div><ul class="czg">${favL.map(c=>{const x=fav[c[0]];const pp=c[2]==='p'?pessoasDe(c[0]).find(y=>norm(y.t)===norm(x.t)):null;return `<li class="cz"><span class="czi">${cartaz(c[0],x.t,pp?pp.s:'',x.r||'')}</span><b>${esc(x.t)}</b><small>${esc(c[1])}</small></li>`}).join('')}</ul></div>`:'';
+  const favBl=FAVCATS.filter(c=>fav[c[0]]&&Array.isArray(fav[c[0]].i)&&fav[c[0]].i.length).map(c=>{
+    const f=fav[c[0]],ord=f.v>=0&&f.i[f.v]?[f.i[f.v],...f.i.filter((_,k)=>k!==f.v)]:f.i;
+    return `<div class="czb"><div class="czh"><h3>${esc(c[1])}</h3>${f.e?`<span>${dataCurta(f.e)}</span>`:''}</div><ul class="czg">${ord.map((it,k)=>{const ven=f.v>=0&&k===0;return `<li class="cz${ven?' ven':''}"><span class="czi">${cartaz(c[0],it.t,it.s||'',it.r||'',it.img||'')}${ven?'<i class="zb">★ Vencedor</i>':''}</span><b>${esc(it.t)}</b>${it.s?`<small>${esc(it.s)}</small>`:''}</li>`}).join('')}</ul></div>`;
+  }).join('');
+  const favHtml=favBl?`<section class="czp"><h2 class="czt">Favoritos de 2026</h2>${favBl}</section>`:'';
   const fr=`<span class="fr pfr"><span class="fi">${esc(inic(p.nome||p.user))}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}</span></span>`;
   el.innerHTML=`<div class="in pv0">
     <div class="pbn${p.banner?'':' semb'}">${p.banner?`<img src="${esc(p.banner)}" alt="">`:'<svg aria-hidden="true"><use href="#piaui"/></svg>'}</div>
@@ -1493,7 +1627,7 @@ function drawPerfil(){
     </header>
     <ul class="tks"><li><b>${notas.length}</b><span>${notas.length===1?'Filme visto':'Filmes vistos'}</span></li><li><b>${crits.length}</b><span>${crits.length===1?'Crítica':'Críticas'}</span></li><li><b>${ac}</b><span>${ac===1?'Acerto':'Acertos'}${act?` de ${act}`:''}</span></li></ul>
     ${crits.length?secLb('Críticas',`<ul class="pcl">${crits.slice(0,12).map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp sm" data-log="${esc(r.f)}" aria-label="${esc(x.t)}">${poster(x.img,x.t)}</button><div><h3>${esc(x.t)}</h3><p class="pcm">${notaE(r.n/2)}<span>${dataBR(r.em)}</span></p><p class="pct">${esc(r.t)}</p></div></li>`}).join('')}</ul>`):''}
-    ${favHtml?`<section class="czp">${favHtml}</section>`:''}
+    ${favHtml}
     ${prevHtml?`<section class="czp"><h2 class="czt">Previsões</h2>${prevHtml}</section>`:''}
     ${notas.length?secLb('Notas',`<ul class="png">${notas.map(r=>{const x=fInfo(r.f)||{t:'Filme',img:''};return `<li><button class="sp" data-log="${esc(r.f)}" aria-label="${esc(x.t)}, ${dec1(r.n/2)} estrelas">${poster(x.img,x.t)}<span class="me">★ ${dec1(r.n/2)}</span></button></li>`}).join('')}</ul>`):''}
     ${!notas.length&&!favHtml&&!prevHtml?`<p class="pvz">${meu?'Seu perfil ainda está vazio. <a href="#notas">Dê nota pra um filme</a> ou <a href="#previsoes">faça suas previsões</a>.':'Ainda não registrou nenhum filme.'}</p>`:''}
@@ -1589,14 +1723,18 @@ document.addEventListener('click',async e=>{
   else if(d.pi){const[k,i]=d.pi.split('|');prevToggle(k,+i,false)}
   else if(d.pv){const[k,i]=d.pv.split('|');prevToggle(k,+i,true)}
   else if(d.psave!==undefined){salvarPrev()}
-  else if(d.fav){escolherFav(d.fav)}
-  else if(d.fshare!==undefined){const l=FAVCATS.filter(c=>MFAV[c[0]]).map(c=>[c[1],MFAV[c[0]].t]);openShare({kicker:'Meus favoritos',titulo:'De 2026',sub:'Os melhores do ano pra mim',linhas:l,arq:'favoritos-2026'})}
+  else if(d.favadd){escolherFav(d.favadd)}
+  else if(d.favi){const[k,i]=d.favi.split('|');acaoFav(k,+i)}
+  else if(d.favv){const[k,i]=d.favv.split('|');const me=MFAV[k];if(me){me.v=me.v===+i?-1:+i;drawFav();salvarFav()}closeDlg2()}
+  else if(d.favrm){const[k,i]=d.favrm.split('|');const me=MFAV[k];if(me){me.i.splice(+i,1);if(me.v===+i)me.v=-1;else if(me.v>+i)me.v--;if(!me.i.length)delete MFAV[k];drawFav();salvarFav()}closeDlg2()}
+  else if(d.favtroca){const[k,i]=d.favtroca.split('|');escolherFav(k,+i)}
+  else if(d.fshare!==undefined){const l=FAVCATS.filter(c=>MFAV[c[0]]&&MFAV[c[0]].v>=0&&MFAV[c[0]].i[MFAV[c[0]].v]).map(c=>[c[1],MFAV[c[0]].i[MFAV[c[0]].v].t]);openShare({kicker:'Meus favoritos',titulo:'De 2026',sub:'Os melhores do ano pra mim',linhas:l,arq:'favoritos-2026'})}
   else if(d.pk!==undefined){const x=PK&&PK.vis[+d.pk];if(x)PK.pick(x)}
   else if(d.pklivre!==undefined){if(PK)PK.pick({id:'',t:PK.q.trim()})}
   else if(d.pkrm!==undefined){if(PK&&PK.tirar)PK.tirar()}
   else if(d.shgo!==undefined){compartilhar()}
   else if(d.cmodo){contaModo=d.cmodo;drawConta()}
-  else if(d.sair!==undefined){try{await api('/api/conta/sair',{method:'POST',body:{}})}catch(err){}EU=null;setEu(null);toast('Você saiu da conta.')}
+  else if(d.sair!==undefined){try{await api('/api/conta/sair',{method:'POST',body:{}})}catch(err){}EU=null;contaModo='entrar';setEu(null);toast('Você saiu da conta.')}
   else if(d.rmimg){try{const r=await api('/api/conta/'+d.rmimg,{method:'DELETE'});setEu(r.conta)}catch(err){toast(err.message)}}
   else if(d.shareperfil!==undefined&&PERFIL){const url=location.origin+'/#u/'+PERFIL.user;try{if(navigator.share)await navigator.share({title:PERFIL.nome+' no Cine Piauí',url});else{await navigator.clipboard.writeText(url);toast('Link do perfil copiado.')}}catch(err){}}
 });
@@ -1664,7 +1802,7 @@ const views=['palpites','termometro','checklist','onde-assistir','datas','critic
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
   let v=views.includes(h)&&h!=='perfil'?h:'palpites';
-  if(/^u\/[a-z0-9_.]{3,20}$/i.test(h)){v='perfil';const u=h.slice(2).toLowerCase();if(u!==perfilU||!PERFIL||PERFIL.erro)loadPerfil(u)}
+  if(/^u\/[a-z0-9_.]{3,20}$/i.test(h)){v='perfil';const u=h.slice(2).toLowerCase();loadPerfil(u)}
   if(v==='ranking')loadRk();if(v==='previsoes')loadPrv();if(v==='favoritos')loadFav();if(v==='conta')drawConta();if(v==='notas'&&!anoOk)drawNotas();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('.drawer a,.mnav a,.acct').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -1701,7 +1839,7 @@ document.addEventListener('change',e=>{
 });
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 drawPalpites();drawThermo();drawCheck();drawWhere();drawCal();drawCriticos();drawNotas();drawPrev();drawFav();drawRanking();drawConta();drawAcct();route();
-loadPal();loadFotos();loadCar();loadCr();loadNt();loadEu();loadVenc();loadAno();loadPrv();loadFav();
+loadPal();loadFotos();loadCar();loadCr();loadCrv();loadNt();loadEu();loadVenc();loadAno();loadPrv();loadFav();
 }
 </script>
 </body>

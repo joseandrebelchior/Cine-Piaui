@@ -280,7 +280,7 @@ async function tmdb(env, path, params = {}) {
   if (!r.ok) throw new Error('tmdb ' + r.status);
   return r.json();
 }
-const resumoTMDB = (m) => ({ id: 't' + m.id, t: m.title || m.original_title || '', o: m.original_title || '', y: (m.release_date || '').slice(0, 4), img: m.poster_path ? TMDB_IMG + m.poster_path : '' });
+const resumoTMDB = (m) => ({ id: 't' + m.id, t: m.title || m.original_title || '', o: m.original_title || '', y: (m.release_date || '').slice(0, 4), img: m.poster_path ? TMDB_IMG + m.poster_path : '', l: m.original_language || '', g: m.genre_ids || (m.genres || []).map((x) => x.id) });
 async function comCache(request, ctx, chave, maxAge, gerar) {
   const cache = caches.default;
   const key = new Request(new URL(request.url).origin + chave);
@@ -297,10 +297,58 @@ async function filmeMeta(request, env, ctx, id) {
   return r.ok ? r.json() : null;
 }
 async function filmes(request, env, ctx, url) {
-  if (!['/api/filmes-ano', '/api/buscar', '/api/filme'].includes(url.pathname)) return null;
+  if (!['/api/filmes-ano', '/api/buscar', '/api/filme', '/api/pessoas', '/api/elenco'].includes(url.pathname)) return null;
   if (!env.TMDB_TOKEN) return json({ erro: 'TMDB_TOKEN não configurado' }, 500);
+  if (url.pathname === '/api/filmes-ano' && url.searchParams.get('tipo')) {
+    // listas por categoria: animação, documentário, internacional (fora do inglês) e brasileiro
+    const tipo = url.searchParams.get('tipo');
+    const filtros = {
+      anim: { with_genres: '16', 'vote_count.gte': '3' },
+      doc: { with_genres: '99', 'vote_count.gte': '1' },
+      intl: { 'vote_count.gte': '10' },
+      br: { with_origin_country: 'BR', 'vote_count.gte': '0' },
+    }[tipo];
+    if (!filtros) return json({ erro: 'tipo inválido' }, 400);
+    return comCache(request, ctx, `/api/filmes-ano?a=${ANO_TEMPORADA}&tipo=${tipo}&v=2`, 43200, async () => {
+      const paginas = tipo === 'intl' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5];
+      const pags = await Promise.all(paginas.map((page) => tmdb(env, 'discover/movie', {
+        primary_release_year: String(ANO_TEMPORADA), sort_by: 'popularity.desc', include_adult: 'false', include_video: 'false', page: String(page), ...filtros,
+      }).catch(() => ({ results: [] }))));
+      const vistos = new Set();
+      return pags.flatMap((d) => d.results || [])
+        .filter((m) => m.poster_path && !vistos.has(m.id) && vistos.add(m.id) && (tipo !== 'intl' || (m.original_language && m.original_language !== 'en')))
+        .map(resumoTMDB);
+    });
+  }
+  if (url.pathname === '/api/pessoas') {
+    // busca de atores e diretores pelo nome (só nome e filmes conhecidos)
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+    if (q.length < 2) return json([]);
+    return comCache(request, ctx, `/api/pessoas?q=${encodeURIComponent(q.toLowerCase())}`, 86400, async () => {
+      const d = await tmdb(env, 'search/person', { query: q, include_adult: 'false' });
+      return (d.results || []).slice(0, 20).map((x) => ({
+        n: x.name, dep: x.known_for_department || '', g: x.gender || 0,
+        s: (x.known_for || []).filter((k) => k.media_type === 'movie').slice(0, 2).map((k) => k.title || k.original_title).filter(Boolean).join(', '),
+      }));
+    });
+  }
+  if (url.pathname === '/api/elenco') {
+    // elenco principal e direção de até 12 filmes por vez; cada filme fica guardado uma semana
+    const ids = [...new Set((url.searchParams.get('ids') || '').split(',').filter((x) => /^t\d{1,9}$/.test(x)))].slice(0, 12);
+    const out = await Promise.all(ids.map(async (id) => {
+      const r = await comCache(request, ctx, `/api/elenco1?id=${id}`, 604800, async () => {
+        const c = await tmdb(env, `movie/${id.slice(1)}/credits`);
+        return {
+          c: (c.cast || []).filter((x) => x.order < 14).map((x) => [x.name, x.gender || 0, x.order]),
+          d: (c.crew || []).filter((x) => x.job === 'Director').map((x) => x.name),
+        };
+      });
+      return r.ok ? { id, ...(await r.json()) } : { id, c: [], d: [] };
+    }));
+    return json(out, 200, { 'cache-control': 'public, max-age=86400' });
+  }
   if (url.pathname === '/api/filmes-ano') {
-    return comCache(request, ctx, `/api/filmes-ano?a=${ANO_TEMPORADA}&v=1`, 43200, async () => {
+    return comCache(request, ctx, `/api/filmes-ano?a=${ANO_TEMPORADA}&v=2`, 43200, async () => {
       const pags = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((page) => tmdb(env, 'discover/movie', {
         primary_release_year: String(ANO_TEMPORADA), sort_by: 'popularity.desc', include_adult: 'false', include_video: 'false', 'vote_count.gte': '15', page: String(page),
       }).catch(() => ({ results: [] }))));
@@ -349,19 +397,8 @@ async function rotasPublico(request, env, url, ctx) {
   if (p === '/api/previsoes' && m === 'GET') return paraDO(request, env, '/previsoes');
   if (p === '/api/previsoes' && m === 'POST') return paraDO(request, env, '/prever');
   if (p === '/api/favoritos' && m === 'GET') return paraDO(request, env, '/favoritos');
-  if (p === '/api/favoritos' && m === 'POST') {
-    // filmes do TMDB escolhidos como favoritos: o Worker confirma título e pôster no TMDB
-    let b;
-    try { b = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
-    const e = b && typeof b.e === 'object' ? b.e : {};
-    for (const x of Object.values(e).slice(0, 24)) {
-      if (x && /^t\d{1,9}$/.test(String(x.r || '')) && env.TMDB_TOKEN) {
-        const meta = await filmeMeta(request, env, ctx, String(x.r));
-        if (meta && meta.t) x.meta = meta; else delete x.r;
-      } else if (x) delete x.meta;
-    }
-    return paraDO(request, env, '/favoritar', { corpo: JSON.stringify(b) });
-  }
+  if (p === '/api/favoritos' && m === 'POST') return paraDO(request, env, '/favoritar');
+  if (p === '/api/criticos-contas' && m === 'GET') return paraDO(request, env, '/criticos-contas');
   if (p === '/api/ranking' && m === 'GET') {
     const venc = (await env.DADOS.get('vencedores', { type: 'json', cacheTtl: 60 })) || {};
     return paraDO(request, env, '/ranking', { corpo: JSON.stringify(venc) });
@@ -442,6 +479,14 @@ export class Notas extends DurableObject {
     // previsões: cada linha é um nome que a pessoa pôs nos indicados (tipo i) ou escolheu como vencedor (tipo v, que também conta como indicado)
     sql.exec(`CREATE TABLE IF NOT EXISTS previsoes (premio TEXT NOT NULL, quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, tipo TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (premio, quem, cat, escolha))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS favoritos (quem TEXT NOT NULL, cat TEXT NOT NULL, escolha TEXT NOT NULL, ref TEXT, em INTEGER NOT NULL, PRIMARY KEY (quem, cat))`);
+    try { sql.exec('ALTER TABLE favoritos ADD COLUMN info TEXT'); } catch {}
+    // favoritos do ano como uma cédula: até 10 em Filme, 5 nas outras, e um vencedor
+    sql.exec(`CREATE TABLE IF NOT EXISTS favs (quem TEXT NOT NULL, cat TEXT NOT NULL, pos INTEGER NOT NULL, escolha TEXT NOT NULL, ref TEXT, info TEXT, img TEXT, venc INTEGER NOT NULL DEFAULT 0, em INTEGER NOT NULL, PRIMARY KEY (quem, cat, pos))`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`);
+    if (!this.um("SELECT v FROM meta WHERE k = 'favs1'")) {
+      sql.exec('INSERT OR IGNORE INTO favs (quem, cat, pos, escolha, ref, info, venc, em) SELECT quem, cat, 0, escolha, ref, info, 1, em FROM favoritos');
+      sql.exec("INSERT INTO meta (k, v) VALUES ('favs1', '1')");
+    }
   }
 
   um(q, ...a) { return [...this.sql.exec(q, ...a)][0]; }
@@ -471,6 +516,21 @@ export class Notas extends DurableObject {
     this.sql.exec('DELETE FROM sessoes WHERE expira < ?', Date.now());
     this.sql.exec('INSERT INTO sessoes (th, conta, expira) VALUES (?, ?, ?)', await sha256('s:' + token), contaId, Date.now() + dias * 86400000);
     return cookieSessao(token, dias * 86400);
+  }
+
+  favsDe(quem) {
+    const out = {};
+    for (const r of this.todos('SELECT cat, pos, escolha, ref, info, img, venc, em FROM favs WHERE quem = ? ORDER BY cat, pos', quem)) {
+      const x = (out[r.cat] ||= { i: [], v: -1, e: 0 });
+      const it = { t: r.escolha };
+      if (r.ref) it.r = r.ref;
+      if (r.info) it.s = r.info;
+      if (r.img) it.img = r.img;
+      if (r.venc) x.v = x.i.length;
+      x.i.push(it);
+      if (r.em > x.e) x.e = r.em;
+    }
+    return out;
   }
 
   fm(ids) {
@@ -503,11 +563,10 @@ export class Notas extends DurableObject {
       if (r.tipo === 'v') x.v = r.escolha;
       if (r.em > x.e) x.e = r.em;
     }
-    const favoritos = {};
-    for (const r of this.todos('SELECT cat, escolha, ref, em FROM favoritos WHERE quem = ?', 'c:' + c.id)) favoritos[r.cat] = r.ref ? { t: r.escolha, r: r.ref, e: r.em } : { t: r.escolha, e: r.em };
+    const favoritos = this.favsDe('c:' + c.id);
     let favs = [];
     try { favs = JSON.parse(c.favs || '[]'); } catch {}
-    return { user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm([...Object.keys(notas), ...Object.values(favoritos).map((x) => x.r || '')]) };
+    return { user: c.user, nome: c.nome || '', bio: c.bio || '', crit: !!c.crit, critd: c.critd || '', foto: fotoDe(c), banner: bannerDe(c), favs, desde: c.criado, notas, criticas, previsoes, favoritos, fm: this.fm(Object.keys(notas)) };
   }
 
   apagarConta(id) {
@@ -516,6 +575,7 @@ export class Notas extends DurableObject {
     this.sql.exec('DELETE FROM votos WHERE quem = ?', 'c:' + id);
     this.sql.exec('DELETE FROM previsoes WHERE quem = ?', 'c:' + id);
     this.sql.exec('DELETE FROM favoritos WHERE quem = ?', 'c:' + id);
+    this.sql.exec('DELETE FROM favs WHERE quem = ?', 'c:' + id);
     this.sql.exec('DELETE FROM contas WHERE id = ?', id);
   }
 
@@ -615,26 +675,22 @@ export class Notas extends DurableObject {
       return json({ ok: true, total: linhas.length, conta: !!c });
     }
     if (p === '/favoritos') {
-      // { q: { cat: participantes }, o: { cat: [[nome, votos, ref]] } } com os nomes juntados sem acento e sem maiúsculas
-      const chave = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      // por categoria: q = quem votou, qv = quem escolheu vencedor, o = [[nome, indicações, vitórias, ref, info, img]]
+      const chave = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const out = { q: {}, qv: {}, o: {} };
+      for (const r of this.todos('SELECT cat, COUNT(DISTINCT quem) AS q, COUNT(DISTINCT CASE WHEN venc = 1 THEN quem END) AS qv FROM favs GROUP BY cat')) { out.q[r.cat] = r.q; out.qv[r.cat] = r.qv; }
       const g = {};
-      for (const r of this.todos('SELECT cat, escolha, ref, COUNT(*) AS n FROM favoritos GROUP BY cat, escolha, ref')) {
+      for (const r of this.todos('SELECT cat, escolha, ref, MAX(info) AS info, MAX(img) AS img, COUNT(*) AS n, SUM(venc) AS v FROM favs GROUP BY cat, escolha, ref')) {
         const k = r.ref || chave(r.escolha);
-        const x = ((g[r.cat] ||= {})[k] ||= { n: 0, nomes: {}, ref: r.ref || '' });
-        x.n += r.n;
+        const x = ((g[r.cat] ||= {})[k] ||= { n: 0, v: 0, nomes: {}, ref: r.ref || '', info: r.info || '', img: r.img || '' });
+        x.n += r.n; x.v += r.v || 0;
         x.nomes[r.escolha] = (x.nomes[r.escolha] || 0) + r.n;
+        if (!x.img && r.img) x.img = r.img;
       }
-      const out = { q: {}, o: {}, fm: {} };
-      const refs = [];
       for (const [cat, m] of Object.entries(g)) {
-        const itens = Object.values(m);
-        out.q[cat] = itens.reduce((a, x) => a + x.n, 0);
-        out.o[cat] = itens.sort((a, b) => b.n - a.n).slice(0, 10).map((x) => {
-          if (x.ref) refs.push(x.ref);
-          return [Object.entries(x.nomes).sort((a, b) => b[1] - a[1])[0][0], x.n, x.ref];
-        });
+        out.o[cat] = Object.values(m).sort((a, b) => b.v - a.v || b.n - a.n).slice(0, 15)
+          .map((x) => [Object.entries(x.nomes).sort((a, b) => b[1] - a[1])[0][0], x.n, x.v, x.ref, x.info, x.img]);
       }
-      out.fm = this.fm(refs);
       return json(out, 200, { 'cache-control': 'public, max-age=20' });
     }
     if (p === '/favoritar') {
@@ -642,23 +698,40 @@ export class Notas extends DurableObject {
       const c = await this.contaDaSessao(request);
       const u = String(b.u ?? '');
       if (!c && !/^[A-Za-z0-9-]{12,64}$/.test(u)) return json({ erro: 'aparelho inválido' }, 400);
-      if (!this.pode('f:' + ip, 40)) return json({ erro: 'muitas tentativas seguidas, tenta daqui a pouco' }, 429);
+      if (!this.pode('f:' + ip, 60)) return json({ erro: 'muitas tentativas seguidas, tenta daqui a pouco' }, 429);
       const aparelho = /^[A-Za-z0-9-]{12,64}$/.test(u) ? await sha256('v:' + u) : null;
       const quem = c ? 'c:' + c.id : aparelho;
-      if (c && aparelho) this.sql.exec('DELETE FROM favoritos WHERE quem = ?', aparelho);
-      this.sql.exec('DELETE FROM favoritos WHERE quem = ?', quem);
+      if (c && aparelho) this.sql.exec('DELETE FROM favs WHERE quem = ?', aparelho);
+      this.sql.exec('DELETE FROM favs WHERE quem = ?', quem);
       const e = b.e && typeof b.e === 'object' ? b.e : {};
+      const agora = Date.now();
       let n = 0;
       for (const [cat, x] of Object.entries(e).slice(0, 24)) {
-        if (!/^[a-z_]{2,20}$/.test(cat) || !x || typeof x !== 'object') continue;
-        const nome = txt(x.t, 120);
-        if (!nome) continue;
-        const ref = /^[a-z0-9-]{1,60}$/.test(String(x.r || '')) ? String(x.r) : null;
-        if (ref && x.meta && /^t\d{1,9}$/.test(ref)) this.sql.exec('INSERT INTO filmes (id, t, o, y, img) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING', ref, txt(x.meta.t, 160) || nome, txt(x.meta.o, 160), txt(x.meta.y, 4), IMG_TMDB_RE.test(x.meta.img || '') ? x.meta.img : '');
-        this.sql.exec('INSERT INTO favoritos (quem, cat, escolha, ref, em) VALUES (?, ?, ?, ?, ?)', quem, cat, nome, ref, Date.now());
-        n++;
+        if (!/^[a-z_]{2,20}$/.test(cat) || !x || typeof x !== 'object' || !Array.isArray(x.i)) continue;
+        const max = cat === 'filme' ? 10 : 5;
+        const vistos = new Set();
+        let pos = 0;
+        for (const [k, it] of x.i.slice(0, max).entries()) {
+          if (!it || typeof it !== 'object') continue;
+          const nome = txt(it.t, 120);
+          if (!nome) continue;
+          const ref = /^[a-z0-9-]{1,60}$/.test(String(it.r || '')) ? String(it.r) : null;
+          const chave = ref || nome.toLowerCase();
+          if (vistos.has(chave)) continue;
+          vistos.add(chave);
+          const img = IMG_TMDB_RE.test(it.img || '') ? it.img : null;
+          this.sql.exec('INSERT INTO favs (quem, cat, pos, escolha, ref, info, img, venc, em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', quem, cat, pos++, nome, ref, txt(it.s, 120) || null, img, Number(x.v) === k ? 1 : 0, agora);
+          n++;
+        }
       }
       return json({ ok: true, total: n, conta: !!c });
+    }
+    if (p === '/criticos-contas') {
+      // contas verificadas como crítico e as críticas que escreveram no site
+      const contas = this.todos('SELECT * FROM contas WHERE crit = 1 ORDER BY criado');
+      const criticas = this.todos(`SELECT v.filme, v.nota, v.texto, v.em, c.user FROM votos v JOIN contas c ON v.quem = 'c:' || c.id
+        WHERE c.crit = 1 AND v.texto IS NOT NULL AND v.texto <> '' ORDER BY v.em DESC LIMIT 500`);
+      return json({ contas: contas.map(autorDe), criticas: criticas.map((r) => ({ user: r.user, f: r.filme, n: r.nota, t: r.texto, em: r.em })), fm: this.fm(criticas.map((r) => r.filme)) }, 200, { 'cache-control': 'public, max-age=20' });
     }
     if (p === '/ranking') {
       const venc = await this.corpoJSON(request);
@@ -700,8 +773,8 @@ export class Notas extends DurableObject {
       return json({
         user: d.user, nome: d.nome || d.user, bio: d.bio, crit: d.crit, critd: d.critd, foto: d.foto, banner: d.banner, favs: d.favs, desde: d.desde,
         notas: notas.map((r) => ({ f: r.filme, n: r.nota, em: r.em, ...(r.texto ? { t: r.texto } : {}) })),
-        previsoes: d.previsoes, favoritos: d.favoritos, fm: this.fm([...notas.map((r) => r.filme), ...Object.values(d.favoritos).map((x) => x.r || '')]),
-      }, 200, { 'cache-control': 'public, max-age=15' });
+        previsoes: d.previsoes, favoritos: d.favoritos, fm: this.fm(notas.map((r) => r.filme)),
+      }, 200, NOSTORE);
     }
 
     // ---------- minha conta ----------
