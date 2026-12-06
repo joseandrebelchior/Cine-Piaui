@@ -124,6 +124,7 @@ label.btn{position:relative}
 <div class="st" id="st" hidden></div>
 
 <script src="dados.js"></script>
+<script src="corte.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -356,17 +357,6 @@ async function adm(path,opt={}){
   if(!r.ok)throw new Error(d.erro?d.erro.charAt(0).toUpperCase()+d.erro.slice(1)+'.':'Erro '+r.status);
   return d;
 }
-async function recortarFoto(file,w,h){
-  const url=URL.createObjectURL(file);
-  try{
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não consegui abrir essa imagem.'));i.src=url});
-    const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;
-    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
-    g.drawImage(img,(img.naturalWidth-sw)/2,Math.max(0,(img.naturalHeight-sh)*.3),sw,sh,0,0,w,h);
-    for(const q of [.88,.8,.7,.6]){const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<580000)return b}
-    throw new Error('Imagem grande demais.');
-  }finally{URL.revokeObjectURL(url)}
-}
 const dataBR=ms=>new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
 
 /* ---------- contas do site ---------- */
@@ -500,8 +490,7 @@ document.addEventListener('change',async e=>{
   if(e.target.dataset&&e.target.dataset.pfup!==undefined&&e.target.files&&e.target.files[0]){
     const row=e.target.closest('.pfrow');const k=+row.dataset.pk;const x=pfs[k];if(!x)return;
     if(!x.id)x.id=novoPid();
-    status('Enviando a foto...');
-    try{const blob=await recortarFoto(e.target.files[0],600,750);const r=await adm('/api/criticos/foto?id='+x.id,{method:'PUT',blob});x.fv=r.fv;saveCr();drawCriticosAdm()}
+    try{const blob=await cortarImagem(e.target.files[0],{w:600,h:750,forma:'mold',titulo:'Ajustar foto de '+(x.nome||'crítico'),maxBytes:580000});e.target.value='';if(!blob)return;status('Enviando a foto...');const r=await adm('/api/criticos/foto?id='+x.id,{method:'PUT',blob});x.fv=r.fv;saveCr();drawCriticosAdm()}
     catch(err){status(err.message,true)}
     return;
   }

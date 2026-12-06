@@ -858,6 +858,7 @@ dialog::backdrop{background:rgba(27,20,17,.72)}
 <dialog id="dlg2" class="dlg2" aria-label="Detalhes"><div id="lg"></div></dialog>
 
 <script src="dados.js"></script>
+<script src="corte.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1445,17 +1446,6 @@ function drawConta(){
   <details class="dt"><summary>Excluir conta</summary><form id="fexcluir" class="frm"><p class="hint">Apaga sua conta, suas notas, críticas, previsões e favoritos. Não dá pra desfazer.</p><label>Sua senha<input name="senha" type="password" autocomplete="current-password" required></label><button class="btn2 danger" type="submit">Excluir minha conta</button></form></details>`;
   hydrate();
 }
-async function recortar(file,w,h){
-  const url=URL.createObjectURL(file);
-  try{
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não consegui abrir essa imagem. Tenta uma foto em JPG ou PNG.'));i.src=url});
-    const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;
-    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-    g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,0,0,w,h);
-    for(const q of [.86,.78,.68,.58]){const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<(w>900?850000:380000))return b}
-    throw new Error('Essa imagem ficou grande demais. Tenta outra.');
-  }finally{URL.revokeObjectURL(url)}
-}
 /* ---------- Perfil público (estilo diário de filmes) ---------- */
 let PERFIL=null,perfilU='';
 async function loadPerfil(u){
@@ -1620,9 +1610,11 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.up&&t.files&&t.files[0]){
-    const tipo=t.dataset.up;
-    toast('Enviando...');
-    try{const blob=await recortar(t.files[0],tipo==='foto'?400:1500,tipo==='foto'?400:500);const r=await api('/api/conta/'+tipo,{method:'PUT',body:blob});setEu(r.conta);toast(tipo==='foto'?'Foto trocada!':'Banner trocado!')}
+    const tipo=t.dataset.up,foto=tipo==='foto';
+    try{
+      const blob=await cortarImagem(t.files[0],{w:foto?400:1500,h:foto?400:500,forma:foto?'circ':'ret',titulo:foto?'Ajustar foto de perfil':'Ajustar banner',maxBytes:foto?380000:850000});
+      if(blob){toast('Enviando...');const r=await api('/api/conta/'+tipo,{method:'PUT',body:blob});setEu(r.conta);toast(foto?'Foto trocada!':'Banner trocado!')}
+    }
     catch(err){toast(err.message)}
     t.value='';
   }
