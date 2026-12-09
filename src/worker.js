@@ -212,9 +212,68 @@ const limpaNoticia = (r) => {
   x.d = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$/.test(d) ? d : new Date().toISOString().slice(0, 16);
   const fv = Number(r.fv); if (Number.isInteger(fv) && fv > 0) x.fv = fv;
   const fc = txt(r.fc, 140); if (fc) x.fc = fc;
+  const f = txt(r.f, 100); if (f) x.f = f;
+  const fq = txt(r.fq, 120); if (fq) x.fq = fq;
+  const fy = Number(r.fy); if (Number.isInteger(fy) && fy >= 1900 && fy <= 2100) x.fy = fy;
+  const fi = Number(r.fi); if (Number.isInteger(fi) && fi > 0 && fi < 10) x.fi = fi;
   if (r.destaque === true) x.destaque = true;
   return x;
 };
+// Link da cena do filme de uma notícia: o mesmo que o site usa (título original quando eu conheço o filme)
+const cenaDe = (n) => {
+  const q = n.fq || n.f;
+  if (!q) return '';
+  return `/api/cena?q=${encodeURIComponent(q)}${n.fy ? `&y=${n.fy}` : ''}${n.fi ? `&i=${n.fi}` : ''}`;
+};
+
+// Cena de um filme: a imagem vem do TMDB mas sai pelo próprio site, pra poder entrar na arte do Instagram
+// (o navegador não deixa desenhar imagem de outro site no canvas e depois salvar).
+async function cenaFilme(request, env, ctx, url) {
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+  const y = Number((url.searchParams.get('y') || '').replace(/\D/g, '').slice(0, 4)) || 0;
+  const i = Math.max(0, Math.min(9, parseInt(url.searchParams.get('i') || '0', 10) || 0));
+  if (!q) return new Response('faltou o filme', { status: 400 });
+  if (!env.TMDB_TOKEN) return new Response('sem TMDB', { status: 404 });
+  const cache = caches.default;
+  const key = new Request(`${url.origin}/api/cena?q=${encodeURIComponent(q.toLowerCase())}&y=${y}&i=${i}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const API = env.TMDB_API || 'https://api.themoviedb.org/3';
+  const IMGB = env.TMDB_IMGB || 'https://image.tmdb.org/t/p';
+  const H = { Authorization: `Bearer ${env.TMDB_TOKEN}`, accept: 'application/json' };
+  const pega = async (path, params) => {
+    const r = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, { headers: H });
+    return r.ok ? r.json() : null;
+  };
+  let res = null;
+  try {
+    let achado = null;
+    const tries = y ? [{ primary_release_year: y }, { year: y }, { year: y + 1 }, { primary_release_year: y - 1 }, {}] : [{}];
+    for (const extra of tries) {
+      const d = await pega('search/movie', { query: q, include_adult: 'false', language: 'pt-BR', ...extra });
+      const m = d && (d.results || []).find((x) => x.backdrop_path || x.poster_path);
+      if (m) { achado = m; break; }
+    }
+    let caminho = null;
+    if (achado) {
+      // cenas sem texto por cima (sem idioma), da mais votada pra menos
+      const im = await pega(`movie/${achado.id}/images`, { include_image_language: 'null' });
+      const bs = ((im && im.backdrops) || []).filter((b) => b && b.file_path);
+      if (bs.length) caminho = bs[Math.min(i, bs.length - 1)].file_path;
+      if (!caminho) caminho = achado.backdrop_path || achado.poster_path;
+    }
+    if (caminho && /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(caminho)) {
+      const r = await fetch(`${IMGB}/w1280${caminho}`);
+      const tipo = r.headers.get('content-type') || '';
+      if (r.ok && tipo.startsWith('image/')) {
+        res = new Response(await r.arrayBuffer(), { headers: { 'content-type': tipo, 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff' } });
+      }
+    }
+  } catch { res = null; }
+  if (!res) res = new Response('sem imagem', { status: 404, headers: { 'cache-control': 'public, max-age=3600' } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
 async function noticias(request, env) {
   if (!env.DADOS) return json({ erro: 'armazenamento não configurado' }, 500);
   if (request.method === 'GET') {
@@ -266,7 +325,7 @@ async function paginaNoticia(request, env, url) {
   if (!n) return Response.redirect(url.origin + '/#noticias', 302);
   const titulo = n.t + ' · Cine Piauí';
   const desc = n.l || String(n.x || '').replace(/\s+/g, ' ').slice(0, 200);
-  const img = n.fv ? `${url.origin}/api/img?k=${encodeURIComponent('n:' + n.id)}&v=${n.fv}` : `${url.origin}/a/capa.png`;
+  const img = n.fv ? `${url.origin}/api/img?k=${encodeURIComponent('n:' + n.id)}&v=${n.fv}` : cenaDe(n) ? url.origin + cenaDe(n) : `${url.origin}/a/capa.png`;
   const link = `${url.origin}/n/${n.id}`;
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escHTML(titulo)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1159,6 +1218,7 @@ export default {
     if (url.pathname === '/api/criticos') return criticos(request, env);
     if (url.pathname === '/api/vencedores') return vencedores(request, env);
     if (url.pathname === '/api/noticias') return noticias(request, env);
+    if (url.pathname === '/api/cena' && request.method === 'GET') return cenaFilme(request, env, ctx, url);
     if (url.pathname.startsWith('/n/') && request.method === 'GET') return paginaNoticia(request, env, url);
     if (url.pathname.startsWith('/api/')) {
       const r = (await filmes(request, env, ctx, url)) || (await rotasPublico(request, env, url, ctx));

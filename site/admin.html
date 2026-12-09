@@ -125,6 +125,7 @@ details .f{margin-top:6px;font-size:14px}
 .ned .ajuda{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.45}
 .nfoto{margin-top:8px;aspect-ratio:16/9;max-width:420px;border-radius:6px;overflow:hidden;background:#1b1411;display:flex;align-items:center;justify-content:center;color:#f4e8d0;font-size:14px}
 .nfoto img{width:100%;height:100%;object-fit:cover;display:block}
+.nfoto:not(:has(img)){padding:16px;text-align:center}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
 label.btn{position:relative}
 .sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
@@ -474,13 +475,21 @@ function drawNotEd(){
   <label class="lb" for="nf-l">Linha fina <small>(o resumo que vai embaixo do título, 1 ou 2 frases)</small></label><textarea id="nf-l" data-nf="l" maxlength="320" rows="2">${esc(f.l||'')}</textarea>
   <label class="lb" for="nf-c">Categoria</label><input class="fld" id="nf-c" data-nf="c" list="ntcats" maxlength="40" value="${esc(f.c||'')}" placeholder="Ex.: Globo de Ouro"><datalist id="ntcats">${NT_CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="g2" style="margin-top:0"><div><label class="lb" for="nf-a">Autor</label><input class="fld" id="nf-a" data-nf="a" maxlength="60" value="${esc(f.a||'')}"></div><div><label class="lb" for="nf-d">Data e hora</label><input class="fld" id="nf-d" type="datetime-local" data-nf="d" value="${esc(String(f.d||'').slice(0,16))}"></div></div>
-  <label class="lb">Foto <small>(opcional; aparece no topo da matéria e na arte do Instagram)</small></label>
-  <div class="nfoto">${f.fv?`<img src="/api/img?k=${encodeURIComponent('n:'+f.id)}&v=${f.fv}" alt="">`:'Sem foto'}</div>
-  <div class="tools" style="margin-top:8px"><label class="btn dark">${f.fv?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" data-nfup class="vh"></label>${f.fv?'<button class="btn" data-a="nfrm">Tirar foto</button>':''}</div>
-  <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="Crédito da foto (ex.: Divulgação/Universal)">
+  <label class="lb" for="nf-f">Filme da foto <small>(a cena dele aparece na matéria e na arte do Instagram; vazio = o primeiro filme citado no título ou no texto)</small></label>
+  <input class="fld" id="nf-f" data-nf="f" list="filmes" maxlength="100" value="${esc(f.f||'')}" placeholder="${esc(ntDetecta(f)?'Automático: '+ntDetecta(f):'Ex.: A Odisseia')}">
+  <div class="nfoto" id="nfoto">${ntFotoHTML(f)}</div>
+  <div class="tools" style="margin-top:8px">${f.fv?'':`<button class="btn" data-a="ncena">Outra cena${f.fi?` (${f.fi+1})`:''}</button>`}<label class="btn dark">${f.fv?'Trocar foto':'Usar foto minha'}<input type="file" accept="image/*" data-nfup class="vh"></label>${f.fv?'<button class="btn" data-a="nfrm">Voltar pra cena do filme</button>':''}</div>
+  <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="${f.fv?'Crédito da foto (ex.: Divulgação/Universal)':'Crédito (vazio = Cena de [filme] · TMDB)'}">
   <label class="lb" for="nf-x">Texto</label><textarea id="nf-x" data-nf="x" rows="16" maxlength="24000">${esc(f.x||'')}</textarea>
   <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo. Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
   <div class="tools"><button class="btn red" data-a="nsalvar">${f.oculta?'Salvar (continua escondida)':'Publicar'}</button><button class="btn" data-a="nvoltar">Voltar</button>${novo?'':`<a class="btn" href="/n/${esc(f.id)}" target="_blank" rel="noopener">Ver no site</a>`}</div></div>`;
+}
+function ntDetecta(n){const k=' '+norm([n.t,n.l,n.x].map(v=>String(v||'')).join(' '))+' ';let best=null,pos=1e9;for(const x of FIDX)for(const key of x.keys){if(key.length<4)continue;const p=k.indexOf(' '+key+' ');if(p>=0&&p<pos){pos=p;best=x.f}}return best?best.t:''}
+function ntCenaAdm(n){const f=String(n.f||'').trim()||ntDetecta(n);if(!f)return '';const ff=findFilm(f),q=ff?(ff.o||ff.t):f,y=ff?2026:0;return `/api/cena?q=${encodeURIComponent(q)}${y?`&y=${y}`:''}${n.fi?`&i=${n.fi}`:''}`}
+function ntFotoHTML(f){
+  if(f.fv)return `<img src="/api/img?k=${encodeURIComponent('n:'+f.id)}&v=${f.fv}" alt="">`;
+  const c=ntCenaAdm(f);
+  return c?`<img src="${c}" alt="" onerror="this.parentNode.textContent='Não achei imagem desse filme. Confira o nome ou envie uma foto.'">`:'Escreva o filme (ou cite um no título) pra puxar a cena';
 }
 function ntIdNovo(t){let b=slugN(t);if(b.length<3)b='noticia-'+b;let id=b,i=2;const usados=new Set(ntTodas().map(x=>x.id));while(usados.has(id))id=b.slice(0,66)+'-'+(i++);return id}
 async function salvarNts(msg){
@@ -488,7 +497,7 @@ async function salvarNts(msg){
   try{const d=await put('/api/noticias',{itens:ntKV});status(msg||`Salvo. No site em até 30 segundos.`);setTimeout(()=>status(''),3500);return d}
   catch(e){status(e.message||'Sem conexão. Tenta de novo.',true);return null}
 }
-const ntLimpo=f=>{const o={id:f.id,t:String(f.t||'').trim()};for(const k of ['l','c','x','a','fc']){const v=String(f[k]||'').trim();if(v)o[k]=v}o.d=String(f.d||'').slice(0,16)||agoraLocal();if(f.fv)o.fv=f.fv;if(f.oculta)o.oculta=true;return o};
+const ntLimpo=f=>{const o={id:f.id,t:String(f.t||'').trim()};for(const k of ['l','c','x','a','fc']){const v=String(f[k]||'').trim();if(v)o[k]=v}{const fm=String(f.f||'').trim()||ntDetecta(f);if(fm){o.f=fm;const ff=findFilm(fm);if(ff){o.fq=ff.o||ff.t;o.fy=2026}}if(f.fi)o.fi=f.fi}o.d=String(f.d||'').slice(0,16)||agoraLocal();if(f.fv)o.fv=f.fv;if(f.oculta)o.oculta=true;return o};
 async function ntAcao(a,el){
   const id=el&&el.dataset.nid;const x=id&&ntTodas().find(y=>y.id===id);
   if(a==='nnova'){ntEd='novo';ntF={t:'',l:'',c:'',a:'José Belchior',d:agoraLocal(),x:''};drawNotAdm();window.scrollTo(0,0);$('#nf-t').focus();return}
@@ -499,7 +508,8 @@ async function ntAcao(a,el){
     if(!igual)ntKV.push(o);drawNotAdm();await salvarNts(o.oculta?'Escondida. Some do site em até 30 segundos.':'De volta no site em até 30 segundos.');return}
   if(a==='ndel'&&x){if(!confirm('Apagar esta notícia de vez?'))return;ntKV=ntKV.filter(y=>y.id!==x.id);drawNotAdm();await salvarNts('Apagada.');if(x.fv)try{await adm('/api/adm/noticia-foto?id='+x.id,{method:'DELETE'})}catch(e){}return}
   if(a==='norig'&&x){if(!confirm('Desfazer suas mudanças e voltar ao texto original?'))return;ntKV=ntKV.filter(y=>y.id!==x.id);drawNotAdm();await salvarNts('Voltou ao original.');return}
-  if(a==='nfrm'&&ntF){try{await adm('/api/adm/noticia-foto?id='+ntF.id,{method:'DELETE'})}catch(e){}delete ntF.fv;drawNotEd();status('Foto tirada. Toque em Publicar pra salvar.');return}
+  if(a==='ncena'&&ntF){ntF.fi=((ntF.fi||0)+1)%6;if(!ntF.fi)delete ntF.fi;drawNotEd();return}
+  if(a==='nfrm'&&ntF){try{await adm('/api/adm/noticia-foto?id='+ntF.id,{method:'DELETE'})}catch(e){}delete ntF.fv;drawNotEd();status('Agora vale a cena do filme. Toque em Publicar pra salvar.');return}
   if(a==='nsalvar'&&ntF){
     if(!String(ntF.t||'').trim()){status('Falta o título.',true);$('#nf-t').focus();return}
     if(!String(ntF.x||'').trim()&&!confirm('A notícia está sem texto. Publicar mesmo assim?'))return;
@@ -523,7 +533,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.ca){const el=b.closest('[data-user]');if(!el)return;if(b.dataset.ca==='apagarcritica'){if(!confirm('Apagar o texto dessa crítica?'))return;try{await adm('/api/adm/conta',{method:'POST',body:{user:el.dataset.user,acao:'apagarcritica',f:el.dataset.f}});status('Apagada.');loadComu()}catch(err){status(err.message,true)}return}acaoConta(el.dataset.user,b.dataset.ca);return}
   if(b.dataset.vaw){vaw=b.dataset.vaw;drawVencAdm();return}
   const a=b.dataset.a;
-  if(a&&/^n(nova|edit|voltar|hide|del|orig|frm|salvar)$/.test(a)){ntAcao(a,b.closest('[data-nid]'));return}
+  if(a&&/^n(nova|edit|voltar|hide|del|orig|frm|salvar|cena)$/.test(a)){ntAcao(a,b.closest('[data-nid]'));return}
   if(a==='cadd'){crs.unshift({c:'',v:'',f:'',n:'',t:'',l:''});drawCriticosAdm();const el=document.querySelector('.crow [data-cf=c]');if(el)el.focus();return}
   if(a==='cpaste'){crPaste=!crPaste;drawCriticosAdm();if(crPaste)$('#cpt').focus();return}
   if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Estrelas | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
@@ -562,7 +572,7 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{
-  if(e.target.dataset&&e.target.dataset.nf&&ntF){ntF[e.target.dataset.nf]=e.target.value;return}
+  if(e.target.dataset&&e.target.dataset.nf&&ntF){ntF[e.target.dataset.nf]=e.target.value;if(['f','t','l','x'].includes(e.target.dataset.nf)&&!ntF.fv){clearTimeout(window._nfT);window._nfT=setTimeout(()=>{const el=document.getElementById('nfoto');if(el)el.innerHTML=ntFotoHTML(ntF)},700)}return}
   if(e.target.id==='cq'){cq=e.target.value.trim();clearTimeout(cqTimer);cqTimer=setTimeout(loadContas,350);return}
   const carEl=e.target.closest&&e.target.closest('.car');
   if(carEl&&e.target.dataset.c!=null){const li=carEl.closest('li[data-n]');const n=li.dataset.n;const c=(carOf(n)||['','','']).slice();c[+e.target.dataset.c]=e.target.dataset.c==='2'?e.target.value:e.target.value.replace(/\D/g,'');const i=parseInt(c[0],10)||0,v=Math.min(i,parseInt(c[1],10)||0);carOv[n]=c[2]?[i,v,c[2]]:[i,v];saveCar();return}
