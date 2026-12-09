@@ -441,7 +441,7 @@ async function salvarVenc(){
 /* As que o Claude escreve ficam em noticias.json. As daqui ficam no servidor e valem por cima:
    editar uma do Claude guarda uma cópia sua com o mesmo link; esconder tira do site sem apagar. */
 let ntBase=[],ntKV=[],ntEd=null,ntF=null,ntOk=false;
-const NT_CATS=['Globo de Ouro',"Critics' Choice",'Oscar','BAFTA','Actor Awards','Prêmios da crítica','Festivais','Bilheteria','Cinema brasileiro','Estreias','Geral'];
+const NT_CATS=['Oscar','Globo de Ouro',"Critics' Choice",'BAFTA','Actor Awards','Sindicatos','Prêmios da crítica','Spirit Awards','Internacionais','Festivais','Bilheteria','Cinema brasileiro','Estreias','Geral'];
 const agoraLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const slugN=t=>norm(t).replace(/ /g,'-').slice(0,70).replace(/-+$/,'')||'noticia';
 async function loadNotAdm(){
@@ -481,7 +481,7 @@ function drawNotEd(){
   <div class="tools" style="margin-top:8px">${f.fv?'':`<button class="btn" data-a="ncena">Outra cena${f.fi?` (${f.fi+1})`:''}</button>`}<label class="btn dark">${f.fv?'Trocar foto':'Usar foto minha'}<input type="file" accept="image/*" data-nfup class="vh"></label>${f.fv?'<button class="btn" data-a="nfrm">Voltar pra cena do filme</button>':''}</div>
   <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="${f.fv?'Crédito da foto (ex.: Divulgação/Universal)':'Crédito (vazio = Cena de [filme] · TMDB)'}">
   <label class="lb" for="nf-x">Texto</label><textarea id="nf-x" data-nf="x" rows="16" maxlength="24000">${esc(f.x||'')}</textarea>
-  <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo. Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
+  <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo; com <b>### </b>, nome de categoria (pra listas de indicados). Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
   <div class="tools"><button class="btn red" data-a="nsalvar">${f.oculta?'Salvar (continua escondida)':'Publicar'}</button><button class="btn" data-a="nvoltar">Voltar</button>${novo?'':`<a class="btn" href="/n/${esc(f.id)}" target="_blank" rel="noopener">Ver no site</a>`}</div></div>`;
 }
 function ntDetecta(n){const k=' '+norm([n.t,n.l,n.x].map(v=>String(v||'')).join(' '))+' ';let best=null,pos=1e9;for(const x of FIDX)for(const key of x.keys){if(key.length<4)continue;const p=k.indexOf(' '+key+' ');if(p>=0&&p<pos){pos=p;best=x.f}}return best?best.t:''}
