@@ -24,7 +24,7 @@ const OSC=[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],[
 const AW=[
 {id:'oscar',nome:'Oscar',ed:'99ª cerimônia',ind:'2027-01-21',cer:'2027-03-14',vagas:5,fase:'cotados',cats:OSC},
 {id:'cc',nome:"Critics' Choice",ed:'32ª edição',info:'Às 21h de Brasília',ind:'2026-12-04',cer:'2027-01-03',vagas:6,fase:'cotados',cats:[['Melhor Filme','filme',10],['Direção','direcao'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Jovem Ator ou Atriz','jovem'],['Elenco','elenco'],['Roteiro Original','rorig'],['Roteiro Adaptado','radap'],['Fotografia','foto'],['Design de Produção','prod'],['Montagem','montagem'],['Figurino','figurino'],['Cabelo e Maquiagem','make'],['Efeitos Visuais','vfx'],['Dublês','dubles'],['Animação','anim'],['Comédia','comedia'],['Língua Estrangeira','intl'],['Canção Original','song'],['Trilha Sonora','trilha'],['Som','som']]},
-{id:'gg',nome:'Globo de Ouro',ed:'84ª cerimônia',ind:'2026-12-07',cer:'2027-01-10',vagas:6,fase:'cotados',info:'Apresentação de Nikki Glaser',cats:[['Filme Drama','gdrama'],['Filme Comédia ou Musical','gcom'],['Direção','direcao'],['Ator Drama','ator_drama'],['Atriz Drama','atriz_drama'],['Ator Comédia ou Musical','ator_com'],['Atriz Comédia ou Musical','atriz_com'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro','roteiro'],['Língua Não Inglesa','intl'],['Animação','anim'],['Trilha Sonora','trilha'],['Canção Original','song'],['Bilheteria','bilheteria',8]],note:'Tudo Pode Ser Visto não pode concorrer no Globo de Ouro.'},
+{id:'gg',nome:'Globo de Ouro',ed:'84ª cerimônia',ind:'2026-12-07',cer:'2027-01-10',vagas:6,fase:'cotados',info:'Apresentação de Nikki Glaser',cats:[['Filme Drama','gdrama'],['Filme Comédia ou Musical','gcom'],['Direção','direcao'],['Ator Drama','ator_drama'],['Atriz Drama','atriz_drama'],['Ator Comédia ou Musical','ator_com'],['Atriz Comédia ou Musical','atriz_com'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Roteiro','roteiro'],['Língua Não Inglesa','intl'],['Animação','anim'],['Trilha Sonora','trilha'],['Canção Original','song'],['Bilheteria','bilheteria',8]],note:'Tudo Pode Ser Visto concorre só em Bilheteria no Globo de Ouro.'},
 {id:'bafta',nome:'BAFTA',ed:'80ª edição',ind:'2027-01-19',cer:'2027-02-21',vagas:5,fase:'cotados',info:'Em Londres',cats:[['Melhor Filme','filme',5],['Filme Britânico','brit',10],['Direção','direcao',6],['Ator','ator',6],['Atriz','atriz',6],['Ator Coadjuvante','coator',6],['Atriz Coadjuvante','coatriz',6],['Roteiro Original','rorig',5],['Roteiro Adaptado','radap',5],['Língua Não Inglesa','intl',5],['Animação','anim',3],['Documentário','doc',5],['Elenco','elenco',5]],note:'A lista longa do BAFTA sai em 7 de janeiro.'},
 {id:'aa',nome:'Actor Awards',ed:'33ª edição',ind:null,indTxt:'janeiro',cer:'2027-02-28',vagas:5,fase:'cotados',info:'Ao vivo na Netflix, às 22h de Brasília',cats:[['Elenco','elenco'],['Ator','ator'],['Atriz','atriz'],['Ator Coadjuvante','coator'],['Atriz Coadjuvante','coatriz'],['Dublês','dubles']],note:'É o antigo SAG Awards. A data das indicações ainda não saiu.'}];
 const AWm=Object.fromEntries(AW.map(a=>[a.id,a]));
@@ -364,7 +364,7 @@ const PALPITES={
     song:{upd:'2026-12-05',rows:[
       {n:'La Nieve',s:'A Bola Preta',i:98.35},
       {n:'I Knew It, I Knew You',s:'Toy Story 5',i:97.89},
-      {n:'This City May Have Chewed Me Up',s:'A Grande Estreia',i:96.54},
+      {n:"This City May Have Chewed Me Up (But It Hasn't Spit Me Out)",s:'A Grande Estreia',i:96.54},
       {n:"When I'm Home",s:'A Odisseia',i:87.07},
       {n:'Runway',s:'O Diabo Veste Prada 2',i:71.43},
       {n:'The Better Part of Bravery',s:'Wildwood',i:41.80}
@@ -390,7 +390,7 @@ const CARREIRA={
 };
 
 /* Indicados oficiais. Quando uma premiação tem lista aqui, a aba dela passa a mostrar os indicados de verdade.
-   Cada linha: [nome, detalhe]. Fonte: lista do Critics Choice Association de 4/dez/2026. */
+   Cada linha: [nome, detalhe]. Fontes: Critics Choice Association (4/dez/2026) e Globo de Ouro (7/dez/2026). */
 const OFICIAIS={
   cc:{
     anunciado:'2026-12-04',
@@ -417,6 +417,25 @@ const OFICIAIS={
     song:[['Your God Is Sleeping','Behemoth!'],["This City May Have Chewed Me Up (But It Hasn't Spit Me Out)",'A Grande Estreia'],['La Nieve','A Bola Preta'],["When I'm Home",'A Odisseia'],['How to Write a Song Without You','Power Ballad'],['I Knew It, I Knew You','Toy Story 5']],
     trilha:[['Behemoth!','Nove compositores, entre eles Michael Giacchino'],['Godzilla Minus Zero','Naoki Sato'],['A Bola Preta','Raül Refree'],['A Odisseia','Ludwig Göransson'],['Devoradores de Estrelas','Daniel Pemberton'],['Tudo Pode Ser Visto','Ari Balouzian']],
     som:[['Behemoth!','David Acord, Margit Pfeiffer e equipe'],['Duna: Parte Três','Gareth John, Richard King e equipe'],['Godzilla Minus Zero','Natsuko Inoue e Hisafumi Takeuchi'],['A Odisseia',"Willie Burton, Craig Henighan, Gary A. Rizzo e Kevin O'Connell"],['Devoradores de Estrelas','Erik Aadahl, Ethan Van der Ryn e equipe'],['Tuner','Johnnie Burn']]
+  },
+  /* Globo de Ouro: lista oficial de 7/dez/2026 */
+  gg:{
+    anunciado:'2026-12-07',
+    gdrama:[['All of a Sudden','Ryusuke Hamaguchi'],['Club Kid','Jordan Firstman'],['Fjord','Cristian Mungiu'],['A Bola Preta','Javier Calvo e Javier Ambrossi'],['A Odisseia','Christopher Nolan'],['Possible Love','Lee Chang-dong']],
+    gcom:[['A Grande Estreia','Jesse Eisenberg'],['I Play Rocky','Peter Farrelly'],['O Convite','Olivia Wilde'],['Obsessão','Curry Barker'],['Devoradores de Estrelas','Phil Lord e Christopher Miller'],['Wild Horse Nine','Martin McDonagh']],
+    direcao:[['Javier Calvo e Javier Ambrossi','A Bola Preta'],['Jesse Eisenberg','A Grande Estreia'],['Alejandro G. Iñárritu','Digger'],['Martin McDonagh','Wild Horse Nine'],['Christopher Nolan','A Odisseia'],['Olivia Wilde','O Convite']],
+    ator_drama:[['Matt Damon','A Odisseia'],['Pedro Pascal','Behemoth!'],['Robert Pattinson','Primetime'],['Andrew Scott','Elsinore'],['Sebastian Stan','Fjord'],['John Turturro','O Último Batedor de Carteiras']],
+    atriz_drama:[['Emily Blunt','Disclosure Day'],['Jeon Do-yeon','Possible Love'],['Virginie Efira','All of a Sudden'],['Sandra Hüller','Rose'],['Renate Reinsve','Fjord'],['Léa Seydoux','Gentle Monster']],
+    ator_com:[['Yura Borisov','Artificial'],['Tom Cruise','Digger'],['Ryan Gosling','Devoradores de Estrelas'],['Anthony Ippolito','I Play Rocky'],['John Malkovich','Wild Horse Nine'],['Seth Rogen','O Convite']],
+    atriz_com:[['Olivia Colman','Wicker'],['Hannah Einbinder','Teenage Sex and Death at Camp Miasma'],['Julianne Moore','A Grande Estreia'],['Inde Navarrette','Obsessão'],['Olivia Wilde','O Convite'],['Zendaya','The Drama']],
+    coator:[['Andrew Garfield','Artificial'],['Paul Giamatti','A Grande Estreia'],['Guitarricadelafuente','A Bola Preta'],['John Leguizamo','A Odisseia'],['Edward Norton','O Convite'],['Sam Rockwell','Wild Horse Nine']],
+    coatriz:[['Penélope Cruz','O Convite'],['Anne Hathaway','A Odisseia'],['Sandra Hüller','A Terra do Meu Pai'],['Samantha Morton','A Odisseia'],["Kate O'Flynn",'Tender Loving Care'],['Tao Okamoto','All of a Sudden']],
+    roteiro:[['A Bola Preta','Javier Calvo, Javier Ambrossi e Alberto Conejero'],['Possible Love','Lee Chang-dong e Oh Jung-mi'],['A Grande Estreia','Jesse Eisenberg'],['All of a Sudden','Ryusuke Hamaguchi'],['O Convite','Will McCormack e Rashida Jones'],['Wild Horse Nine','Martin McDonagh']],
+    intl:[['All of a Sudden','França'],['A Terra do Meu Pai','Polônia'],['Fjord','França, Noruega e Romênia'],['A Bola Preta','Espanha'],['Minotaur','França'],['Possible Love','Coreia do Sul']],
+    anim:[['Coyote vs. Acme','Ketchup Entertainment'],['Iron Boy','Sony Pictures Classics'],['Ray Gunn','Netflix'],['Tangles','IFC'],['Toy Story 5','Pixar'],['Wildwood','Laika']],
+    trilha:[['Artificial','Damon Albarn'],['Behemoth!','The Behemoth! Collective'],['A Odisseia','Ludwig Göransson'],['Devoradores de Estrelas','Daniel Pemberton'],['A Bola Preta','Raül Refree'],['Duna: Parte Três','Hans Zimmer']],
+    song:[['I Knew It, I Knew You','Toy Story 5'],['La Nieve','A Bola Preta'],['The Better Part of Bravery','Wildwood'],["This City May Have Chewed Me Up (But It Hasn't Spit Me Out)",'A Grande Estreia'],["When I'm Home",'A Odisseia'],['Your God Is Sleeping','Behemoth!']],
+    bilheteria:[['Backrooms','Kane Parsons'],['Godzilla Minus Zero','Takashi Yamazaki'],['Michael','Antoine Fuqua'],['Obsessão','Curry Barker'],['A Odisseia','Christopher Nolan'],['Spider-Man: Brand New Day','Destin Daniel Cretton'],['Toy Story 5','Pixar'],['Tudo Pode Ser Visto','Nathan Fielder e Lance Oppenheim']]
   }
 };
 
@@ -450,7 +469,7 @@ const PREVISTOS={
     intl:[['A Bola Preta'],['All of a Sudden'],['Possible Love'],['Fjord'],['A Terra do Meu Pai'],['Rose']],
     anim:[['Wildwood'],['Toy Story 5'],['Hoppers'],['Coyote vs. Acme'],['Tangles'],['Ray Gunn']],
     trilha:[['Devoradores de Estrelas'],['A Odisseia'],['Duna: Parte Três'],['A Bola Preta'],['Disclosure Day'],['Behemoth!']],
-    song:[['La Nieve','A Bola Preta'],['I Knew It, I Knew You','Toy Story 5'],['This City May Have Chewed Me Up','A Grande Estreia'],["When I'm Home",'A Odisseia'],['Runway','O Diabo Veste Prada 2'],['The Better Part of Bravery','Wildwood']]
+    song:[['La Nieve','A Bola Preta'],['I Knew It, I Knew You','Toy Story 5'],["This City May Have Chewed Me Up (But It Hasn't Spit Me Out)",'A Grande Estreia'],["When I'm Home",'A Odisseia'],['Runway','O Diabo Veste Prada 2'],['The Better Part of Bravery','Wildwood']]
   }
 };
 

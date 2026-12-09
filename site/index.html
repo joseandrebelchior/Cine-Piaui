@@ -945,6 +945,57 @@ html[data-tema=escuro] .gdchip.on i{color:#2f6b3a}
 html[data-tema=escuro] .gdev,html[data-tema=escuro] .gdh{box-shadow:inset 0 0 0 1px #2b2420}
 html[data-tema=escuro] .hist i{background:#e0b13a}
 
+/* ===== Notícias ===== */
+.ntchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:14px 0 2px;margin-right:calc(-1 * max(4vw,16px))}
+.ntchips::-webkit-scrollbar{display:none}
+.ntchips button{flex:none;border:1px solid var(--ln);background:var(--pa);color:var(--ink);border-radius:18px;min-height:36px;padding:0 14px;font:700 13px 'Roboto Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.ntchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#ntl{margin-top:16px}
+.ntk{font:700 12px 'Roboto Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.ntd{font-size:13px;color:var(--mut);margin-top:4px}
+.ntman{display:block;color:inherit;text-decoration:none;background:var(--pa);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.ntmi{aspect-ratio:16/9;background:var(--dk);position:relative;overflow:hidden}
+.ntmi img,.ntth img{width:100%;height:100%;object-fit:cover;display:block}
+.ntmb{padding:14px 16px 16px}
+.ntman h2{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(25px,5.4vw,36px);line-height:1.12;margin-top:4px}
+.ntman .ntl{font-size:16px;color:var(--mut);margin-top:6px;line-height:1.4}
+.ntman:hover h2,.ntc:hover h3{color:var(--red)}
+.ntsem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 80% 10%,rgba(200,16,46,.35),transparent 60%),var(--dk);color:#f4e8d0}
+.ntsem svg{width:28%;max-width:96px;aspect-ratio:1;fill:var(--red);color:var(--red)}
+.ntsem span{font:700 12px 'Roboto Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;padding:0 8px}
+.ntls{display:grid;gap:10px;margin-top:12px}
+@media(min-width:760px){.ntls{grid-template-columns:1fr 1fr}}
+.ntc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;color:inherit;text-decoration:none;background:var(--pa);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.ntth{aspect-ratio:1;border-radius:6px;overflow:hidden;position:relative}
+.ntth.ntsem svg{width:42%}
+.ntth.ntsem span{font-size:10px;letter-spacing:.1em}
+.ntc h3{font-family:Oswald,sans-serif;font-weight:600;font-size:18px;line-height:1.18;margin-top:2px}
+.nta{max-width:720px;margin:0 auto;padding-top:18px}
+.ntback{display:inline-block;font:700 13px 'Roboto Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-decoration:none;margin-bottom:16px}
+.ntback:hover{color:var(--red)}
+.ntt{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(31px,6.6vw,48px);line-height:1.08;margin-top:6px}
+.nta>.ntl{font-size:19px;line-height:1.45;color:var(--mut);margin-top:10px}
+.ntm{font-size:14px;color:var(--mut);margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
+.ntm b{color:var(--ink)}
+.ntsh{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.ntsh .btn2 svg{width:18px;height:18px}
+.ntfig{margin:8px 0 18px}
+.ntfig img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:var(--dk)}
+.ntfig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.ntx{font-size:18px;line-height:1.65}
+.ntx p{margin:0 0 16px}
+.ntx h2{font-family:Oswald,sans-serif;font-weight:600;font-size:23px;text-transform:uppercase;line-height:1.2;margin:28px 0 10px;padding-top:10px;border-top:3px solid var(--ink)}
+.ntx ul{margin:0 0 16px;padding-left:22px}
+.ntx li{margin-bottom:6px}
+.ntx a{color:var(--red);font-weight:700}
+.ntrh{margin-top:28px}
+.ntfmt{margin:4px 0 12px}
+.ntshp img{display:block;max-width:100%;max-height:56vh;margin:0 auto;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.nthelp{font-size:14px;color:var(--mut);margin-top:12px;line-height:1.45}
+.ntfmt~.sha .btn2{flex:1 1 auto}
+@media(min-width:900px){.ntman{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ntmi{aspect-ratio:auto;min-height:320px}.ntmb{padding:26px 28px;align-self:center}.ntman h2{font-size:34px}}
+@media(max-width:600px){.ntsh .btn2{flex:1 1 auto}}
+
 </style>
 <script>try{var tm=localStorage.getItem('jb-tema');tm=tm?JSON.parse(tm):'';if(!tm&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)tm='escuro';if(tm==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 </head>
@@ -957,9 +1008,9 @@ html[data-tema=escuro] .hist i{background:#e0b13a}
   <button class="tema" id="tema" type="button" aria-label="Tema escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <a class="acct" id="acct" href="#conta" aria-label="Entrar ou criar conta"><span class="an2">Entrar</span></a>
 </div>
-  <nav class="mnav" aria-label="Seções"><a href="#palpites">Palpites</a><a href="#previsoes">Previsões <i class="nw">novo</i></a><a href="#favoritos">Favoritos <i class="nw">novo</i></a><a href="#criticos">Críticos <i class="nw">novo</i></a><a href="#notas">Dê sua nota <i class="nw">novo</i></a><a href="#ranking">Ranking <i class="nw">novo</i></a><a href="#termometro">Termômetro</a><a href="#checklist">Check List</a><a href="#onde-assistir">Onde assistir</a><a href="#datas">Datas</a></nav>
+  <nav class="mnav" aria-label="Seções"><a href="#palpites">Palpites</a><a href="#noticias">Notícias <i class="nw">novo</i></a><a href="#previsoes">Previsões <i class="nw">novo</i></a><a href="#favoritos">Favoritos <i class="nw">novo</i></a><a href="#criticos">Críticos <i class="nw">novo</i></a><a href="#notas">Dê sua nota <i class="nw">novo</i></a><a href="#ranking">Ranking <i class="nw">novo</i></a><a href="#termometro">Termômetro</a><a href="#checklist">Check List</a><a href="#onde-assistir">Onde assistir</a><a href="#datas">Datas</a></nav>
 </header>
-<div class="drawer" id="drawer"><nav aria-label="Menu"><div class="top"><span class="logo"><svg class="lm" aria-hidden="true"><use href="#piaui"/></svg><span class="lt"><b>Cine Piauí</b></span></span><button class="x" id="dclose" aria-label="Fechar menu">×</button></div><a href="#palpites">Palpites</a><a href="#previsoes">Previsões <i class="nw">novo</i></a><a href="#favoritos">Favoritos <i class="nw">novo</i></a><a href="#criticos">Críticos <i class="nw">novo</i></a><a href="#notas">Dê sua nota <i class="nw">novo</i></a><a href="#ranking">Ranking <i class="nw">novo</i></a><a href="#termometro">Termômetro</a><a href="#checklist">Check List</a><a href="#onde-assistir">Onde assistir</a><a href="#datas">Datas</a><a href="#conta">Minha conta</a><a href="#instalar">Pôr na tela inicial</a></nav></div>
+<div class="drawer" id="drawer"><nav aria-label="Menu"><div class="top"><span class="logo"><svg class="lm" aria-hidden="true"><use href="#piaui"/></svg><span class="lt"><b>Cine Piauí</b></span></span><button class="x" id="dclose" aria-label="Fechar menu">×</button></div><a href="#palpites">Palpites</a><a href="#noticias">Notícias <i class="nw">novo</i></a><a href="#previsoes">Previsões <i class="nw">novo</i></a><a href="#favoritos">Favoritos <i class="nw">novo</i></a><a href="#criticos">Críticos <i class="nw">novo</i></a><a href="#notas">Dê sua nota <i class="nw">novo</i></a><a href="#ranking">Ranking <i class="nw">novo</i></a><a href="#termometro">Termômetro</a><a href="#checklist">Check List</a><a href="#onde-assistir">Onde assistir</a><a href="#datas">Datas</a><a href="#conta">Minha conta</a><a href="#instalar">Pôr na tela inicial</a></nav></div>
 
 <main>
 <section id="v-palpites" class="view">
@@ -1040,6 +1091,12 @@ html[data-tema=escuro] .hist i{background:#e0b13a}
   <div class="cta" id="cta"></div>
 </div></section>
 <section id="v-perfil" class="view"><div id="pfl"></div></section>
+<section id="v-noticias" class="view"><div class="in">
+  <header class="ph1"><h1>Notícias</h1><p class="intro">O que está acontecendo na temporada de prêmios, todo dia. Toque em uma notícia pra ler e compartilhar no Instagram.</p></header>
+  <div class="ntchips" id="ntf"></div>
+  <div id="ntl"></div>
+</div></section>
+<section id="v-noticia" class="view"><div class="in"><article class="nta" id="nta"></article></div></section>
 </main>
 
 <footer><div class="in">
@@ -1955,6 +2012,9 @@ function drawPerfil(){
 async function fontesProntas(){try{await Promise.all(['700 90px Oswald','600 44px Oswald','500 30px Outfit','500 40px Jost','400 30px "Roboto Condensed"','700 30px "Roboto Condensed"'].map(f=>document.fonts.load(f)))}catch(e){}}
 const fitFont=(g,t,peso,fam,max,size,min)=>{let s=size;g.font=`${peso} ${s}px ${fam}`;while(g.measureText(t).width>max&&s>min){s-=2;g.font=`${peso} ${s}px ${fam}`}return s};
 const espaco=(g,v)=>{try{g.letterSpacing=v}catch(e){}};
+/* segura o canvas até o PNG ficar pronto: sem isso o navegador pode jogar o canvas fora e o toBlob nunca responde */
+const CANV=new Set();
+const canvasBlob=c=>new Promise(ok=>{CANV.add(c);let feito=false;const fim=b=>{if(feito)return;feito=true;CANV.delete(c);ok(b)};try{c.toBlob(fim,'image/png')}catch(e){fim(null)}setTimeout(()=>{if(feito)return;try{const u=c.toDataURL('image/png'),bin=atob(u.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);fim(new Blob([a],{type:'image/png'}))}catch(e){fim(null)}},6000)});
 const carregaImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 async function gerarImagem({kicker,titulo,sub,linhas}){
   await fontesProntas();
@@ -1996,7 +2056,7 @@ async function gerarImagem({kicker,titulo,sub,linhas}){
   g.font='600 34px Oswald';const cw=g.measureText(cta).width+64;
   g.fillStyle='#f4e8d0';const cx=(W-cw)/2,cy=1752;g.beginPath();if(g.roundRect)g.roundRect(cx,cy,cw,72,36);else g.rect(cx,cy,cw,72);g.fill();
   g.fillStyle='#a30c24';g.textAlign='center';g.fillText(cta,W/2,cy+48);g.textAlign='left';
-  return new Promise(ok=>c.toBlob(ok,'image/png'));
+  return canvasBlob(c);
 }
 let SHURL='';
 async function openShare(o){
@@ -2167,6 +2227,180 @@ document.addEventListener('submit',async e=>{
   finally{if(bt)bt.disabled=false}
 });
 
+/* ---------- Notícias: as minhas (noticias.json) + as do painel (KV), o painel vale por cima ---------- */
+let NOTS=null,ntPend=null,ntCat='',NSH=null,NSHURL='';
+const ntImg=n=>n&&n.fv?`/api/img?k=${encodeURIComponent('n:'+n.id)}&v=${n.fv}`:'';
+const ntLink=n=>'https://cinepiaui.com.br/n/'+n.id;
+const ntDate=d=>{const s=String(d||'');if(!s)return new Date(0);return new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s)?s:(s.length===10?s+'T12:00':s)+':00-03:00')};
+const ntDia=d=>ntDate(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric',timeZone:'America/Fortaleza'}).replace(/\./g,'');
+const ntHora=d=>{const t=ntDate(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Fortaleza'});return t.replace(':','h')};
+function ntQuando(d){
+  const ms=Date.now()-ntDate(d).getTime();
+  if(ms>=0&&ms<36e5)return 'há '+Math.max(1,Math.round(ms/6e4))+' min';
+  if(ms>=0&&ms<864e5)return 'há '+Math.round(ms/36e5)+' h';
+  if(ms>=0&&ms<1728e5)return 'ontem';
+  return ntDia(d);
+}
+async function loadNots(forca){
+  if(NOTS&&!forca)return NOTS;
+  if(ntPend)return ntPend;
+  ntPend=(async()=>{
+    const [b,k]=await Promise.all([
+      fetch('/noticias.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch('/api/noticias',{cache:'no-store'}).then(r=>r.ok?r.json():{itens:[]}).catch(()=>({itens:[]}))
+    ]);
+    const m=new Map();
+    for(const x of Array.isArray(b)?b:[])if(x&&x.id)m.set(x.id,x);
+    for(const x of (k&&Array.isArray(k.itens)?k.itens:[]))if(x&&x.id)m.set(x.id,x);
+    NOTS=[...m.values()].filter(x=>!x.oculta&&x.t).sort((a,c)=>ntDate(c.d)-ntDate(a.d));
+    ntPend=null;return NOTS;
+  })();
+  return ntPend;
+}
+function ntTile(n,cls){
+  const src=ntImg(n);
+  return src?`<div class="${cls}"><img src="${src}" alt="" loading="lazy"></div>`:`<div class="${cls} ntsem"><svg aria-hidden="true"><use href="#piaui"/></svg><span>${esc(n.c||'Notícia')}</span></div>`;
+}
+function mdN(t){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(m,a,u)=>`<a href="${u}" target="_blank" rel="noopener">${a}</a>`);
+  return String(t||'').split(/\n{2,}/).map(bl=>{
+    const b=bl.trim();if(!b)return '';
+    if(/^##\s/.test(b))return `<h2>${inl(b.replace(/^##\s+/,''))}</h2>`;
+    const ls=b.split('\n');
+    if(ls.every(l=>/^[-•]\s/.test(l.trim())))return `<ul>${ls.map(l=>`<li>${inl(l.trim().replace(/^[-•]\s+/,''))}</li>`).join('')}</ul>`;
+    return `<p>${ls.map(inl).join('<br>')}</p>`;
+  }).join('');
+}
+async function drawNoticias(){
+  const el=$('#ntl');if(!el)return;
+  if(!NOTS)el.innerHTML='<p class="mut">Carregando as notícias...</p>';
+  const l=await loadNots();
+  const cats=[...new Set(l.map(n=>n.c).filter(Boolean))];
+  if(ntCat&&!cats.includes(ntCat))ntCat='';
+  const vis=ntCat?l.filter(n=>n.c===ntCat):l;
+  $('#ntf').innerHTML=cats.length>1?`<button data-ntcat="" aria-pressed="${!ntCat}">Todas</button>${cats.map(c=>`<button data-ntcat="${esc(c)}" aria-pressed="${ntCat===c}">${esc(c)}</button>`).join('')}`:'';
+  if(!vis.length){el.innerHTML='<p class="mut">Ainda não tem notícia aqui.</p>';return}
+  const [m,...r]=vis;
+  el.innerHTML=`<a class="ntman" href="#n/${esc(m.id)}">${ntTile(m,'ntmi')}<div class="ntmb"><p class="ntk">${esc(m.c||'Notícia')}</p><h2>${esc(m.t)}</h2>${m.l?`<p class="ntl">${esc(m.l)}</p>`:''}<p class="ntd">${esc(ntQuando(m.d))}</p></div></a>
+  <div class="ntls">${r.map(n=>`<a class="ntc" href="#n/${esc(n.id)}">${ntTile(n,'ntth')}<div><p class="ntk">${esc(n.c||'Notícia')}</p><h3>${esc(n.t)}</h3><p class="ntd">${esc(ntQuando(n.d))}</p></div></a>`).join('')}</div>`;
+}
+async function drawNoticia(id){
+  const el=$('#nta');if(!el)return;
+  if(!NOTS)el.innerHTML='<p class="mut">Carregando...</p>';
+  const l=await loadNots();
+  const n=l.find(x=>x.id===id);
+  if(!n){el.innerHTML='<p class="mut">Essa notícia não existe mais.</p><p><a class="btn2 ghost" href="#noticias">Ver todas as notícias</a></p>';return}
+  document.title=n.t+' · Cine Piauí';
+  const src=ntImg(n);
+  const rel=l.filter(x=>x.id!==n.id).sort((a,b)=>(b.c===n.c)-(a.c===n.c)||ntDate(b.d)-ntDate(a.d)).slice(0,3);
+  const sh=`<div class="ntsh"><button class="btn2" data-ntshare="${esc(n.id)}">${icoShare} Compartilhar no Instagram</button><button class="btn2 ghost" data-ntlink="${esc(n.id)}">Copiar link</button></div>`;
+  el.innerHTML=`<a class="ntback" href="#noticias">← Notícias</a>
+  <p class="ntk">${esc(n.c||'Notícia')}</p><h1 class="ntt">${esc(n.t)}</h1>${n.l?`<p class="ntl">${esc(n.l)}</p>`:''}
+  <p class="ntm">Por <b>${esc(n.a||'Cine Piauí')}</b> · ${esc(ntDia(n.d))}, ${esc(ntHora(n.d))}</p>
+  ${sh}
+  ${src?`<figure class="ntfig"><img src="${src}" alt="">${n.fc?`<figcaption>${esc(n.fc)}</figcaption>`:''}</figure>`:''}
+  <div class="ntx">${mdN(n.x)}</div>
+  ${sh}
+  ${rel.length?`<h2 class="sh ntrh">Leia também</h2><div class="ntls">${rel.map(x=>`<a class="ntc" href="#n/${esc(x.id)}">${ntTile(x,'ntth')}<div><p class="ntk">${esc(x.c||'Notícia')}</p><h3>${esc(x.t)}</h3><p class="ntd">${esc(ntQuando(x.d))}</p></div></a>`).join('')}</div>`:''}`;
+}
+function quebraLinhas(g,t,max){const ws=String(t).split(/\s+/).filter(Boolean),out=[];let l='';for(const w of ws){const x=l?l+' '+w:w;if(!l||g.measureText(x).width<=max)l=x;else{out.push(l);l=w}}if(l)out.push(l);return out}
+function cobre(g,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
+/* arte do Instagram: verde e dourado, como o perfil do Cine Piauí */
+async function gerarArteN(n,fmt){
+  await fontesProntas();
+  const fd=fmt==='fd',W=1080,H=fd?1350:1920,M=84,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const V1='#0f4a37',V2='#062519',OURO='#d9b45a',CREME='#f6efdc';
+  let gr=g.createLinearGradient(0,0,W*.35,H);gr.addColorStop(0,V1);gr.addColorStop(1,V2);g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createRadialGradient(W*.88,H*.06,10,W*.88,H*.06,W*.75);gr.addColorStop(0,'rgba(217,180,90,.24)');gr.addColorStop(1,'rgba(217,180,90,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(217,180,90,.6)';g.lineWidth=3;g.strokeRect(36,36,W-72,H-72);
+  g.textBaseline='alphabetic';
+  const pth=document.querySelector('#piaui path');
+  if(pth){g.save();g.translate(M,78);g.scale(74/992,74/992);g.fillStyle=OURO;g.fill(new Path2D(pth.getAttribute('d')),'evenodd');g.restore()}
+  g.fillStyle=CREME;espaco(g,'6px');g.font='500 38px Jost';g.fillText('CINE PIAUÍ',M+92,124);
+  espaco(g,'5px');g.font='600 24px Outfit';g.fillStyle=OURO;g.textAlign='right';g.fillText('NOTÍCIAS',W-M,122);g.textAlign='left';
+  let y=fd?196:230;
+  const im=n.fv?await carregaImg(ntImg(n)):null;
+  const pw=W-2*M;
+  const rodape=H-(fd?215:250);
+  if(im){
+    const ph=fd?470:720;cobre(g,im,M,y,pw,ph);
+    g.strokeStyle=OURO;g.lineWidth=3;g.strokeRect(M,y,pw,ph);
+    if(n.fc){espaco(g,'0px');g.font='400 20px "Roboto Condensed"';const cw=g.measureText(n.fc).width;g.fillStyle='rgba(6,37,25,.75)';g.fillRect(M+pw-cw-28,y+ph-38,cw+28,38);g.fillStyle=CREME;g.fillText(n.fc,M+pw-cw-14,y+ph-12)}
+    y+=ph+(fd?56:70);
+  }else if(pth){
+    /* sem foto: o mapa-película bem grande e apagado no fundo */
+    g.save();g.globalAlpha=.07;const sz=fd?900:1200;g.translate(W-sz*.62,H*(fd?.30:.36));g.scale(sz/992,sz/992);g.fillStyle=OURO;g.fill(new Path2D(pth.getAttribute('d')),'evenodd');g.restore();
+  }
+  // título e linha fina cabendo no espaço que sobra
+  const cat=String(n.c||'Notícia').toUpperCase();
+  const T=String(n.t).toUpperCase(),L=n.l?String(n.l):'';
+  const gap=fd?40:56;
+  espaco(g,'0px');
+  let ts=im?(fd?76:96):(fd?104:128),tl,ls=fd?34:40,ll=[],h=0;
+  for(;ts>=44;ts-=4){
+    g.font=`700 ${ts}px Oswald`;tl=quebraLinhas(g,T,pw);
+    g.font=`400 ${ls}px "Roboto Condensed"`;ll=L?quebraLinhas(g,L,pw).slice(0,fd?3:4):[];
+    h=54+gap+tl.length*ts*1.08+(ll.length?36+ll.length*ls*1.3:0);
+    if(y+h<=rodape-40)break;
+  }
+  if(!im)y=Math.max(y,Math.round((y+rodape-40-h)/2));
+  // categoria
+  espaco(g,'5px');g.font='600 28px Outfit';const cw=g.measureText(cat).width+44;
+  g.fillStyle=OURO;g.beginPath();if(g.roundRect)g.roundRect(M,y,cw,54,27);else g.rect(M,y,cw,54);g.fill();
+  g.fillStyle=V2;g.fillText(cat,M+22,y+38);y+=54+gap;
+  espaco(g,'0px');
+  g.font=`700 ${ts}px Oswald`;g.fillStyle=CREME;
+  for(const ln of tl){y+=ts*1.0;g.fillText(ln,M-2,y);y+=ts*.08}
+  if(ll.length){y+=36;g.font=`400 ${ls}px "Roboto Condensed"`;g.fillStyle='rgba(246,239,220,.86)';for(const ln of ll){y+=ls*1.05;g.fillText(ln,M,y);y+=ls*.25}}
+  // rodapé
+  g.fillStyle='rgba(217,180,90,.7)';g.fillRect(M,rodape,pw,3);
+  espaco(g,'4px');g.font='500 26px Outfit';g.fillStyle=OURO;g.fillText(ntDia(n.d).toUpperCase(),M,rodape+58);
+  const cta=fd?'Leia em cinepiaui.com.br':'Leia a matéria em cinepiaui.com.br';
+  espaco(g,'0px');g.font='600 36px Oswald';const bw=g.measureText(cta).width+70,by=H-(fd?128:150);
+  g.fillStyle=OURO;g.beginPath();if(g.roundRect)g.roundRect((W-bw)/2,by,bw,74,37);else g.rect((W-bw)/2,by,bw,74);g.fill();
+  g.fillStyle=V2;g.textAlign='center';g.fillText(cta,W/2,by+50);g.textAlign='left';
+  return canvasBlob(c);
+}
+async function openShareN(id){
+  const l=await loadNots();const n=l.find(x=>x.id===id);if(!n)return;
+  NSH={n,fmt:'st',blob:null};
+  $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">Compartilhar</h3>
+  <div class="cseg ntfmt"><button data-ntfmt="st" aria-pressed="true">Stories</button><button data-ntfmt="fd" aria-pressed="false">Feed</button></div>
+  <div class="shp ntshp"><p class="mut">Montando a arte...</p></div>
+  <div class="sha" hidden><button class="btn2" data-ntgo>Compartilhar</button><a class="btn2 ghost" id="ntdl" download="cine-piaui-${esc(n.id)}.png">Baixar imagem</a><button class="btn2 ghost" data-ntlink="${esc(n.id)}">Copiar link</button></div>
+  <p class="nthelp">Pra pôr o link nos Stories: poste a arte, toque no ícone de adesivos e escolha <b>Link</b>. O link da matéria já vai copiado quando você toca em Compartilhar.</p>`;
+  openDlg2();await desenhaN();
+}
+async function desenhaN(){
+  if(!NSH)return;
+  const alvo=NSH;const b=await gerarArteN(alvo.n,alvo.fmt);
+  if(NSH!==alvo||!b||!$('.ntshp'))return;
+  if(NSHURL)URL.revokeObjectURL(NSHURL);NSHURL=URL.createObjectURL(b);alvo.blob=b;
+  $('.ntshp').innerHTML=`<img src="${NSHURL}" alt="Prévia da arte pro Instagram">`;
+  $('#ntdl').href=NSHURL;$('.sha').hidden=false;
+  const pode=navigator.canShare&&navigator.canShare({files:[new File([b],'x.png',{type:'image/png'})]});
+  $('[data-ntgo]').hidden=!pode;
+}
+function copiaLinkN(id,quieto){
+  const u='https://cinepiaui.com.br/n/'+id;
+  const p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject();
+  p.then(()=>{if(!quieto)toast('Link copiado.')}).catch(()=>{if(!quieto)toast(u)});
+}
+function compartilharN(){
+  if(!NSH||!NSH.blob)return;
+  copiaLinkN(NSH.n.id,true);
+  const f=new File([NSH.blob],`cine-piaui-${NSH.n.id}.png`,{type:'image/png'});
+  navigator.share({files:[f]}).then(()=>toast('O link da matéria está copiado: cole no adesivo de Link.')).catch(()=>{});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ntcat!==undefined){ntCat=d.ntcat;drawNoticias()}
+  else if(d.ntshare){openShareN(d.ntshare)}
+  else if(d.ntlink){copiaLinkN(d.ntlink)}
+  else if(d.ntgo!==undefined){compartilharN()}
+  else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blob=null;document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
+});
+
 const loadCr=()=>fetch('/api/criticos').then(r=>r.ok?r.json():[]).then(d=>{CR=Array.isArray(d)?d:(d&&Array.isArray(d.criticas)?d.criticas:[]);PF=d&&Array.isArray(d.perfis)?d.perfis:[];crOk=true;drawCriticos();drawNotas()}).catch(()=>{crOk=true;drawCriticos()});
 const loadNt=()=>fetch('/api/notas',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{if(d&&d.notas){NT=d.notas;Object.assign(FM,d.fm||{});drawNotas();drawCriticos();if(PERFIL)drawPerfil()}}).catch(()=>{});
 function carreira(nome){
@@ -2181,15 +2415,18 @@ function showRow(r,lab,key){
   if(d.showModal)d.showModal();else d.setAttribute('open','');
 }
 
-const views=['palpites','termometro','checklist','onde-assistir','datas','criticos','notas','previsoes','favoritos','ranking','conta','perfil'];
+const views=['palpites','termometro','checklist','onde-assistir','datas','criticos','notas','previsoes','favoritos','ranking','conta','perfil','noticias','noticia'];
+const TITULO0=document.title;
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
-  let v=views.includes(h)&&h!=='perfil'?h:'palpites';
+  let v=views.includes(h)&&h!=='perfil'&&h!=='noticia'?h:'palpites';
+  if(/^n\/[a-z0-9][a-z0-9-]{2,79}$/.test(h)){v='noticia';drawNoticia(h.slice(2));window.scrollTo(0,0)}else document.title=TITULO0;
+  if(v==='noticias')drawNoticias();
   if(/^u\/[a-z0-9_.]{3,20}$/i.test(h)){v='perfil';const u=h.slice(2).toLowerCase();loadPerfil(u)}
   if(h==='instalar'){v='palpites';setTimeout(()=>tutorialInstalar(true),50);history.replaceState(null,'','#palpites')}
   if(v==='ranking')loadRk();if(v==='criticos')loadCrv();if(v==='notas')loadNt();if(v==='previsoes')loadPrv();if(v==='favoritos')loadFav();if(v==='conta')drawConta();if(v==='notas'&&!anoOk)drawNotas();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  document.querySelectorAll('.drawer a,.mnav a,.acct').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('.drawer a,.mnav a,.acct').forEach(a=>{if(a.getAttribute('href')==='#'+(v==='noticia'?'noticias':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=document.querySelector('.mnav a[aria-current]');if(cur){const m=cur.parentElement;m.scrollLeft=Math.max(0,cur.offsetLeft-(m.clientWidth-cur.offsetWidth)/2)}
   $('#drawer').classList.remove('open');
   for(const d of [$('#dlg'),$('#dlg2')])if(d&&d.open)d.close();

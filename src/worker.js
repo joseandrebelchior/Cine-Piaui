@@ -194,6 +194,93 @@ async function criticos(request, env) {
   return json({ erro: 'método não permitido' }, 405);
 }
 
+// Notícias: as que eu (Claude) escrevo ficam em site/noticias.json; as do painel ficam no KV
+// e valem por cima (mesmo id = versão editada; oculta = some do site).
+const NOT_ID_RE = /^[a-z0-9][a-z0-9-]{2,79}$/;
+const limpaNoticia = (r) => {
+  if (!r || typeof r !== 'object') return null;
+  const id = String(r.id ?? '').trim().toLowerCase();
+  if (!NOT_ID_RE.test(id)) return null;
+  const x = { id, t: txt(r.t, 160) };
+  if (r.oculta === true) { x.oculta = true; if (!x.t) return { id, oculta: true }; }
+  if (!x.t) return null;
+  const l = txt(r.l, 320); if (l) x.l = l;
+  const c = txt(r.c, 40); if (c) x.c = c;
+  const corpo = String(r.x ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 24000); if (corpo) x.x = corpo;
+  const a = txt(r.a, 60); if (a) x.a = a;
+  const d = String(r.d ?? '').trim();
+  x.d = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$/.test(d) ? d : new Date().toISOString().slice(0, 16);
+  const fv = Number(r.fv); if (Number.isInteger(fv) && fv > 0) x.fv = fv;
+  const fc = txt(r.fc, 140); if (fc) x.fc = fc;
+  if (r.destaque === true) x.destaque = true;
+  return x;
+};
+async function noticias(request, env) {
+  if (!env.DADOS) return json({ erro: 'armazenamento não configurado' }, 500);
+  if (request.method === 'GET') {
+    const fresco = new URL(request.url).searchParams.has('fresco');
+    const d = await env.DADOS.get('noticias', fresco ? { type: 'json' } : { type: 'json', cacheTtl: 30 });
+    return json({ itens: Array.isArray(d) ? d : [] }, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=30' });
+  }
+  if (request.method === 'PUT') {
+    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    const raw = await request.text();
+    if (raw.length > 3000000) return json({ erro: 'grande demais' }, 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ erro: 'formato inválido' }, 400); }
+    const lista = Array.isArray(body) ? body : body && Array.isArray(body.itens) ? body.itens : null;
+    if (!lista) return json({ erro: 'formato inválido' }, 400);
+    const vistos = new Set();
+    const itens = [];
+    for (const r of lista.slice(0, 600)) {
+      const x = limpaNoticia(r);
+      if (!x || vistos.has(x.id)) continue;
+      vistos.add(x.id);
+      itens.push(x);
+    }
+    await env.DADOS.put('noticias', JSON.stringify(itens));
+    return json({ ok: true, total: itens.length });
+  }
+  return json({ erro: 'método não permitido' }, 405);
+}
+
+// Link de cada notícia (cinepiaui.com.br/n/slug): a prévia no WhatsApp/Instagram sai com o título,
+// e quem abre cai direto na matéria dentro do site.
+const escHTML = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function paginaNoticia(request, env, url) {
+  const id = decodeURIComponent(url.pathname.slice(3)).replace(/\/+$/, '').toLowerCase();
+  const destino = NOT_ID_RE.test(id) ? '/#n/' + id : '/#noticias';
+  let n = null;
+  if (NOT_ID_RE.test(id)) {
+    try {
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/noticias.json'));
+      const base = r.ok ? await r.json() : [];
+      n = (Array.isArray(base) ? base : []).find((x) => x && x.id === id) || null;
+    } catch { n = null; }
+    try {
+      const kv = env.DADOS ? await env.DADOS.get('noticias', { type: 'json', cacheTtl: 30 }) : null;
+      const m = Array.isArray(kv) ? kv.find((x) => x && x.id === id) : null;
+      if (m) n = m.oculta ? null : m;
+    } catch {}
+  }
+  if (!n) return Response.redirect(url.origin + '/#noticias', 302);
+  const titulo = n.t + ' · Cine Piauí';
+  const desc = n.l || String(n.x || '').replace(/\s+/g, ' ').slice(0, 200);
+  const img = n.fv ? `${url.origin}/api/img?k=${encodeURIComponent('n:' + n.id)}&v=${n.fv}` : `${url.origin}/a/capa.png`;
+  const link = `${url.origin}/n/${n.id}`;
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escHTML(titulo)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="${escHTML(desc)}">
+<link rel="canonical" href="${escHTML(link)}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Cine Piauí"><meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="${escHTML(link)}"><meta property="og:title" content="${escHTML(n.t)}"><meta property="og:description" content="${escHTML(desc)}">
+<meta property="og:image" content="${escHTML(img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escHTML(img)}">
+<meta http-equiv="refresh" content="0;url=${escHTML(destino)}">
+<style>body{font:17px/1.5 system-ui,sans-serif;background:#f7f2e9;color:#1b1411;padding:40px 20px}a{color:#c8102e}</style>
+</head><body><p><a href="${escHTML(destino)}">${escHTML(n.t)}</a></p><script>location.replace(${JSON.stringify(destino)})</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' } });
+}
+
 // ---------------------------------------------------------------------------
 // Tudo que é do público fica num Durable Object só (SQLite): notas, críticas,
 // contas, sessões, fotos, previsões. O Worker só valida a entrada e repassa.
@@ -209,7 +296,7 @@ const RESERVADOS = new Set(['admin', 'adm', 'api', 'cinepiaui', 'cine.piaui', 'c
 const USER_RE = /^[a-z0-9_][a-z0-9_.]{2,19}$/;
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[a-z]{2,24}$/i;
 const limpaEmail = (v) => String(v ?? '').trim().toLowerCase().slice(0, 190);
-const IMG_KEY_RE = /^(c:[a-z0-9]{10}:(foto|banner)|p:[a-z0-9]{6,20})$/;
+const IMG_KEY_RE = /^(c:[a-z0-9]{10}:(foto|banner)|p:[a-z0-9]{6,20}|n:[a-z0-9][a-z0-9-]{2,79})$/;
 
 const stubDe = (env) => env.NOTAS.get(env.NOTAS.idFromName('cine-piaui'));
 
@@ -460,6 +547,11 @@ async function rotasPublico(request, env, url, ctx) {
   // Painel (chave do admin)
   if (p.startsWith('/api/adm/') || p === '/api/criticos/foto') {
     if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (p === '/api/adm/noticia-foto' && (m === 'PUT' || m === 'DELETE')) {
+      const id = (url.searchParams.get('id') || '').toLowerCase();
+      if (!NOT_ID_RE.test(id)) return json({ erro: 'notícia inválida' }, 400);
+      return paraDO(request, env, '/img-noticia?id=' + id, { adm: true });
+    }
     if (p === '/api/criticos/foto' && m === 'PUT') {
       const id = url.searchParams.get('id') || '';
       if (!/^[a-z0-9]{6,20}$/.test(id)) return json({ erro: 'perfil inválido' }, 400);
@@ -989,6 +1081,21 @@ export class Notas extends DurableObject {
 
     // ---------- painel ----------
     if (!adm) return json({ erro: 'não encontrado' }, 404);
+    if (p === '/img-noticia') {
+      if (request.headers.get('x-adm') !== '1') return json({ erro: 'não autorizado' }, 401);
+      const k = 'n:' + url.searchParams.get('id');
+      if (request.method === 'DELETE') {
+        this.sql.exec('DELETE FROM imagens WHERE k = ?', k);
+        return json({ ok: true });
+      }
+      const u8 = new Uint8Array(await request.arrayBuffer());
+      if (!ehJPEG(u8)) return json({ erro: 'formato de imagem inválido' }, 400);
+      if (u8.length > 900000) return json({ erro: 'imagem grande demais' }, 413);
+      const atual = this.um('SELECT v FROM imagens WHERE k = ?', k);
+      const v = (atual ? atual.v : 0) + 1;
+      this.sql.exec('INSERT INTO imagens (k, dado, v) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET dado = excluded.dado, v = excluded.v', k, u8, v);
+      return json({ ok: true, fv: v });
+    }
     if (p === '/img-perfil') {
       const id = url.searchParams.get('id');
       const u8 = new Uint8Array(await request.arrayBuffer());
@@ -1051,6 +1158,8 @@ export default {
     if (url.pathname === '/api/carreira') return carreira(request, env);
     if (url.pathname === '/api/criticos') return criticos(request, env);
     if (url.pathname === '/api/vencedores') return vencedores(request, env);
+    if (url.pathname === '/api/noticias') return noticias(request, env);
+    if (url.pathname.startsWith('/n/') && request.method === 'GET') return paginaNoticia(request, env, url);
     if (url.pathname.startsWith('/api/')) {
       const r = (await filmes(request, env, ctx, url)) || (await rotasPublico(request, env, url, ctx));
       if (r) return r;

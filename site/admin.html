@@ -113,13 +113,25 @@ details .f{margin-top:6px;font-size:14px}
 .aem{font-weight:700;overflow-wrap:anywhere}.eok{color:#2f6b3a;font-weight:700;font-size:13px}.eno{color:var(--red);font-weight:700;font-size:13px}.aem.sem{font-weight:400;color:var(--mut)}
 .tagv{background:#1f6fd1;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:10px}
 .vrow{display:grid;gap:6px}
+.ned .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nrow .nt{font-family:Oswald,sans-serif;font-weight:600;font-size:19px;line-height:1.2;margin-top:6px}
+.nrow .top span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.nrow .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.nrow .top span.tag2{display:inline-block;background:var(--ink);color:#fff;border-radius:3px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nrow.oc{opacity:.55}
+.ned label.lb{display:block;font-weight:700;margin-top:16px}
+.ned label.lb small{font-weight:400;color:var(--mut)}
+.ned textarea{width:100%;border:1px solid var(--ln);border-radius:4px;padding:8px 10px;font-size:16px;margin-top:8px;background:#fff;line-height:1.5}
+.ned .ajuda{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.45}
+.nfoto{margin-top:8px;aspect-ratio:16/9;max-width:420px;border-radius:6px;overflow:hidden;background:#1b1411;display:flex;align-items:center;justify-content:center;color:#f4e8d0;font-size:14px}
+.nfoto img{width:100%;height:100%;object-fit:cover;display:block}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
 label.btn{position:relative}
 .sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
 </style>
 </head>
 <body>
-<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button><button data-tab="contas" aria-pressed="false">Contas</button><button data-tab="comunidade" aria-pressed="false">Comunidade</button><button data-tab="vencedores" aria-pressed="false">Vencedores</button></div></header>
+<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="noticias" aria-pressed="false">Notícias</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button><button data-tab="contas" aria-pressed="false">Contas</button><button data-tab="comunidade" aria-pressed="false">Comunidade</button><button data-tab="vencedores" aria-pressed="false">Vencedores</button></div></header>
 <datalist id="filmes"></datalist><datalist id="criticos"></datalist>
 <main class="in" id="app"></main>
 <div class="st" id="st" hidden></div>
@@ -424,9 +436,82 @@ function drawVencAdm(){
 async function salvarVenc(){
   try{await put('/api/vencedores',venc);status('Salvo. O ranking atualiza em até 1 minuto.');setTimeout(()=>status(''),2500)}catch(e){status(e.message,true)}
 }
+/* ---------- notícias ---------- */
+/* As que o Claude escreve ficam em noticias.json. As daqui ficam no servidor e valem por cima:
+   editar uma do Claude guarda uma cópia sua com o mesmo link; esconder tira do site sem apagar. */
+let ntBase=[],ntKV=[],ntEd=null,ntF=null,ntOk=false;
+const NT_CATS=['Globo de Ouro',"Critics' Choice",'Oscar','BAFTA','Actor Awards','Prêmios da crítica','Festivais','Bilheteria','Cinema brasileiro','Estreias','Geral'];
+const agoraLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const slugN=t=>norm(t).replace(/ /g,'-').slice(0,70).replace(/-+$/,'')||'noticia';
+async function loadNotAdm(){
+  try{const r=await fetch('/noticias.json',{cache:'no-store'});ntBase=r.ok?await r.json():[]}catch(e){ntBase=[]}
+  try{const r=await fetch('/api/noticias?fresco=1',{cache:'no-store'});const d=r.ok?await r.json():{};ntKV=Array.isArray(d.itens)?d.itens:[]}catch(e){ntKV=store.get('jb-adm-nt',[])}
+  ntOk=true;if(tab==='noticias'&&!ntEd)drawNotAdm();
+}
+function ntTodas(){
+  const m=new Map();for(const x of ntBase)if(x&&x.id)m.set(x.id,{...x,_base:true});
+  for(const x of ntKV)if(x&&x.id){const b=m.get(x.id);m.set(x.id,{...(b||{}),...x,_base:!!b,_kv:true})}
+  return [...m.values()].sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+}
+const ntDataTxt=d=>{if(!d)return '';const[dd,hh]=String(d).split('T');const p=dd.split('-');return `${p[2]}/${p[1]}/${p[0]}${hh?' '+hh.slice(0,5).replace(':','h'):''}`};
+function drawNotAdm(){
+  if(ntEd){drawNotEd();return}
+  const l=ntTodas();
+  $('#app').innerHTML=`<h1>Notícias</h1>
+  <p class="intro">Aparecem na aba Notícias do site, da mais nova pra mais velha. Cada notícia tem link próprio (cinepiaui.com.br/n/...) e, no site, um botão que monta a arte pro Instagram.</p>
+  <div class="tools"><button class="btn red" data-a="nnova">+ Nova notícia</button><a class="btn" href="/#noticias" target="_blank" rel="noopener">Ver no site</a></div>
+  ${!ntOk?'<p class="cnt2">Carregando...</p>':`<p class="cnt2">${l.filter(x=>!x.oculta).length} no site${l.some(x=>x.oculta)?` · ${l.filter(x=>x.oculta).length} escondida(s)`:''}</p>`}
+  <div class="rows">${l.map(x=>`<div class="row nrow${x.oculta?' oc':''}" data-nid="${esc(x.id)}">
+    <div class="top"><span>${esc(ntDataTxt(x.d))}</span>${x.c?`<span class="tag2">${esc(x.c)}</span>`:''}${x.oculta?'<span>· escondida</span>':''}${x._base&&!x._kv?'<span>· escrita pelo Claude</span>':''}${x._base&&x._kv&&!x.oculta?'<span>· editada por você</span>':''}</div>
+    <p class="nt">${esc(x.t||'(sem título)')}</p>
+    <div class="tools"><button class="btn dark" data-a="nedit">Editar</button><button class="btn" data-a="nhide">${x.oculta?'Mostrar no site':'Esconder'}</button>${x._kv&&!x._base?'<button class="btn" data-a="ndel">Apagar</button>':''}${x._kv&&x._base?'<button class="btn" data-a="norig">Voltar ao original</button>':''}<a class="btn" href="/n/${esc(x.id)}" target="_blank" rel="noopener">Abrir</a></div>
+  </div>`).join('')}</div>`;
+}
+function drawNotEd(){
+  const f=ntF;const novo=ntEd==='novo';
+  $('#app').innerHTML=`<div class="ned"><h1>${novo?'Nova notícia':'Editar notícia'}</h1>
+  <label class="lb" for="nf-t">Título</label><input class="fld" id="nf-t" data-nf="t" maxlength="160" value="${esc(f.t||'')}" placeholder="Ex.: A Odisseia lidera o Globo de Ouro com 9 indicações">
+  <label class="lb" for="nf-l">Linha fina <small>(o resumo que vai embaixo do título, 1 ou 2 frases)</small></label><textarea id="nf-l" data-nf="l" maxlength="320" rows="2">${esc(f.l||'')}</textarea>
+  <label class="lb" for="nf-c">Categoria</label><input class="fld" id="nf-c" data-nf="c" list="ntcats" maxlength="40" value="${esc(f.c||'')}" placeholder="Ex.: Globo de Ouro"><datalist id="ntcats">${NT_CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="g2" style="margin-top:0"><div><label class="lb" for="nf-a">Autor</label><input class="fld" id="nf-a" data-nf="a" maxlength="60" value="${esc(f.a||'')}"></div><div><label class="lb" for="nf-d">Data e hora</label><input class="fld" id="nf-d" type="datetime-local" data-nf="d" value="${esc(String(f.d||'').slice(0,16))}"></div></div>
+  <label class="lb">Foto <small>(opcional; aparece no topo da matéria e na arte do Instagram)</small></label>
+  <div class="nfoto">${f.fv?`<img src="/api/img?k=${encodeURIComponent('n:'+f.id)}&v=${f.fv}" alt="">`:'Sem foto'}</div>
+  <div class="tools" style="margin-top:8px"><label class="btn dark">${f.fv?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" data-nfup class="vh"></label>${f.fv?'<button class="btn" data-a="nfrm">Tirar foto</button>':''}</div>
+  <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="Crédito da foto (ex.: Divulgação/Universal)">
+  <label class="lb" for="nf-x">Texto</label><textarea id="nf-x" data-nf="x" rows="16" maxlength="24000">${esc(f.x||'')}</textarea>
+  <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo. Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
+  <div class="tools"><button class="btn red" data-a="nsalvar">${f.oculta?'Salvar (continua escondida)':'Publicar'}</button><button class="btn" data-a="nvoltar">Voltar</button>${novo?'':`<a class="btn" href="/n/${esc(f.id)}" target="_blank" rel="noopener">Ver no site</a>`}</div></div>`;
+}
+function ntIdNovo(t){let b=slugN(t);if(b.length<3)b='noticia-'+b;let id=b,i=2;const usados=new Set(ntTodas().map(x=>x.id));while(usados.has(id))id=b.slice(0,66)+'-'+(i++);return id}
+async function salvarNts(msg){
+  store.set('jb-adm-nt',ntKV);
+  try{const d=await put('/api/noticias',{itens:ntKV});status(msg||`Salvo. No site em até 30 segundos.`);setTimeout(()=>status(''),3500);return d}
+  catch(e){status(e.message||'Sem conexão. Tenta de novo.',true);return null}
+}
+const ntLimpo=f=>{const o={id:f.id,t:String(f.t||'').trim()};for(const k of ['l','c','x','a','fc']){const v=String(f[k]||'').trim();if(v)o[k]=v}o.d=String(f.d||'').slice(0,16)||agoraLocal();if(f.fv)o.fv=f.fv;if(f.oculta)o.oculta=true;return o};
+async function ntAcao(a,el){
+  const id=el&&el.dataset.nid;const x=id&&ntTodas().find(y=>y.id===id);
+  if(a==='nnova'){ntEd='novo';ntF={t:'',l:'',c:'',a:'José Belchior',d:agoraLocal(),x:''};drawNotAdm();window.scrollTo(0,0);$('#nf-t').focus();return}
+  if(a==='nedit'&&x){ntEd=x.id;ntF={...x};delete ntF._base;delete ntF._kv;drawNotAdm();window.scrollTo(0,0);return}
+  if(a==='nvoltar'){ntEd=null;ntF=null;drawNotAdm();return}
+  if(a==='nhide'&&x){const o=ntLimpo({...x,oculta:!x.oculta});ntKV=ntKV.filter(y=>y.id!==x.id);
+    const b=ntBase.find(y=>y.id===x.id);const igual=b&&!o.oculta&&['t','l','c','x','a','d','fv','fc'].every(k=>String(b[k]??'')===String(o[k]??''));
+    if(!igual)ntKV.push(o);drawNotAdm();await salvarNts(o.oculta?'Escondida. Some do site em até 30 segundos.':'De volta no site em até 30 segundos.');return}
+  if(a==='ndel'&&x){if(!confirm('Apagar esta notícia de vez?'))return;ntKV=ntKV.filter(y=>y.id!==x.id);drawNotAdm();await salvarNts('Apagada.');if(x.fv)try{await adm('/api/adm/noticia-foto?id='+x.id,{method:'DELETE'})}catch(e){}return}
+  if(a==='norig'&&x){if(!confirm('Desfazer suas mudanças e voltar ao texto original?'))return;ntKV=ntKV.filter(y=>y.id!==x.id);drawNotAdm();await salvarNts('Voltou ao original.');return}
+  if(a==='nfrm'&&ntF){try{await adm('/api/adm/noticia-foto?id='+ntF.id,{method:'DELETE'})}catch(e){}delete ntF.fv;drawNotEd();status('Foto tirada. Toque em Publicar pra salvar.');return}
+  if(a==='nsalvar'&&ntF){
+    if(!String(ntF.t||'').trim()){status('Falta o título.',true);$('#nf-t').focus();return}
+    if(!String(ntF.x||'').trim()&&!confirm('A notícia está sem texto. Publicar mesmo assim?'))return;
+    if(!ntF.id)ntF.id=ntIdNovo(ntF.t);
+    const o=ntLimpo(ntF);ntKV=ntKV.filter(y=>y.id!==o.id).concat(o);
+    const ok=await salvarNts(o.oculta?'Salvo.':'Publicado! No site em até 30 segundos. Link: cinepiaui.com.br/n/'+o.id);
+    if(ok){ntEd=null;ntF=null;drawNotAdm()}
+  }
+}
 /* ---------- eventos ---------- */
 function lockScreen(){$('#app').innerHTML=`<h1>Painel</h1><div class="lock"><p>Pra editar, abra o painel pelo link que tem a chave. Ou cole a chave aqui:</p><input class="fld" id="k" autocomplete="off" placeholder="Chave do painel"><button class="btn red" id="kok">Entrar</button></div>`}
-function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else if(tab==='contas'){drawContasAdm();loadContas()}else if(tab==='comunidade'){drawComuAdm();loadComu()}else if(tab==='vencedores'){drawVencAdm();loadVenc()}else drawPalpites()}
+function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else if(tab==='contas'){drawContasAdm();loadContas()}else if(tab==='comunidade'){drawComuAdm();loadComu()}else if(tab==='vencedores'){drawVencAdm();loadVenc()}else if(tab==='noticias'){drawNotAdm();loadNotAdm()}else drawPalpites()}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -438,6 +523,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.ca){const el=b.closest('[data-user]');if(!el)return;if(b.dataset.ca==='apagarcritica'){if(!confirm('Apagar o texto dessa crítica?'))return;try{await adm('/api/adm/conta',{method:'POST',body:{user:el.dataset.user,acao:'apagarcritica',f:el.dataset.f}});status('Apagada.');loadComu()}catch(err){status(err.message,true)}return}acaoConta(el.dataset.user,b.dataset.ca);return}
   if(b.dataset.vaw){vaw=b.dataset.vaw;drawVencAdm();return}
   const a=b.dataset.a;
+  if(a&&/^n(nova|edit|voltar|hide|del|orig|frm|salvar)$/.test(a)){ntAcao(a,b.closest('[data-nid]'));return}
   if(a==='cadd'){crs.unshift({c:'',v:'',f:'',n:'',t:'',l:''});drawCriticosAdm();const el=document.querySelector('.crow [data-cf=c]');if(el)el.focus();return}
   if(a==='cpaste'){crPaste=!crPaste;drawCriticosAdm();if(crPaste)$('#cpt').focus();return}
   if(a==='cappend'||a==='creplace'){const l=parseCr($('#cpt').value);if(!l.length){status('Não entendi. Use: Crítico | Veículo | Filme | Estrelas | Trecho | Link',true);return}crs=a==='creplace'?l:crs.concat(l);crPaste=false;saveCr();drawCriticosAdm();return}
@@ -476,6 +562,7 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.nf&&ntF){ntF[e.target.dataset.nf]=e.target.value;return}
   if(e.target.id==='cq'){cq=e.target.value.trim();clearTimeout(cqTimer);cqTimer=setTimeout(loadContas,350);return}
   const carEl=e.target.closest&&e.target.closest('.car');
   if(carEl&&e.target.dataset.c!=null){const li=carEl.closest('li[data-n]');const n=li.dataset.n;const c=(carOf(n)||['','','']).slice();c[+e.target.dataset.c]=e.target.dataset.c==='2'?e.target.value:e.target.value.replace(/\D/g,'');const i=parseInt(c[0],10)||0,v=Math.min(i,parseInt(c[1],10)||0);carOv[n]=c[2]?[i,v,c[2]]:[i,v];saveCar();return}
@@ -490,6 +577,13 @@ document.addEventListener('input',e=>{
   commit();
 });
 document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.nfup!==undefined&&e.target.files&&e.target.files[0]&&ntF){
+    if(!String(ntF.t||'').trim()){e.target.value='';status('Escreva o título antes de enviar a foto.',true);$('#nf-t').focus();return}
+    if(!ntF.id)ntF.id=ntIdNovo(ntF.t);
+    try{const blob=await cortarImagem(e.target.files[0],{w:1600,h:900,forma:'ret',titulo:'Ajustar a foto da notícia',maxBytes:850000});e.target.value='';if(!blob)return;status('Enviando a foto...');const r=await adm('/api/adm/noticia-foto?id='+ntF.id,{method:'PUT',blob});ntF.fv=r.fv;drawNotEd();status('Foto pronta. Toque em Publicar pra salvar.')}
+    catch(err){status(err.message,true)}
+    return;
+  }
   if(e.target.dataset&&e.target.dataset.vk!==undefined){venc=venc||{};(venc[vaw]||(venc[vaw]={}));if(e.target.value)venc[vaw][e.target.dataset.vk]=e.target.value;else delete venc[vaw][e.target.dataset.vk];salvarVenc();return}
   if(e.target.dataset&&e.target.dataset.pfup!==undefined&&e.target.files&&e.target.files[0]){
     const row=e.target.closest('.pfrow');const k=+row.dataset.pk;const x=pfs[k];if(!x)return;
