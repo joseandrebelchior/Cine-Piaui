@@ -183,7 +183,8 @@ let pv={},awSel=store.get('jb-adm-aw','oscar'),catSel={},showPaste=false,timer=n
 const awObj=()=>AW.find(a=>a.id===awSel)||AW[0];
 const catsOf=a=>{const seen=new Set();return a.cats.filter(c=>!seen.has(c[1])&&seen.add(c[1]))};
 const curCat=()=>{const a=awObj(),cs=catsOf(a);let k=catSel[a.id];if(!cs.some(c=>c[1]===k))k=cs[0][1];catSel[a.id]=k;return cs.find(c=>c[1]===k)};
-const saved=(aw,k)=>(pv[aw]&&pv[aw][k])||(PALPITES[aw]&&PALPITES[aw][k])||null;
+/* vale a versão mais nova (data de upd) entre o painel e dados.js, igual no site; empate fica com o painel */
+const saved=(aw,k)=>{const a=pv[aw]&&pv[aw][k],b=PALPITES[aw]&&PALPITES[aw][k];if(a&&b)return String(b.upd||'')>String(a.upd||'')?b:a;return a||b||null};
 const faseOf=aw=>OFICIAIS[aw]?'indicados':(pv[aw]&&pv[aw].fase)||(PALPITES[aw]&&PALPITES[aw].fase)||(AW.find(a=>a.id===aw)||{}).fase||'cotados';
 /* com indicados oficiais, a lista é a dos indicados e eu só ajusto a chance de vitória e o porquê */
 const FILMKEYS=k=>!PEOPLE_KEYS.has(k)&&k!=='song';
@@ -419,7 +420,7 @@ let venc=null,vaw='cc';
 const VAWS=['cc','gg','oscar'];
 function poolAdm(a,key){
   const of=OFICIAIS[a]&&OFICIAIS[a][key];if(Array.isArray(of)&&of.length)return of.map(r=>r[0]);
-  const pr=(pv[a]&&pv[a][key])||(PALPITES[a]&&PALPITES[a][key]);if(pr&&Array.isArray(pr.rows)&&pr.rows.length)return pr.rows.map(r=>r.n);
+  const pr=saved(a,key);if(pr&&Array.isArray(pr.rows)&&pr.rows.length)return pr.rows.map(r=>r.n);
   if(a==='oscar'&&Array.isArray(P[key]))return P[key].map(r=>r[0]);
   const pp=PREVISTOS[a]&&PREVISTOS[a][key];if(Array.isArray(pp))return pp.map(r=>r[0]);
   return null;
@@ -482,6 +483,7 @@ function drawNotEd(){
   <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="${f.fv?'Crédito da foto (ex.: Divulgação/Universal)':'Crédito (vazio = Cena de [filme] · TMDB)'}">
   <label class="lb" for="nf-x">Texto</label><textarea id="nf-x" data-nf="x" rows="16" maxlength="24000">${esc(f.x||'')}</textarea>
   <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo; com <b>### </b>, nome de categoria (pra listas de indicados). Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
+  <p class="ajuda">Lista de previsões (estilo Variety): um bloco que começa com <b>:::lista 10</b> (o número de vagas). Na linha seguinte, os nomes das colunas separados por <b>|</b> (ex.: Filme | Distribuidora | Produtores). Depois, um nome por linha, na ordem: A Odisseia | Universal | Christopher Nolan, Emma Thomas. No texto aparecem só os das vagas, em ordem alfabética e sem número, com a 2ª coluna entre parênteses e ** vermelho em quem está em 1º. Quem passar das vagas fica no link azul "Ver lista completa".</p>
   <div class="tools"><button class="btn red" data-a="nsalvar">${f.oculta?'Salvar (continua escondida)':'Publicar'}</button><button class="btn" data-a="nvoltar">Voltar</button>${novo?'':`<a class="btn" href="/n/${esc(f.id)}" target="_blank" rel="noopener">Ver no site</a>`}</div></div>`;
 }
 function ntDetecta(n){const k=' '+norm([n.t,n.l,n.x].map(v=>String(v||'')).join(' '))+' ';let best=null,pos=1e9;for(const x of FIDX)for(const key of x.keys){if(key.length<4)continue;const p=k.indexOf(' '+key+' ');if(p>=0&&p<pos){pos=p;best=x.f}}return best?best.t:''}

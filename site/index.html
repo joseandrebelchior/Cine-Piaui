@@ -1022,6 +1022,28 @@ html[data-tema=escuro] .nthm{background:#1d1713;box-shadow:0 0 0 1px #3a2f27,0 2
 .ntx li{margin-bottom:4px;line-height:1.45}
 .ntx li::marker{color:var(--red)}
 
+/* lista de previsões dentro da matéria (estilo Variety na tabela completa) */
+.ntpv{margin:0 0 18px}
+.ntx .ntpl{margin:0 0 8px;padding-left:0;list-style:none}
+.ntx .ntpl li{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:5px}
+.ntpl .ntpp{color:var(--mut)}
+.ntst{font-style:normal;color:var(--red);font-weight:700;margin-left:6px;letter-spacing:.02em}
+.ntpvb{background:none;border:0;padding:4px 0;margin:0 0 4px;color:#1a5fd6;font:700 17px 'Roboto Condensed',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ntpvb:hover{color:#0f47a8}
+html[data-tema=escuro] .ntpvb{color:#7fb0ff}
+html[data-tema=escuro] .ntpvb:hover{color:#a9caff}
+.ntpt{margin:10px 0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ntpt table{width:100%;min-width:300px;border-collapse:collapse;background:var(--pa);font-size:15px;line-height:1.3}
+.ntpt thead th{background:#141a2a;color:#fff;font:700 14px 'Roboto Condensed',sans-serif;text-align:left;padding:11px 8px;border-bottom:5px solid #c9ced8}
+.ntpt thead th:first-child{text-align:center}
+.ntpt td{padding:11px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.ntpt .ntpn{font:700 19px Oswald,sans-serif;text-align:center;width:2.4em}
+.ntpt .ntpm{font-weight:700}
+.ntpt .ntps td{background:#000;color:#fff;text-align:center;font:600 15px Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:12px 8px;border:0}
+.ntpt .ntpd td{text-align:center;font-weight:700;font-size:16px;padding:12px 8px}
+html[data-tema=escuro] .ntpt thead th{background:#0b0f1a;border-bottom-color:#3a4150}
+@media (max-width:520px){.ntx .ntpl li{font-size:19px}.ntpt table{font-size:13.5px}.ntpt td{padding:9px 6px}.ntpt thead th{font-size:13px;padding:10px 6px}.ntpt .ntpn{font-size:17px;width:2em}}
+
 </style>
 <script>try{var tm=localStorage.getItem('jb-tema');tm=tm?JSON.parse(tm):'';if(!tm&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)tm='escuro';if(tm==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 </head>
@@ -1175,8 +1197,10 @@ const loadFotos=()=>fetch('/api/fotos').then(r=>r.ok?r.json():{}).then(d=>{if(d&
 const imgOf=(key,r)=>{
   if(r.img)return r.img;
   if(!PEOPLE.has(key))return '';
-  if(FOTO[r.n])return FOTO[r.n];
-  const d=splitNames(r.n).map(s=>FOTO[s]).filter(Boolean);
+  /* a foto acha o nome mesmo com acento ou apóstrofo diferente */
+  const fo=n=>{if(FOTO[n])return FOTO[n];const k=norm(n),m=k&&Object.keys(FOTO).find(x=>norm(x)===k);return m?FOTO[m]:''};
+  if(fo(r.n))return fo(r.n);
+  const d=splitNames(r.n).map(fo).filter(Boolean);
   return d.length>1?d:(d[0]||'');
 };
 const poster=(url,film)=>{const two=Array.isArray(url);return `<span class="pos${two?' duo':''}" style="--c:${col(film)}"${url?'':` data-q="${esc(tq(film))}"`}><span class="ph"><b>${esc(film)}</b></span>${two?url.map((u,i)=>`<img src="${esc(u)}" alt="" loading="lazy" style="left:${(i*100/url.length).toFixed(3)}%;width:${(100/url.length).toFixed(3)}%">`).join(''):url?`<img src="${esc(url)}" alt="" loading="lazy">`:''}</span>`};
@@ -1188,9 +1212,9 @@ function hydrate(){document.querySelectorAll('.pos[data-q]').forEach(el=>{const 
 
 const st={aw:'oscar',cat:'Melhor Filme',tcat:'filme',tm:'v',cf:'todos',wf:'todos',seen:new Set(store.get('jb-vistos',[]))};
 if(!AWm[st.aw])st.aw='oscar';
-/* palpites: o que eu salvo no painel vale primeiro, depois os publicados em dados.js; sem nada, entram nomes de exemplo */
+/* palpites: vale a versão mais nova (data de upd) entre o painel e dados.js; empate fica com o painel; sem nada, entram nomes de exemplo */
 let PV={};
-const pal=(aid,key)=>(PV[aid]&&PV[aid][key])||(PALPITES[aid]&&PALPITES[aid][key])||null;
+const pal=(aid,key)=>{const a=PV[aid]&&PV[aid][key],b=PALPITES[aid]&&PALPITES[aid][key];if(a&&b)return String(b.upd||'')>String(a.upd||'')?b:a;return a||b||null};
 const faseOf=a=>OFICIAIS[a.id]?'indicados':(PV[a.id]&&PV[a.id].fase)||(PALPITES[a.id]&&PALPITES[a.id].fase)||a.fase;
 /* indicados oficiais x meus palpites */
 const FILMKEYS=k=>!PEOPLE.has(k)&&k!=='song';
@@ -1275,7 +1299,7 @@ function drawPalpites(){
   const favs=lista.map(c=>[c,favOf(c)]),semV=favs.some(x=>x[1])&&favs.every(x=>!x[1]||x[1].v==null);
   $('#tkh').textContent=semV?`Os mais garantidos no ${a.nome}`:`Quem eu acho que leva o ${a.nome}`;
   $('#tksub').textContent=semV?'Quem eu acho que tem mais chance de ser indicado em cada categoria. O palpite de vencedor vem depois das indicações.':reais.length?'Meu favorito em cada categoria que eu já publiquei.':'Números de exemplo, até eu publicar os meus palpites.';
-  $('#tkr').innerHTML=favs.map(([c,r])=>{if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${semV?pct(r.i):r.v==null?`${pct(r.i)}<small> ind.</small>`:pct(r.v)}</span></button></li>`}).join('');
+  $('#tkr').innerHTML=favs.map(([c,r])=>{if(!r)return'';return `<li><button class="rw" data-o="${remember(r,c[0],c[1])}">${poster(imgOf(c[1],r),filmOf(c[1],r))}<span class="tx"><span class="ct">${esc(c[0])}</span><b>${esc(r.n)}</b>${PEOPLE.has(c[1])?`<em>${esc(r.s)}</em>`:''}</span><span class="big">${r.v!=null&&!semV?pct(r.v):!r.i?'1º':semV?pct(r.i):`${pct(r.i)}<small> ind.</small>`}</span></button></li>`}).join('');
   hydrate();
 }
 
@@ -1286,10 +1310,12 @@ function drawThermo(){
   /* sem % de vitória na categoria, o termômetro fica só na chance de indicação */
   const G=getRows('oscar',st.tcat),temV=G.rows.some(r=>r.v!=null),tm=temV?st.tm:'i';
   document.querySelectorAll('[data-tm]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tm===tm);if(b.dataset.tm==='v')b.disabled=!temV});
-  const rows=G.rows.filter(r=>tm==='v'?r.v!=null:r.i>0).sort((a,b)=>tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
-  $('#tnote').textContent=!G.real?'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.':temV?'':'Por enquanto só dei chance de indicação nesta categoria. A de vitória vem depois.';
+  /* palpite publicado só com a ordem (sem %): o termômetro mostra a ordem */
+  const soOrdem=G.real&&!temV&&!G.rows.some(r=>r.i>0);
+  const rows=soOrdem?G.rows.slice(0,10):G.rows.filter(r=>tm==='v'?r.v!=null:r.i>0).sort((a,b)=>tm==='v'?b.v-a.v:b.i-a.i).slice(0,10);
+  $('#tnote').textContent=!G.real?'Ainda não publiquei os meus palpites do Oscar nesta categoria. Os números abaixo são só de exemplo.':soOrdem?'Nesta prévia eu publiquei só a ordem, sem porcentagem.':temV?'':'Por enquanto só dei chance de indicação nesta categoria. A de vitória vem depois.';
   topen=rows;
-  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${pct(tm==='v'?r.v:r.i)}</span></button></li>`).join('');
+  $('#tl').innerHTML=rows.map((r,k)=>`<li><button class="rw" data-t="${k}"><span class="n">${k+1}</span>${poster(imgOf(st.tcat,r),filmOf(st.tcat,r))}<span class="tx"><b>${esc(r.n)}</b><em>${esc(r.s)}</em></span><span class="big">${soOrdem?'':pct(tm==='v'?r.v:r.i)}</span></button></li>`).join('');
   $('#gdl').innerHTML=GD.map((g,k)=>`<li><span class="n">${k+1}</span><b>${esc(g[0])}</b><span class="p">${g[2]?'~':''}${String(g[1]).replace('.',',')}%</span></li>`).join('');
   hydrate();
 }
@@ -2303,10 +2329,32 @@ function ntTile(n,cls){
   const src=ntImg(n);
   return `<div class="${cls} ntsem"><svg aria-hidden="true"><use href="#piaui"/></svg><span>${esc(n.c||'Notícia')}</span>${src?`<img src="${src}" alt="" loading="lazy" data-ntimg>`:''}</div>`;
 }
-function mdN(t){
+/* lista de previsões no texto da matéria:
+   :::lista 10                         (10 = quantas vagas; o resto vira "Próximos da fila")
+   Filme | Distribuidora | Produtores  (nomes das colunas; a 2ª vai entre parênteses na lista curta)
+   A Odisseia | Universal | Christopher Nolan, Emma Thomas
+   No texto aparecem só os das vagas, em ordem alfabética e sem número, com ** vermelho no 1º. Se tiver mais nomes, o link azul abre a tabela completa. */
+function ntLista(b,inl,dia){
+  const ls=b.split('\n').map(l=>l.trim()).filter(Boolean);
+  const m=ls[0].match(/^:::\s*lista(?:\s+(\d+))?/i);
+  const vag=Math.max(1,+(m&&m[1])||5);
+  const cab=(ls[1]||'').split('|').map(s=>s.trim());
+  const rows=ls.slice(2).map(l=>l.split('|').map(s=>s.trim())).filter(r=>r[0]);
+  if(!rows.length)return '';
+  const top=rows.slice(0,vag),nc=cab.length+1;
+  /* na lista curta: sem número e em ordem alfabética; o ** fica com quem está em 1º */
+  const alfa=top.map((r,k)=>({r,k})).sort((a,b)=>a.r[0].localeCompare(b.r[0],'pt-BR',{sensitivity:'base'}));
+  const curta=`<ul class="ntpl">${alfa.map(({r,k})=>`<li><b>${inl(r[0])}</b>${r[1]?` <span class="ntpp">(${inl(r[1])})</span>`:''}${k===0?'<i class="ntst" title="1º nas minhas apostas">**</i>':''}</li>`).join('')}</ul>`;
+  if(rows.length<=vag)return `<div class="ntpv">${curta}</div>`;
+  const lin=(r,k)=>`<tr><td class="ntpn">${k+1}</td>${cab.map((_,j)=>`<td${j===0?' class="ntpm"':''}>${inl(r[j]||'')}</td>`).join('')}</tr>`;
+  const sec=t=>`<tr class="ntps"><td colspan="${nc}">${t}</td></tr>`;
+  return `<div class="ntpv">${curta}<button type="button" class="ntpvb" data-ntpv aria-expanded="false">Ver lista completa</button><div class="ntpt" hidden><table><thead><tr><th>Pos.</th>${cab.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${sec('E os indicados previstos são')}${dia?`<tr class="ntpd"><td colspan="${nc}">Atualizado em ${esc(dia)}</td></tr>`:''}${top.map(lin).join('')}${sec('Próximos da fila')}${rows.slice(vag).map((r,k)=>lin(r,vag+k)).join('')}</tbody></table></div></div>`;
+}
+function mdN(t,dia){
   const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(m,a,u)=>`<a href="${u}" target="_blank" rel="noopener">${a}</a>`);
   return String(t||'').split(/\n{2,}/).map(bl=>{
     const b=bl.trim();if(!b)return '';
+    if(/^:::\s*lista/i.test(b))return ntLista(b,inl,dia);
     if(/^###\s/.test(b))return `<h3>${inl(b.replace(/^###\s+/,''))}</h3>`;
     if(/^##\s/.test(b))return `<h2>${inl(b.replace(/^##\s+/,''))}</h2>`;
     const ls=b.split('\n');
@@ -2342,7 +2390,7 @@ async function drawNoticia(id){
   <p class="ntm">Por <b>${esc(n.a||'Cine Piauí')}</b> · ${esc(ntDia(n.d))}, ${esc(ntHora(n.d))}</p>
   ${sh}
   ${src?`<figure class="ntfig"><img src="${src}" alt="" data-ntimg>${ntCred(n)?`<figcaption>${esc(ntCred(n))}</figcaption>`:''}</figure>`:''}
-  <div class="ntx">${mdN(n.x)}</div>
+  <div class="ntx">${mdN(n.x,ntDate(n.d).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Fortaleza'}))}</div>
   ${sh}
   ${rel.length?`<h2 class="sh ntrh">Leia também</h2><div class="ntls">${rel.map(x=>`<a class="ntc" href="#n/${esc(x.id)}">${ntTile(x,'ntth')}<div><p class="ntk">${esc(x.c||'Notícia')}</p><h3>${esc(x.t)}</h3><p class="ntd">${esc(ntQuando(x.d))}</p></div></a>`).join('')}</div>`:''}`;
 }
@@ -2443,7 +2491,8 @@ function compartilharN(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.ntcat!==undefined){ntCat=d.ntcat;drawNoticias()}
+  if(d.ntpv!==undefined){const t=b.nextElementSibling,ab=b.getAttribute('aria-expanded')!=='true';if(t)t.hidden=!ab;b.setAttribute('aria-expanded',ab);b.textContent=ab?'Fechar lista completa':'Ver lista completa'}
+  else if(d.ntcat!==undefined){ntCat=d.ntcat;drawNoticias()}
   else if(d.ntshare){openShareN(d.ntshare)}
   else if(d.ntlink){copiaLinkN(d.ntlink)}
   else if(d.ntgo!==undefined){compartilharN()}

@@ -100,89 +100,139 @@ const PALPITES={
       {n:'Digger',s:'Alejandro G. Iñárritu',i:8,v:0}
     ]}
   },
-  /* Oscar: prévia de 5/dez, só chance de indicação por enquanto */
+  /* Oscar: prévia de dezembro (10/dez). Só a ordem, sem %: o site mostra na ordem escrita e quem passa das vagas vai pra "Correndo por fora". Documentário ficou com a prévia de 5/dez. */
   oscar:{
-    filme:{upd:'2026-12-05',rows:[
-      {n:'A Odisseia',s:'Christopher Nolan',i:96.83},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:96.15},
-      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:93.25},
-      {n:'Wild Horse Nine',s:'Martin McDonagh',i:95.14},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:84.95},
-      {n:'O Convite',s:'Olivia Wilde',i:91.57},
-      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:93.18},
-      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:77.67},
-      {n:'Artificial',s:'Luca Guadagnino',i:42.31},
-      {n:'I Play Rocky',s:'Peter Farrelly',i:32.79}
+    filme:{upd:'2026-12-10',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'O Convite',s:'Olivia Wilde'},
+      {n:'Wild Horse Nine',s:'Martin McDonagh'},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller'},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'Possible Love',s:'Lee Chang-dong'},
+      {n:'Obsessão',s:'Curry Barker'},
+      {n:'I Play Rocky',s:'Peter Farrelly'},
+      {n:'Elsinore',s:'Simon Stone'},
+      {n:'Digger',s:'Alejandro G. Iñárritu'},
+      {n:'Artificial',s:'Luca Guadagnino'},
+      {n:'All of a Sudden',s:'Ryusuke Hamaguchi'},
+      {n:'Club Kid',s:'Jordan Firstman'},
+      {n:'Behemoth!',s:'Tony Gilroy'},
+      {n:'Fjord',s:'Cristian Mungiu'},
+      {n:'Cliff Booth',s:'David Fincher'},
+      {n:'Michael',s:'Antoine Fuqua'}
     ]},
-    direcao:{upd:'2026-12-05',rows:[
-      {n:'Christopher Nolan',s:'A Odisseia',i:95.91},
-      {n:'Nathan Fielder e Lance Oppenheim',s:'Tudo Pode Ser Visto',i:80.1},
-      {n:'Javier Calvo e Javier Ambrossi',s:'A Bola Preta',i:94.71},
-      {n:'Olivia Wilde',s:'O Convite',i:72.76},
-      {n:'Denis Villeneuve',s:'Duna: Parte Três',i:35.85}
+    direcao:{upd:'2026-12-10',rows:[
+      {n:'Christopher Nolan',s:'A Odisseia'},
+      {n:'Nathan Fielder e Lance Oppenheim',s:'Tudo Pode Ser Visto'},
+      {n:'Javier Calvo e Javier Ambrossi',s:'A Bola Preta'},
+      {n:'Olivia Wilde',s:'O Convite'},
+      {n:'Martin McDonagh',s:'Wild Horse Nine'},
+      {n:'Denis Villeneuve',s:'Duna: Parte Três'},
+      {n:'Phil Lord e Christopher Miller',s:'Devoradores de Estrelas'},
+      {n:'Jesse Eisenberg',s:'A Grande Estreia'},
+      {n:'Alejandro G. Iñárritu',s:'Digger'},
+      {n:'Ryusuke Hamaguchi',s:'All of a Sudden'},
+      {n:'Luca Guadagnino',s:'Artificial'},
+      {n:'Cristian Mungiu',s:'Fjord'},
+      {n:'Curry Barker',s:'Obsessão'},
+      {n:'Lee Chang-dong',s:'Possible Love'}
     ]},
-    ator:{upd:'2026-12-05',rows:[
-      {n:'Andrew Scott',s:'Elsinore',i:91.54},
-      {n:'John Malkovich',s:'Wild Horse Nine',i:96.05},
-      {n:'Matt Damon',s:'A Odisseia',i:93.8},
-      {n:'Ryan Gosling',s:'Devoradores de Estrelas',i:62.65},
-      {n:'Anthony Ippolito',s:'I Play Rocky',i:32.56}
+    ator:{upd:'2026-12-10',rows:[
+      {n:'Andrew Scott',s:'Elsinore'},
+      {n:'John Malkovich',s:'Wild Horse Nine'},
+      {n:'Matt Damon',s:'A Odisseia'},
+      {n:'Ryan Gosling',s:'Devoradores de Estrelas'},
+      {n:'John Turturro',s:'O Último Batedor de Carteiras'},
+      {n:'Anthony Ippolito',s:'I Play Rocky'},
+      {n:'Robert Pattinson',s:'Primetime'},
+      {n:'Pedro Pascal',s:'Behemoth!'},
+      {n:'Yura Borisov',s:'Artificial'},
+      {n:'Mahershala Ali',s:'Your Mother Your Mother Your Mother'},
+      {n:'Tom Cruise',s:'Digger'},
+      {n:'Jaafar Jackson',s:'Michael'},
+      {n:'Brad Pitt',s:'Cliff Booth'},
+      {n:'Sebastian Stan',s:'Fjord'}
     ]},
-    atriz:{upd:'2026-12-05',rows:[
-      {n:'Julianne Moore',s:'A Grande Estreia',i:95.74},
-      {n:'Olivia Wilde',s:'O Convite',i:91.95},
-      {n:'Inde Navarrette',s:'Obsessão',i:86.93},
-      {n:'Sandra Hüller',s:'Rose',i:74.48},
-      {n:'Jeon Do-yeon',s:'Possible Love',i:32.46}
+    atriz:{upd:'2026-12-10',rows:[
+      {n:'Julianne Moore',s:'A Grande Estreia'},
+      {n:'Inde Navarrette',s:'Obsessão'},
+      {n:'Olivia Wilde',s:'O Convite'},
+      {n:'Sandra Hüller',s:'Rose'},
+      {n:'Jeon Do-yeon',s:'Possible Love'},
+      {n:'Emily Blunt',s:'Disclosure Day'},
+      {n:'Ruth Madeley',s:'Being Heumann'},
+      {n:'Virginie Efira',s:'All of a Sudden'},
+      {n:'Léa Seydoux',s:'Gentle Monster'},
+      {n:'Marion Bailey',s:'Tender Loving Care'},
+      {n:'Renate Reinsve',s:'Fjord'},
+      {n:'Daisy Edgar-Jones',s:'Sense and Sensibility'}
     ]},
-    coator:{upd:'2026-12-05',rows:[
-      {n:'Andrew Garfield',s:'Artificial',i:87.81},
-      {n:'Paul Giamatti',s:'A Grande Estreia',i:94.98},
-      {n:'Sam Rockwell',s:'Wild Horse Nine',i:90.32},
-      {n:'Guitarricadelafuente',s:'A Bola Preta',i:77.1},
-      {n:'Robert Pattinson',s:'A Odisseia',i:7.53}
+    coator:{upd:'2026-12-10',rows:[
+      {n:'Andrew Garfield',s:'Artificial'},
+      {n:'Paul Giamatti',s:'A Grande Estreia'},
+      {n:'Sam Rockwell',s:'Wild Horse Nine'},
+      {n:'John Leguizamo',s:'A Odisseia'},
+      {n:'Guitarricadelafuente',s:'A Bola Preta'},
+      {n:'Robert Pattinson',s:'A Odisseia'},
+      {n:'Edward Norton',s:'O Convite'},
+      {n:'Steve Buscemi',s:'Wild Horse Nine'},
+      {n:'Colman Domingo',s:'Michael'},
+      {n:'Antonio Banderas',s:'Tony'},
+      {n:'Adam Driver',s:'Paper Tiger'}
     ]},
-    coatriz:{upd:'2026-12-05',rows:[
-      {n:'Amanda Seyfried',s:'Tudo Pode Ser Visto',i:72.14},
-      {n:'Penélope Cruz',s:'O Convite',i:75.44},
-      {n:'Samantha Morton',s:'A Odisseia',i:88.56},
-      {n:'Anne Hathaway',s:'A Odisseia',i:93.68},
-      {n:'Tao Okamoto',s:'All of a Sudden',i:64.35}
+    coatriz:{upd:'2026-12-10',rows:[
+      {n:'Penélope Cruz',s:'O Convite'},
+      {n:'Amanda Seyfried',s:'Tudo Pode Ser Visto'},
+      {n:'Samantha Morton',s:'A Odisseia'},
+      {n:'Anne Hathaway',s:'A Odisseia'},
+      {n:'Tao Okamoto',s:'All of a Sudden'},
+      {n:'Olivia Colman',s:'Elsinore'},
+      {n:'Mariana Di Girolamo',s:'Wild Horse Nine'},
+      {n:'Sophie Okonedo',s:'Mouse'},
+      {n:'Sandra Hüller',s:'A Terra do Meu Pai'},
+      {n:'Sandra Hüller',s:'Digger'},
+      {n:'Scarlett Johansson',s:'Paper Tiger'},
+      {n:'Kate O\'Flynn',s:'Tender Loving Care'},
+      {n:'Penélope Cruz',s:'A Bola Preta'},
+      {n:'Sandra Hüller',s:'Devoradores de Estrelas'}
     ]},
-    rorig:{upd:'2026-12-05',rows:[
-      {n:'Wild Horse Nine',s:'Martin McDonagh',i:97.23},
-      {n:'A Grande Estreia',s:'Jesse Eisenberg',i:94.53},
-      {n:'Artificial',s:'Simon Rich',i:74.01},
-      {n:'Club Kid',s:'Jordan Firstman',i:59.43},
-      {n:'Obsessão',s:'Curry Barker',i:71.32}
+    rorig:{upd:'2026-12-10',rows:[
+      {n:'Wild Horse Nine',s:'Martin McDonagh'},
+      {n:'A Grande Estreia',s:'Jesse Eisenberg'},
+      {n:'Club Kid',s:'Jordan Firstman'},
+      {n:'Obsessão',s:'Curry Barker'},
+      {n:'Possible Love',s:'Lee Chang-dong e Oh Jung-mi'}
     ]},
-    radap:{upd:'2026-12-05',rows:[
-      {n:'O Convite',s:'Rashida Jones e Will McCormack',i:96.74},
-      {n:'A Bola Preta',s:'Ambrossi, Calvo e Conejero',i:98.08},
-      {n:'Devoradores de Estrelas',s:'Drew Goddard',i:89.4},
-      {n:'A Odisseia',s:'Christopher Nolan',i:94.74},
-      {n:'All of a Sudden',s:'Hamaguchi e Léa Le Dimna',i:75.38}
+    radap:{upd:'2026-12-10',rows:[
+      {n:'O Convite',s:'Rashida Jones e Will McCormack'},
+      {n:'A Bola Preta',s:'Ambrossi, Calvo e Conejero'},
+      {n:'Devoradores de Estrelas',s:'Drew Goddard'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'All of a Sudden',s:'Hamaguchi e Léa Le Dimna'}
     ]},
-    elenco:{upd:'2026-12-05',rows:[
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:96.81},
-      {n:'A Odisseia',s:'Christopher Nolan',i:95.6},
-      {n:'Wild Horse Nine',s:'Martin McDonagh',i:86.11},
-      {n:'O Convite',s:'Olivia Wilde',i:48.58},
-      {n:'I Play Rocky',s:'Peter Farrelly',i:39.26}
+    elenco:{upd:'2026-12-10',rows:[
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Wild Horse Nine',s:'Martin McDonagh'},
+      {n:'O Convite',s:'Olivia Wilde'},
+      {n:'I Play Rocky',s:'Peter Farrelly'}
     ]},
-    intl:{upd:'2026-12-05',rows:[
-      {n:'A Bola Preta',s:'Espanha',i:96.9},
-      {n:'All of a Sudden',s:'Japão',i:94.99},
-      {n:'Possible Love',s:'Coreia do Sul',i:87.34},
-      {n:'Fjord',s:'Romênia',i:82.42},
-      {n:'Rose',s:'Áustria',i:49.64}
+    intl:{upd:'2026-12-10',rows:[
+      {n:'A Bola Preta',s:'Espanha'},
+      {n:'Possible Love',s:'Coreia do Sul'},
+      {n:'All of a Sudden',s:'Japão'},
+      {n:'Fjord',s:'Romênia'},
+      {n:'A Terra do Meu Pai',s:'Polônia'}
     ]},
-    anim:{upd:'2026-12-05',rows:[
-      {n:'Wildwood',s:'Laika',i:97.62},
-      {n:'Toy Story 5',s:'Pixar',i:95.43},
-      {n:'Iron Boy',s:'Sony Pictures Classics',i:74.22},
-      {n:'Tangles',s:'IFC',i:65.37},
-      {n:'Ray Gunn',s:'Netflix',i:41.67}
+    anim:{upd:'2026-12-10',rows:[
+      {n:'Wildwood',s:'Laika'},
+      {n:'Coyote vs. Acme',s:'Ketchup Entertainment'},
+      {n:'Toy Story 5',s:'Pixar'},
+      {n:'Ray Gunn',s:'Netflix'},
+      {n:'Tangles',s:'IFC'}
     ]},
     doc:{upd:'2026-12-05',rows:[
       {n:'Tudo Pode Ser Visto',s:'Fielder e Oppenheim',i:93.82},
@@ -191,68 +241,68 @@ const PALPITES={
       {n:'American Doctor',s:'Watermelon Pictures',i:78.43},
       {n:'The History of Concrete',s:'John Wilson',i:13.63}
     ]},
-    foto:{upd:'2026-12-05',rows:[
-      {n:'A Odisseia',s:'Christopher Nolan',i:97.31},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:95.83},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:92.68},
-      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:77.11},
-      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:19.93}
+    foto:{upd:'2026-12-10',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller'},
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim'}
     ]},
-    montagem:{upd:'2026-12-05',rows:[
-      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim',i:88.56},
-      {n:'A Odisseia',s:'Christopher Nolan',i:96.84},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:95.44},
-      {n:'Wild Horse Nine',s:'Martin McDonagh',i:71.16},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:45.49}
+    montagem:{upd:'2026-12-10',rows:[
+      {n:'Tudo Pode Ser Visto',s:'Nathan Fielder e Lance Oppenheim'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'Wild Horse Nine',s:'Martin McDonagh'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'}
     ]},
-    prod:{upd:'2026-12-05',rows:[
-      {n:'A Odisseia',s:'Christopher Nolan',i:97.26},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:94.11},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:93.6},
-      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:85.77},
-      {n:'Werwulf',s:'Robert Eggers',i:52.95}
+    prod:{upd:'2026-12-10',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller'},
+      {n:'Digger',s:'Alejandro G. Iñárritu'}
     ]},
-    figurino:{upd:'2026-12-05',rows:[
-      {n:'A Odisseia',s:'Christopher Nolan',i:96.58},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:89.93},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:94.68},
-      {n:'Sense and Sensibility',s:'Georgia Oakley',i:75.02},
-      {n:'Werwulf',s:'Robert Eggers',i:63.15}
+    figurino:{upd:'2026-12-10',rows:[
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'Werwulf',s:'Robert Eggers'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'Sense and Sensibility',s:'Georgia Oakley'}
     ]},
-    make:{upd:'2026-12-05',rows:[
-      {n:'Werwulf',s:'Robert Eggers',i:93.6},
-      {n:'Digger',s:'Alejandro G. Iñárritu',i:88.17},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:82.83},
-      {n:'Wicker',s:'',i:69.45},
-      {n:'A Odisseia',s:'Christopher Nolan',i:93.5}
+    make:{upd:'2026-12-10',rows:[
+      {n:'Werwulf',s:'Robert Eggers'},
+      {n:'Digger',s:'Alejandro G. Iñárritu'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Wicker',s:''},
+      {n:'Clayface',s:'James Watkins'}
     ]},
-    trilha:{upd:'2026-12-05',rows:[
-      {n:'A Odisseia',s:'Ludwig Göransson',i:97.17},
-      {n:'A Bola Preta',s:'Raül Refree',i:95.85},
-      {n:'Devoradores de Estrelas',s:'Daniel Pemberton',i:90.0},
-      {n:'Duna: Parte Três',s:'Hans Zimmer',i:73.58},
-      {n:'Tudo Pode Ser Visto',s:'',i:26.7}
+    trilha:{upd:'2026-12-10',rows:[
+      {n:'A Odisseia',s:'Ludwig Göransson'},
+      {n:'Duna: Parte Três',s:'Hans Zimmer'},
+      {n:'Devoradores de Estrelas',s:'Daniel Pemberton'},
+      {n:'A Bola Preta',s:'Raül Refree'},
+      {n:'Tudo Pode Ser Visto',s:''}
     ]},
-    song:{upd:'2026-12-05',rows:[
-      {n:'La Nieve',s:'A Bola Preta',i:97.53},
-      {n:'I Knew It, I Knew You',s:'Toy Story 5',i:90.21},
-      {n:'This City May Have Chewed Me Up',s:'A Grande Estreia',i:94.42},
-      {n:"When I'm Home",s:'A Odisseia',i:65.14},
-      {n:'Your God Is Sleeping',s:'Behemoth!',i:3.29}
+    song:{upd:'2026-12-10',rows:[
+      {n:'I Knew It, I Knew You',s:'Toy Story 5'},
+      {n:'La Nieve',s:'A Bola Preta'},
+      {n:'This City May Have Chewed Me Up (But It Hasn\'t Spit Me Out)',s:'A Grande Estreia'},
+      {n:'When I\'m Home',s:'A Odisseia'},
+      {n:'One Right Here',s:'Maserati: The Brothers'}
     ]},
-    som:{upd:'2026-12-05',rows:[
-      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:96.82},
-      {n:'A Odisseia',s:'Christopher Nolan',i:97.61},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:95.52},
-      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi',i:86.57},
-      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki',i:56.22}
+    som:{upd:'2026-12-10',rows:[
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller'},
+      {n:'A Bola Preta',s:'Javier Calvo e Javier Ambrossi'},
+      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki'}
     ]},
-    vfx:{upd:'2026-12-05',rows:[
-      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller',i:97.37},
-      {n:'Duna: Parte Três',s:'Denis Villeneuve',i:96.77},
-      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki',i:93.13},
-      {n:'Wildwood',s:'Travis Knight',i:69.49},
-      {n:'Spider-Man: Brand New Day',s:'Destin Daniel Cretton',i:7.98}
+    vfx:{upd:'2026-12-10',rows:[
+      {n:'Devoradores de Estrelas',s:'Phil Lord e Christopher Miller'},
+      {n:'Duna: Parte Três',s:'Denis Villeneuve'},
+      {n:'A Odisseia',s:'Christopher Nolan'},
+      {n:'Godzilla Minus Zero',s:'Takashi Yamazaki'},
+      {n:'Wildwood',s:'Travis Knight'}
     ]}
   },
   /* Globo de Ouro: só chance de indicação por enquanto. Sem v, o site não mostra % de vitória. */
