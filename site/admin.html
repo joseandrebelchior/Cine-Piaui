@@ -282,8 +282,11 @@ const okLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(u);
 const pageLink=u=>/themoviedb\.org\/(person|search)/i.test(u);
 function drawFotos(){
   const people=peopleList();
-  const names=[...people.keys()];
+  let names=[...people.keys()];
   for(const n of Object.keys(fotos))if(!people.has(n))names.push(n);
+  /* mesma pessoa escrita de outro jeito (acento, apóstrofo): some o nome sem foto e fica o que tem foto, que o site já usa pros dois */
+  const comFoto=new Map(names.filter(n=>fotos[n]).map(n=>[norm(n),n]));
+  names=names.filter(n=>{const o=comFoto.get(norm(n));if(fotos[n]||!o||o===n)return true;const e=people.get(n),k=people.get(o)||{cats:[],films:[],dupla:''};if(e){for(const c of e.cats)if(!k.cats.includes(c))k.cats.push(c);for(const f of e.films)if(!k.films.includes(f))k.films.push(f);people.set(o,k)}return false});
   const feitos=names.filter(n=>fotos[n]).length;
   const list=soFalta?names.filter(n=>!fotos[n]):names;
   $('#app').innerHTML=`<h1>Fotos de atores e diretores</h1>
