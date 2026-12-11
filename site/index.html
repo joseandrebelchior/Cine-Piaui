@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script>/* versão para computador: escolhida neste aparelho, a página abre larga (1280) e o celular mostra inteira */try{var VPC=localStorage.getItem('jb-vpc')==='1'}catch(e){var VPC=false}document.write('<meta name="viewport" content="'+(VPC?'width=1280,initial-scale='+Math.max(.2,Math.min(1,Math.round((screen.width||1280)/1280*1000)/1000)):'width=device-width,initial-scale=1')+'">');if(VPC)document.documentElement.classList.add('vpc')</script>
+<script>/* versão para computador: no computador (mouse) com janela de 1000 px ou mais, o layout largo vale sozinho; quem escolhe no botão fica com ele (no celular a página abre com 1280 e encaixa inteira na tela) */try{var VS=localStorage.getItem('jb-vpc')}catch(e){var VS=null}var VM=VS==='1',VA=!VS&&!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)&&(window.innerWidth||0)>=1000;document.write('<meta name="viewport" content="'+(VM?'width=1280,initial-scale='+Math.max(.2,Math.min(1,Math.round((screen.width||1280)/1280*1000)/1000)):'width=device-width,initial-scale=1')+'">');if(VM||VA)document.documentElement.classList.add('vpc');if(VM)document.documentElement.classList.add('vpcm')</script>
 <noscript><meta name="viewport" content="width=device-width,initial-scale=1"></noscript>
 <title>Cine Piauí · Palpites do José Belchior para a temporada de prêmios 2027</title>
 <meta name="description" content="Meus palpites para o Critics' Choice, Globo de Ouro, BAFTA, Actor Awards e Oscar 2027: quem eu acho que é indicado e quem leva.">
@@ -1051,14 +1051,17 @@ html[data-tema=escuro] .ntpt thead th{background:#0b0f1a;border-bottom-color:#3a
 .vpcb .celic{display:none}
 .vpcb:hover,.vpcb:focus-visible{background:var(--red2)}
 @media(min-width:1200px){.vpcb{display:none}}
-html.vpc .hd .vpcb{display:flex}
-html.vpc .hd .vpcb .pcic{display:none}
-html.vpc .hd .vpcb .celic{display:block}
+html.vpc .hd .vpcb{display:none}
+html.vpcm .hd .vpcb{display:flex}
+html.vpcm .hd .vpcb .pcic{display:none}
+html.vpcm .hd .vpcb .celic{display:block}
 .vpcb+.acct{margin-left:4px}
+/* janela estreita na versão para computador: as abas começam da esquerda (centralizadas cortariam as primeiras) */
+@media(max-width:1199.98px){html.vpc .hd .mnav{justify-content:flex-start}}
 
 
 /* versão para computador (gerado no build) */
-html.vpc body{min-width:1280px}
+html.vpc body{min-width:1000px}
 @media(max-width:1199.98px){html.vpc .burger{display:none}html.vpc .mnav{justify-content:center}html.vpc .hd .in{min-height:68px}html.vpc .dnav{display:flex;margin-left:auto;align-self:stretch}html.vpc .dnav a{display:flex;align-items:center;gap:6px;padding:0 12px;font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#fff;box-shadow:inset 0 0 0 0 #fff;white-space:nowrap}html.vpc .dnav a:hover{background:var(--red2)}html.vpc .dnav a[aria-current=page]{box-shadow:inset 0 -4px 0 0 #fff}}
 @media(max-width:959.98px){html.vpc .tab{padding:15px 22px 13px}html.vpc .tab:first-child{margin-left:-22px}}
 @media(max-width:959.98px){html.vpc .cats{flex-wrap:wrap;margin-right:0}}
