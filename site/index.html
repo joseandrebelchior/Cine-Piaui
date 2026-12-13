@@ -76,7 +76,7 @@ a{color:inherit}
 .logo{text-decoration:none;display:flex;align-items:center;gap:10px;line-height:1;color:inherit}
 .logo .lt{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 /* marca: o contorno do Piauí desenhado como uma película. Nome em Jost (a letra do Oscar) com o espaçamento largo do BAFTA, e a linha de baixo em Outfit (a do BAFTA) */
-.lm{height:46px;width:46px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px rgba(231,193,119,.5)}
+.lm{height:46px;width:46px;aspect-ratio:1;object-fit:contain;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px rgba(231,193,119,.5)}
 .logo .lt b{font-family:Jost,sans-serif;font-weight:500;font-size:23px;letter-spacing:.12em}
 .logo .lt small{font-family:Outfit,sans-serif;font-weight:500;font-size:10px;letter-spacing:.3em;margin-top:2px}
 .logo b{font-family:Oswald,sans-serif;font-weight:700;font-size:26px;letter-spacing:.01em;text-transform:uppercase}
@@ -821,9 +821,9 @@ html[data-tema=escuro] .dlg2::backdrop{background:rgba(0,0,0,.75)}
   .tema svg{width:20px;height:20px}
   .acct .an2{padding:6px 9px;font-size:13px}
   .hd .logo{gap:8px;min-width:0}
-  .hd .logo .lt b{font-size:19px;letter-spacing:.08em;white-space:nowrap}
+  .hd .logo .lt b{font-size:18px;letter-spacing:.07em;white-space:nowrap}
   .hd .logo .lt small{font-size:8.5px;letter-spacing:.22em;white-space:nowrap}
-  .hd .lm{height:40px;width:27px}
+  .hd .lm{height:38px;width:38px}
 }
 @media(max-width:360px){.hd .logo .lt small{display:none}}
 
