@@ -1068,6 +1068,9 @@ html.vpcm .hd .vpcb .celic{display:block}
 #ntft{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:6px;padding:8px 10px;font:16px/1.35 'Roboto Condensed',sans-serif;background:var(--pa);color:var(--ink);resize:vertical}
 .ntfth{font-size:12.5px;color:var(--mut);margin:4px 0 0;line-height:1.35}
 .sha[hidden]{display:none}
+.ntfoto{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ntfoto .btn2{flex:1 1 auto;min-height:38px;padding:0 12px;font-size:13px;cursor:pointer}
+.ntfoto [hidden]{display:none}
 
 
 /* versão para computador (gerado no build) */
@@ -2123,7 +2126,7 @@ function drawPerfil(){
 }
 
 /* ---------- imagem pros stories (1080x1920) ---------- */
-async function fontesProntas(){try{await Promise.all(['700 90px Oswald','600 44px Oswald','500 30px Outfit','500 40px Jost','400 30px "Roboto Condensed"','700 30px "Roboto Condensed"'].map(f=>document.fonts.load(f)))}catch(e){}}
+async function fontesProntas(){try{await Promise.all(['700 90px Oswald','600 44px Oswald','500 30px Outfit','500 40px Jost','400 30px "Roboto Condensed"','500 30px "Roboto Condensed"','700 30px "Roboto Condensed"'].map(f=>document.fonts.load(f)))}catch(e){}}
 const fitFont=(g,t,peso,fam,max,size,min)=>{let s=size;g.font=`${peso} ${s}px ${fam}`;while(g.measureText(t).width>max&&s>min){s-=2;g.font=`${peso} ${s}px ${fam}`}return s};
 const espaco=(g,v)=>{try{g.letterSpacing=v}catch(e){}};
 /* segura o canvas até o PNG ficar pronto: sem isso o navegador pode jogar o canvas fora e o toBlob nunca responde */
@@ -2501,7 +2504,7 @@ async function gerarArteN(n,fmt){
   g.strokeStyle=LN;g.lineWidth=2;rr(g,M,y0,cw,ch,22);g.stroke();
   // foto (ou o bloco escuro com o mapa, igual ao do site)
   g.save();rr(g,M,y0,cw,ph,[22,22,0,0]);g.clip();
-  const im=await carregaImg(ntImg(n));
+  const im=await carregaImg(n._foto||ntImg(n));
   if(im)cobre(g,im,M,y0,cw,ph);
   else{
     g.fillStyle=INK;g.fillRect(M,y0,cw,ph);
@@ -2510,7 +2513,7 @@ async function gerarArteN(n,fmt){
     espaco(g,'5px');g.font='700 26px "Roboto Condensed"';g.fillStyle=CR;g.textAlign='center';g.fillText(cat,M+cw/2,y0+ph/2+ph*.17+22);g.textAlign='left';espaco(g,'0px');
   }
   g.restore();
-  const cred=im?ntCred(n):'';
+  const cred=im&&!n._foto?ntCred(n):'';
   if(cred){g.font='400 20px "Roboto Condensed"';const w2=g.measureText(cred).width;g.fillStyle='rgba(27,20,17,.72)';g.fillRect(M+cw-w2-28,y0+ph-36,w2+28,36);g.fillStyle='#fff';g.fillText(cred,M+cw-w2-14,y0+ph-11)}
   // textos do cartão
   let y=y0+ph+P;
@@ -2542,7 +2545,7 @@ function feedFaixa(g,n,pag,kick,lg){
   g.fillStyle=RED;g.fillRect(0,0,W,BH);g.fillStyle=CR;g.fillRect(0,BH-8,W,8);
   const cd=164,cy=(BH-8)/2;
   desenhaLogo(g,lg,FX-4,cy-cd/2,cd,CR);
-  const cnt=pag&&pag[1]>1,tx=FX+cd+30,tw=W-tx-FX-(cnt?128:0);
+  const tx=FX+cd+30,tw=W-tx-FX;
   const big=critica?ntFilme(n):String(n.c||'Notícias');kick=kick||(critica?'CRÍTICA':ntChapeu(n));
   let bs=86,bl=[];
   for(;bs>=40;bs-=2){g.font=`700 ${bs}px Oswald`;bl=quebraLinhas(g,big,tw);if(bl.length===1||(bl.length===2&&bs<=62))break}
@@ -2553,25 +2556,24 @@ function feedFaixa(g,n,pag,kick,lg){
   espaco(g,'0px');g.font=`700 ${bs}px Oswald`;g.fillStyle='#fff';
   for(const ln of bl){y+=bs*.96;g.fillText(ln,tx,y);y+=bs*.08}
   y+=16+ks*.9;espaco(g,kl+'px');g.font=`700 ${ks}px "Roboto Condensed"`;g.fillStyle=CR;g.fillText(kick,tx+2,y);espaco(g,'0px');
-  if(cnt){
-    const t=`${pag[0]}/${pag[1]}`;g.font='700 30px "Roboto Condensed"';const pw=g.measureText(t).width+44;
-    g.fillStyle='rgba(0,0,0,.28)';rr(g,W-FX-pw,cy-30,pw,60,30);g.fill();g.fillStyle=CR;g.textAlign='center';g.fillText(t,W-FX-pw/2,cy+11);g.textAlign='left';
-  }
 }
 function feedRodape(g,claro,lg){
   const {W,H,FX,RED,INK,MUT,LN,CR}=FEED,fy=H-54;
   g.fillStyle=claro?LN:'rgba(231,193,119,.28)';g.fillRect(FX,H-118,W-2*FX,2);
   desenhaLogo(g,lg,FX,fy-44,58,claro?null:CR);
   espaco(g,'6px');g.font='500 30px Jost';g.fillStyle=claro?RED:CR;g.fillText('CINE PIAUÍ',FX+74,fy-4);
-  espaco(g,'4px');g.font='700 23px "Roboto Condensed"';g.fillStyle=claro?MUT:'rgba(255,255,255,.78)';g.textAlign='right';g.fillText('CINEPIAUI.COM.BR',W-FX+4,fy-3);g.textAlign='left';espaco(g,'0px');
+  espaco(g,'4px');g.font='700 24px "Roboto Condensed"';const cor=claro?RED:CR,lt='LINK NOS STORIES',lw=g.measureText(lt).width;
+  g.fillStyle=cor;g.textAlign='right';g.fillText(lt,W-FX+4,fy-3);g.textAlign='left';espaco(g,'0px');
+  iconeLink(g,W-FX-lw-26,fy-11,34,cor);
 }
+function iconeLink(g,x,y,s,cor){g.save();g.translate(x,y);g.rotate(-Math.PI/4);g.strokeStyle=cor;g.lineWidth=s*.13;const w=s*.62,h=s*.34;rr(g,-w+s*.13,-h/2,w,h,h/2);g.stroke();rr(g,-s*.13,-h/2,w,h,h/2);g.stroke();g.restore()}
 function feedCanvas(){const c=document.createElement('canvas');c.width=FEED.W;c.height=FEED.H;const g=c.getContext('2d');g.textBaseline='alphabetic';return [c,g]}
 async function gerarFeedN(n,pag){
   await fontesProntas();
   const {W,H,BH,FX,RED,INK,CR}=FEED,[c,g]=feedCanvas(),critica=n.c==='Crítica'&&ntFilme(n),lg=await logoIm();
   // cena do filme do fim da faixa até embaixo
   g.fillStyle=INK;g.fillRect(0,0,W,H);
-  const im=await carregaImg(ntImg(n));
+  const im=await carregaImg(n._foto||ntImg(n));
   if(im)cobre(g,im,0,BH,W,H-BH);
   else{
     g.fillStyle=FEED.RED2;g.fillRect(0,BH,W,H-BH);
@@ -2580,7 +2582,7 @@ async function gerarFeedN(n,pag){
   }
   const gr=g.createLinearGradient(0,BH+(H-BH)*.28,0,H);gr.addColorStop(0,'rgba(10,18,10,0)');gr.addColorStop(.5,'rgba(10,18,10,.80)');gr.addColorStop(1,'rgba(10,18,10,.97)');g.fillStyle=gr;g.fillRect(0,BH,W,H-BH);
   feedFaixa(g,n,pag,null,lg);
-  const cred=im?ntCred(n):'';
+  const cred=im&&!n._foto?ntCred(n):'';
   if(cred){g.font='400 20px "Roboto Condensed"';const w2=g.measureText(cred).width;g.fillStyle='rgba(27,20,17,.62)';g.fillRect(W-w2-28,BH,w2+28,34);g.fillStyle='rgba(255,255,255,.9)';g.fillText(cred,W-w2-14,BH+24)}
   feedRodape(g,false,lg);
   // etiqueta vermelha com o mapinha e o título
@@ -2632,6 +2634,7 @@ async function openShareN(id){
   $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">Compartilhar</h3>
   <div class="cseg ntfmt"><button data-ntfmt="st" aria-pressed="true">Stories</button><button data-ntfmt="fd" aria-pressed="false">Feed</button></div>
   <div class="ntfte" hidden><label class="ntftl" for="ntft">Texto da capa</label><textarea id="ntft" rows="3" maxlength="180"></textarea><p class="ntfth">Muda só a imagem do feed. Apague tudo pra voltar ao texto original.</p></div>
+  <div class="ntfoto"><button class="btn2 ghost" type="button" data-ntcena${ntFilme(n)?'':' hidden'}>Outra cena</button><label class="btn2 ghost">Foto do celular<input type="file" accept="image/*" data-ntup class="vh"></label><button class="btn2 ghost" type="button" data-ntorig hidden>Foto original</button></div>
   <div class="shp ntshp"><p class="mut">Montando a arte...</p></div>
   <div class="sha" hidden></div>
   <p class="nthelp">Pra pôr o link nos Stories: poste a arte, toque no ícone de adesivos e escolha <b>Link</b>. O link da matéria já vai copiado quando você toca em Compartilhar.</p>`;
@@ -2640,7 +2643,10 @@ async function openShareN(id){
 let NSHURLS=[];
 async function desenhaN(){
   if(!NSH)return;
-  const alvo=NSH,v=alvo.v=(alvo.v||0)+1,n=alvo.ft!=null?Object.assign({},alvo.n,{ft:alvo.ft}):alvo.n,fd=alvo.fmt==='fd',tem=fd&&ntResumo(n).length,tot=tem?2:1;
+  const alvo=NSH,v=alvo.v=(alvo.v||0)+1,o={};
+  if(alvo.ft!=null)o.ft=alvo.ft;
+  if(alvo.foto){if(alvo.foto.url)o._foto=alvo.foto.url;else{o.fv=0;o.fc='';o.fi=alvo.foto.fi}}
+  const n=Object.assign({},alvo.n,o),fd=alvo.fmt==='fd',tem=fd&&ntResumo(n).length,tot=tem?2:1;
   const bs=fd?[await gerarFeedN(n,[1,tot])]:[await gerarArteN(n,alvo.fmt)];
   if(tem)bs.push(await gerarResumoN(n,[2,tot]));
   if(NSH!==alvo||alvo.v!==v||bs.some(b=>!b)||!$('.ntshp'))return;
@@ -2662,7 +2668,7 @@ function compartilharN(){
   if(!NSH||!NSH.blobs)return;
   copiaLinkN(NSH.n.id,true);
   const fs=NSH.blobs.map((b,i)=>new File([b],`cine-piaui-${NSH.n.id}${NSH.blobs.length>1?'-'+(i+1):''}.png`,{type:'image/png'}));
-  navigator.share({files:fs}).then(()=>toast(NSH&&NSH.fmt==='fd'?'O link da matéria está copiado: cole na legenda ou na bio.':'O link da matéria está copiado: cole no adesivo de Link.')).catch(()=>{});
+  navigator.share({files:fs}).then(()=>toast(NSH&&NSH.fmt==='fd'?'O link da matéria está copiado: põe nos Stories com o adesivo de Link.':'O link da matéria está copiado: cole no adesivo de Link.')).catch(()=>{});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -2671,9 +2677,18 @@ document.addEventListener('click',e=>{
   else if(d.ntshare){openShareN(d.ntshare)}
   else if(d.ntlink){copiaLinkN(d.ntlink)}
   else if(d.ntgo!==undefined){compartilharN()}
+  else if(d.ntcena!==undefined&&NSH){const f=NSH.foto;const at=f&&f.fi!=null?f.fi:(NSH.n.fv?-1:(NSH.n.fi||0));if(f&&f.url)URL.revokeObjectURL(f.url);NSH.foto={fi:(at+1)%10};refazN()}
+  else if(d.ntorig!==undefined&&NSH){if(NSH.foto&&NSH.foto.url)URL.revokeObjectURL(NSH.foto.url);NSH.foto=null;refazN()}
   else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blobs=null;{const ed=$('.ntfte'),ta=$('#ntft');if(ed)ed.hidden=d.ntfmt!=='fd';if(ta&&!ta.dataset.ok){ta.value=ntCapa(NSH.n);ta.dataset.ok='1'}}document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
 });
 
+/* troca de foto na hora de compartilhar: só muda a arte, não mexe na matéria */
+function refazN(){if(!NSH)return;NSH.blobs=null;const sh=$('.sha');if(sh)sh.hidden=true;const o=$('[data-ntorig]');if(o)o.hidden=!NSH.foto;desenhaN()}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.matches||!t.matches('[data-ntup]')||!NSH||!t.files||!t.files[0])return;
+  if(NSH.foto&&NSH.foto.url)URL.revokeObjectURL(NSH.foto.url);
+  NSH.foto={url:URL.createObjectURL(t.files[0])};t.value='';refazN();
+});
 /* texto da capa do feed: muda a arte enquanto a pessoa digita */
 document.addEventListener('input',e=>{
   if(e.target.id!=='ntft'||!NSH)return;
