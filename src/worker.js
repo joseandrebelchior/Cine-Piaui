@@ -208,6 +208,7 @@ const limpaNoticia = (r) => {
   const c = txt(r.c, 40); if (c) x.c = c;
   const corpo = String(r.x ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 24000); if (corpo) x.x = corpo;
   const a = txt(r.a, 60); if (a) x.a = a;
+  const ft = txt(r.ft, 180); if (ft) x.ft = ft;
   const rs = String(r.rs ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 900); if (rs) x.rs = rs;
   const d = String(r.d ?? '').trim();
   x.d = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$/.test(d) ? d : new Date().toISOString().slice(0, 16);

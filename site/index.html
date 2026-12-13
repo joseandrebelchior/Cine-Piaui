@@ -1063,6 +1063,11 @@ html.vpcm .hd .vpcb .celic{display:block}
 .ntcar{display:flex;gap:10px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
 .ntcar img{flex:0 0 82%;width:82%;max-width:82%;height:auto;max-height:none;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .ntcarh{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+.ntfte{margin:0 0 12px}
+.ntftl{display:block;font:700 13px/1 'Roboto Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+#ntft{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:6px;padding:8px 10px;font:16px/1.35 'Roboto Condensed',sans-serif;background:var(--pa);color:var(--ink);resize:vertical}
+.ntfth{font-size:12.5px;color:var(--mut);margin:4px 0 0;line-height:1.35}
+.sha[hidden]{display:none}
 
 
 /* versão para computador (gerado no build) */
@@ -2529,6 +2534,7 @@ function ntChapeu(n){
   if(/indicad|indicaç/i.test(s)&&!/escolh/i.test(s))return 'ANÚNCIO DOS INDICADOS';
   return ntDate(n.d).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Fortaleza'}).toUpperCase();
 }
+const ntCapa=n=>{const c=n.c==='Crítica'&&ntFilme(n);return String(n.ft||(c?(n.l||n.t):n.t)||'').trim()};
 const ntResumo=n=>String(n&&n.rs||'').split('\n').map(s=>s.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
 const FEED={W:1080,H:1350,BH:236,FX:60,RED:VERDE,RED2:VERDE2,CR:OURO,INK:'#1b1411',BG:'#f7f2e9',MUT:'#6d5d50',LN:'#e3d8c4'};
 function feedFaixa(g,n,pag,kick,lg){
@@ -2578,7 +2584,7 @@ async function gerarFeedN(n,pag){
   if(cred){g.font='400 20px "Roboto Condensed"';const w2=g.measureText(cred).width;g.fillStyle='rgba(27,20,17,.62)';g.fillRect(W-w2-28,BH,w2+28,34);g.fillStyle='rgba(255,255,255,.9)';g.fillText(cred,W-w2-14,BH+24)}
   feedRodape(g,false,lg);
   // etiqueta vermelha com o mapinha e o título
-  const T=critica?String(n.l||n.t):String(n.t);
+  const T=ntCapa(n);
   const tag=critica?'POR '+String(n.a||'Cine Piauí').toUpperCase():n.c==='Oscar'?'RUMO AO OSCAR 2027':n.c==='Geral'?'NOTÍCIAS DO CINEMA':'TEMPORADA DE PRÊMIOS';
   let ts=80,tl=[];
   for(;ts>=44;ts-=2){g.font=`700 ${ts}px Oswald`;tl=quebraLinhas(g,T,W-2*FX);if(tl.length<=(ts>=64?4:5))break}
@@ -2625,6 +2631,7 @@ async function openShareN(id){
   NSH={n,fmt:'st',blobs:null};
   $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">Compartilhar</h3>
   <div class="cseg ntfmt"><button data-ntfmt="st" aria-pressed="true">Stories</button><button data-ntfmt="fd" aria-pressed="false">Feed</button></div>
+  <div class="ntfte" hidden><label class="ntftl" for="ntft">Texto da capa</label><textarea id="ntft" rows="3" maxlength="180"></textarea><p class="ntfth">Muda só a imagem do feed. Apague tudo pra voltar ao texto original.</p></div>
   <div class="shp ntshp"><p class="mut">Montando a arte...</p></div>
   <div class="sha" hidden></div>
   <p class="nthelp">Pra pôr o link nos Stories: poste a arte, toque no ícone de adesivos e escolha <b>Link</b>. O link da matéria já vai copiado quando você toca em Compartilhar.</p>`;
@@ -2633,10 +2640,10 @@ async function openShareN(id){
 let NSHURLS=[];
 async function desenhaN(){
   if(!NSH)return;
-  const alvo=NSH,n=alvo.n,fd=alvo.fmt==='fd',tem=fd&&ntResumo(n).length,tot=tem?2:1;
+  const alvo=NSH,v=alvo.v=(alvo.v||0)+1,n=alvo.ft!=null?Object.assign({},alvo.n,{ft:alvo.ft}):alvo.n,fd=alvo.fmt==='fd',tem=fd&&ntResumo(n).length,tot=tem?2:1;
   const bs=fd?[await gerarFeedN(n,[1,tot])]:[await gerarArteN(n,alvo.fmt)];
   if(tem)bs.push(await gerarResumoN(n,[2,tot]));
-  if(NSH!==alvo||bs.some(b=>!b)||!$('.ntshp'))return;
+  if(NSH!==alvo||alvo.v!==v||bs.some(b=>!b)||!$('.ntshp'))return;
   NSHURLS.forEach(u=>URL.revokeObjectURL(u));NSHURLS=bs.map(b=>URL.createObjectURL(b));alvo.blobs=bs;
   $('.ntshp').innerHTML=bs.length>1?`<div class="ntcar">${NSHURLS.map((u,i)=>`<img src="${u}" alt="Prévia da imagem ${i+1} de ${bs.length}">`).join('')}</div><p class="ntcarh">Deslize pro lado: são ${bs.length} imagens, pra postar juntas no feed.</p>`:`<img src="${NSHURLS[0]}" alt="Prévia da arte pro Instagram">`;
   const arq=`cine-piaui-${esc(n.id)}`;
@@ -2664,9 +2671,15 @@ document.addEventListener('click',e=>{
   else if(d.ntshare){openShareN(d.ntshare)}
   else if(d.ntlink){copiaLinkN(d.ntlink)}
   else if(d.ntgo!==undefined){compartilharN()}
-  else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blobs=null;document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
+  else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blobs=null;{const ed=$('.ntfte'),ta=$('#ntft');if(ed)ed.hidden=d.ntfmt!=='fd';if(ta&&!ta.dataset.ok){ta.value=ntCapa(NSH.n);ta.dataset.ok='1'}}document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
 });
 
+/* texto da capa do feed: muda a arte enquanto a pessoa digita */
+document.addEventListener('input',e=>{
+  if(e.target.id!=='ntft'||!NSH)return;
+  NSH.ft=e.target.value.trim();NSH.blobs=null;const sh=$('.sha');if(sh)sh.hidden=true;
+  clearTimeout(NSH.tm);NSH.tm=setTimeout(desenhaN,450);
+});
 /* na entrada do site (Palpites), a notícia mais recente fica no topo */
 async function drawNtHome(){
   const el=$('#nthome');if(!el)return;

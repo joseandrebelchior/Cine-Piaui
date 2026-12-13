@@ -484,6 +484,7 @@ function drawNotEd(){
   <div class="nfoto" id="nfoto">${ntFotoHTML(f)}</div>
   <div class="tools" style="margin-top:8px">${f.fv?'':`<button class="btn" data-a="ncena">Outra cena${f.fi?` (${f.fi+1})`:''}</button>`}<label class="btn dark">${f.fv?'Trocar foto':'Usar foto minha'}<input type="file" accept="image/*" data-nfup class="vh"></label>${f.fv?'<button class="btn" data-a="nfrm">Voltar pra cena do filme</button>':''}</div>
   <input class="fld" data-nf="fc" maxlength="140" value="${esc(f.fc||'')}" placeholder="${f.fv?'Crédito da foto (ex.: Divulgação/Universal)':'Crédito (vazio = Cena de [filme] · TMDB)'}">
+  <label class="lb" for="nf-ft">Texto da capa do post do feed <small>(opcional; vazio = o título da matéria, e nas críticas a linha fina)</small></label><textarea id="nf-ft" data-nf="ft" rows="2" maxlength="180">${esc(f.ft||'')}</textarea>
   <label class="lb" for="nf-rs">Resumo pro post do feed <small>(nas críticas: vira a 2ª imagem do carrossel; uma ideia por linha, começando com - ; vazio = só a capa)</small></label><textarea id="nf-rs" data-nf="rs" rows="5" maxlength="900" placeholder="- Primeira ideia&#10;- Segunda ideia">${esc(f.rs||'')}</textarea>
   <label class="lb" for="nf-x">Texto</label><textarea id="nf-x" data-nf="x" rows="16" maxlength="24000">${esc(f.x||'')}</textarea>
   <p class="ajuda">Deixe uma linha em branco entre os parágrafos. Linha começando com <b>## </b> vira subtítulo; com <b>### </b>, nome de categoria (pra listas de indicados). Linhas começando com <b>- </b> viram lista. <b>**assim**</b> fica em negrito. Link: [texto](https://...).</p>
@@ -503,7 +504,7 @@ async function salvarNts(msg){
   try{const d=await put('/api/noticias',{itens:ntKV});status(msg||`Salvo. No site em até 30 segundos.`);setTimeout(()=>status(''),3500);return d}
   catch(e){status(e.message||'Sem conexão. Tenta de novo.',true);return null}
 }
-const ntLimpo=f=>{const o={id:f.id,t:String(f.t||'').trim()};for(const k of ['l','c','x','a','fc','rs']){const v=String(f[k]||'').trim();if(v)o[k]=v}{const fm=String(f.f||'').trim()||ntDetecta(f);if(fm){o.f=fm;const ff=findFilm(fm);if(ff){o.fq=ff.o||ff.t;o.fy=2026}}if(f.fi)o.fi=f.fi}o.d=String(f.d||'').slice(0,16)||agoraLocal();if(f.fv)o.fv=f.fv;if(f.oculta)o.oculta=true;return o};
+const ntLimpo=f=>{const o={id:f.id,t:String(f.t||'').trim()};for(const k of ['l','c','x','a','fc','rs','ft']){const v=String(f[k]||'').trim();if(v)o[k]=v}{const fm=String(f.f||'').trim()||ntDetecta(f);if(fm){o.f=fm;const ff=findFilm(fm);if(ff){o.fq=ff.o||ff.t;o.fy=2026}}if(f.fi)o.fi=f.fi}o.d=String(f.d||'').slice(0,16)||agoraLocal();if(f.fv)o.fv=f.fv;if(f.oculta)o.oculta=true;return o};
 async function ntAcao(a,el){
   const id=el&&el.dataset.nid;const x=id&&ntTodas().find(y=>y.id===id);
   if(a==='nnova'){ntEd='novo';ntF={t:'',l:'',c:'',a:'José Belchior',d:agoraLocal(),x:''};drawNotAdm();window.scrollTo(0,0);$('#nf-t').focus();return}
