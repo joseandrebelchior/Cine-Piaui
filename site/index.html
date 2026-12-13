@@ -1058,6 +1058,11 @@ html.vpcm .hd .vpcb .celic{display:block}
 .vpcb+.acct{margin-left:4px}
 /* janela estreita na versão para computador: as abas começam da esquerda (centralizadas cortariam as primeiras) */
 @media(max-width:1199.98px){html.vpc .hd .mnav{justify-content:flex-start}}
+.ntshp{flex-direction:column;align-items:center}
+.ntshp img{aspect-ratio:auto;width:auto}
+.ntcar{display:flex;gap:10px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.ntcar img{flex:0 0 82%;width:82%;max-width:82%;height:auto;max-height:none;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ntcarh{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
 
 
 /* versão para computador (gerado no build) */
@@ -2509,24 +2514,132 @@ async function gerarArteN(n,fmt){
   espaco(g,'3px');g.font=`700 ${fd?30:36}px "Roboto Condensed"`;g.fillStyle='#fff';g.textAlign='center';g.fillText(cta,W/2,by+bh/2+(fd?11:13));g.textAlign='left';espaco(g,'0px');
   return canvasBlob(c);
 }
+/* arte do feed (1080x1350): faixa vermelha com o assunto, a cena do filme ocupando o resto e o título grande embaixo.
+   Se a notícia tem resumo (campo rs, usado nas críticas), sai um carrossel: capa + uma imagem com o resumo. */
+function ntChapeu(n){
+  if(n.k)return String(n.k).toUpperCase();
+  const s=String(n.t||'');
+  if(/homenage/i.test(s))return 'HOMENAGEM';
+  if(/\bvence|vencedor|campe[õã]/i.test(s))return 'VENCEDORES';
+  if(/indicad|indicaç/i.test(s)&&!/escolh/i.test(s))return 'ANÚNCIO DOS INDICADOS';
+  return ntDate(n.d).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Fortaleza'}).toUpperCase();
+}
+const ntResumo=n=>String(n&&n.rs||'').split('\n').map(s=>s.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
+const FEED={W:1080,H:1350,BH:236,FX:60,RED:'#c8102e',RED2:'#a30c24',CR:'#f4e8d0',INK:'#1b1411',BG:'#f7f2e9',MUT:'#6d5d50',LN:'#e3d8c4'};
+function feedMapa(g,x,y,s,cor){const p=document.querySelector('#piaui path');if(!p)return;g.save();g.translate(x,y);g.scale(s/992,s/992);g.fillStyle=cor;g.fill(new Path2D(p.getAttribute('d')),'evenodd');g.restore()}
+function feedFaixa(g,n,pag,kick){
+  const {W,BH,FX,RED,RED2,CR}=FEED,critica=n.c==='Crítica'&&ntFilme(n);
+  g.fillStyle=RED;g.fillRect(0,0,W,BH);g.fillStyle=RED2;g.fillRect(0,BH-10,W,10);
+  const cd=152,cy=(BH-10)/2;
+  g.fillStyle=CR;g.beginPath();g.arc(FX+cd/2,cy,cd/2,0,Math.PI*2);g.fill();
+  feedMapa(g,FX+cd*.28,cy-cd*.34,cd*.68,RED);
+  const cnt=pag&&pag[1]>1,tx=FX+cd+34,tw=W-tx-FX-(cnt?128:0);
+  const big=critica?ntFilme(n):String(n.c||'Notícias');kick=kick||(critica?'CRÍTICA':ntChapeu(n));
+  let bs=86,bl=[];
+  for(;bs>=40;bs-=2){g.font=`700 ${bs}px Oswald`;bl=quebraLinhas(g,big,tw);if(bl.length===1||(bl.length===2&&bs<=62))break}
+  bl=bl.slice(0,2);
+  let ks=26,kl=7;espaco(g,kl+'px');g.font=`700 ${ks}px "Roboto Condensed"`;
+  while(g.measureText(kick).width>tw&&ks>16){ks-=1;kl=Math.max(2,kl-.5);espaco(g,kl+'px');g.font=`700 ${ks}px "Roboto Condensed"`}
+  const th=bl.length*bs*1.04+16+ks;let y=cy-th/2;
+  espaco(g,'0px');g.font=`700 ${bs}px Oswald`;g.fillStyle='#fff';
+  for(const ln of bl){y+=bs*.96;g.fillText(ln,tx,y);y+=bs*.08}
+  y+=16+ks*.9;espaco(g,kl+'px');g.font=`700 ${ks}px "Roboto Condensed"`;g.fillStyle=CR;g.fillText(kick,tx+2,y);espaco(g,'0px');
+  if(cnt){
+    const t=`${pag[0]}/${pag[1]}`;g.font='500 32px "Roboto Condensed"';const pw=g.measureText(t).width+44;
+    g.fillStyle='rgba(27,20,17,.32)';rr(g,W-FX-pw,cy-30,pw,60,30);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,W-FX-pw/2,cy+11);g.textAlign='left';
+  }
+}
+function feedRodape(g,claro){
+  const {W,H,FX,RED,INK,MUT,LN}=FEED,fy=H-54;
+  g.fillStyle=claro?LN:'rgba(244,232,208,.22)';g.fillRect(FX,H-118,W-2*FX,2);
+  feedMapa(g,FX,fy-40,48,claro?RED:'#fff');
+  espaco(g,'6px');g.font='500 30px Jost';g.fillStyle=claro?INK:'#fff';g.fillText('CINE PIAUÍ',FX+60,fy);
+  espaco(g,'4px');g.font='700 23px "Roboto Condensed"';g.fillStyle=claro?MUT:'rgba(244,232,208,.82)';g.textAlign='right';g.fillText('CINEPIAUI.COM.BR',W-FX+4,fy-3);g.textAlign='left';espaco(g,'0px');
+}
+function feedCanvas(){const c=document.createElement('canvas');c.width=FEED.W;c.height=FEED.H;const g=c.getContext('2d');g.textBaseline='alphabetic';return [c,g]}
+async function gerarFeedN(n,pag){
+  await fontesProntas();
+  const {W,H,BH,FX,RED,INK}=FEED,[c,g]=feedCanvas(),critica=n.c==='Crítica'&&ntFilme(n);
+  // cena do filme do fim da faixa até embaixo
+  g.fillStyle=INK;g.fillRect(0,0,W,H);
+  const im=await carregaImg(ntImg(n));
+  if(im)cobre(g,im,0,BH,W,H-BH);
+  else{
+    const rg=g.createRadialGradient(W*.78,BH+120,10,W*.78,BH+120,W*.75);rg.addColorStop(0,'rgba(200,16,46,.42)');rg.addColorStop(1,'rgba(200,16,46,0)');g.fillStyle=rg;g.fillRect(0,BH,W,H-BH);
+    g.globalAlpha=.16;feedMapa(g,W-560,BH+40,520,RED);g.globalAlpha=1;
+  }
+  const gr=g.createLinearGradient(0,BH+(H-BH)*.28,0,H);gr.addColorStop(0,'rgba(27,20,17,0)');gr.addColorStop(.5,'rgba(27,20,17,.80)');gr.addColorStop(1,'rgba(27,20,17,.97)');g.fillStyle=gr;g.fillRect(0,BH,W,H-BH);
+  feedFaixa(g,n,pag);
+  const cred=im?ntCred(n):'';
+  if(cred){g.font='400 20px "Roboto Condensed"';const w2=g.measureText(cred).width;g.fillStyle='rgba(27,20,17,.62)';g.fillRect(W-w2-28,BH,w2+28,34);g.fillStyle='rgba(255,255,255,.9)';g.fillText(cred,W-w2-14,BH+24)}
+  feedRodape(g,false);
+  // etiqueta vermelha com o mapinha e o título
+  const T=critica?String(n.l||n.t):String(n.t);
+  const tag=critica?'POR '+String(n.a||'Cine Piauí').toUpperCase():n.c==='Oscar'?'RUMO AO OSCAR 2027':n.c==='Geral'?'NOTÍCIAS DO CINEMA':'TEMPORADA DE PRÊMIOS';
+  let ts=80,tl=[];
+  for(;ts>=44;ts-=2){g.font=`700 ${ts}px Oswald`;tl=quebraLinhas(g,T,W-2*FX);if(tl.length<=(ts>=64?4:5))break}
+  tl=tl.slice(0,5);
+  let ty=H-160-tl.length*ts*1.1;
+  espaco(g,'3px');g.font='700 26px "Roboto Condensed"';const tgw=g.measureText(tag).width,tgh=50,tgy=ty-tgh-30;
+  g.fillStyle=RED;rr(g,FX,tgy,tgw+78,tgh,6);g.fill();
+  feedMapa(g,FX+16,tgy+9,32,'#fff');
+  g.fillStyle='#fff';g.fillText(tag,FX+60,tgy+35);espaco(g,'0px');
+  g.font=`700 ${ts}px Oswald`;g.fillStyle='#fff';
+  for(const ln of tl){ty+=ts;g.fillText(ln,FX-2,ty);ty+=ts*.1}
+  return canvasBlob(c);
+}
+async function gerarResumoN(n,pag){
+  await fontesProntas();
+  const {W,H,BH,FX,RED,INK,BG}=FEED,[c,g]=feedCanvas(),critica=n.c==='Crítica';
+  g.fillStyle=BG;g.fillRect(0,0,W,H);
+  feedFaixa(g,n,pag,critica?'RESUMO DA CRÍTICA':'RESUMO');
+  feedRodape(g,true);
+  // botão vermelho como o do site
+  const bh=92,by=H-150-bh;
+  g.fillStyle=RED;rr(g,FX,by,W-2*FX,bh,8);g.fill();
+  espaco(g,'3px');g.font='700 30px "Roboto Condensed"';g.fillStyle='#fff';g.textAlign='center';
+  g.fillText(critica?'LEIA A CRÍTICA COMPLETA NO SITE':'LEIA A MATÉRIA COMPLETA NO SITE',W/2,by+bh/2+11);g.textAlign='left';espaco(g,'0px');
+  // os pontos do resumo, cada um com um quadradinho vermelho, separados por linhas finas
+  const pts=ntResumo(n),top=BH+64,fim=by-56,ix=FX+44,tw=W-ix-FX;
+  let fs=48,blocos=[],alt=0;
+  for(;fs>=26;fs-=2){
+    g.font=`500 ${fs}px "Roboto Condensed"`;blocos=pts.map(p=>quebraLinhas(g,p,tw));
+    alt=blocos.reduce((s,b)=>s+b.length*fs*1.3,0)+(blocos.length-1)*fs*1.3;
+    if(top+alt<=fim)break;
+  }
+  let y=top+Math.max(0,(fim-top-alt)/2);
+  g.font=`500 ${fs}px "Roboto Condensed"`;
+  blocos.forEach((b,i)=>{
+    if(i){g.fillStyle=FEED.LN;g.fillRect(ix,y+fs*.5,tw,2);y+=fs*1.3}
+    g.fillStyle=RED;g.fillRect(FX,y+fs*.38,18,18);
+    g.fillStyle=INK;for(const ln of b){g.fillText(ln,ix,y+fs*1.0);y+=fs*1.3}
+  });
+  return canvasBlob(c);
+}
 async function openShareN(id){
   const l=await loadNots();const n=l.find(x=>x.id===id);if(!n)return;
-  NSH={n,fmt:'st',blob:null};
+  NSH={n,fmt:'st',blobs:null};
   $('#lg').innerHTML=`<button class="x2" data-close2 aria-label="Fechar">×</button><h3 class="pkh">Compartilhar</h3>
   <div class="cseg ntfmt"><button data-ntfmt="st" aria-pressed="true">Stories</button><button data-ntfmt="fd" aria-pressed="false">Feed</button></div>
   <div class="shp ntshp"><p class="mut">Montando a arte...</p></div>
-  <div class="sha" hidden><button class="btn2" data-ntgo>Compartilhar</button><a class="btn2 ghost" id="ntdl" download="cine-piaui-${esc(n.id)}.png">Baixar imagem</a><button class="btn2 ghost" data-ntlink="${esc(n.id)}">Copiar link</button></div>
+  <div class="sha" hidden></div>
   <p class="nthelp">Pra pôr o link nos Stories: poste a arte, toque no ícone de adesivos e escolha <b>Link</b>. O link da matéria já vai copiado quando você toca em Compartilhar.</p>`;
   openDlg2();await desenhaN();
 }
+let NSHURLS=[];
 async function desenhaN(){
   if(!NSH)return;
-  const alvo=NSH;const b=await gerarArteN(alvo.n,alvo.fmt);
-  if(NSH!==alvo||!b||!$('.ntshp'))return;
-  if(NSHURL)URL.revokeObjectURL(NSHURL);NSHURL=URL.createObjectURL(b);alvo.blob=b;
-  $('.ntshp').innerHTML=`<img src="${NSHURL}" alt="Prévia da arte pro Instagram">`;
-  $('#ntdl').href=NSHURL;$('.sha').hidden=false;
-  const pode=navigator.canShare&&navigator.canShare({files:[new File([b],'x.png',{type:'image/png'})]});
+  const alvo=NSH,n=alvo.n,fd=alvo.fmt==='fd',tem=fd&&ntResumo(n).length,tot=tem?2:1;
+  const bs=fd?[await gerarFeedN(n,[1,tot])]:[await gerarArteN(n,alvo.fmt)];
+  if(tem)bs.push(await gerarResumoN(n,[2,tot]));
+  if(NSH!==alvo||bs.some(b=>!b)||!$('.ntshp'))return;
+  NSHURLS.forEach(u=>URL.revokeObjectURL(u));NSHURLS=bs.map(b=>URL.createObjectURL(b));alvo.blobs=bs;
+  $('.ntshp').innerHTML=bs.length>1?`<div class="ntcar">${NSHURLS.map((u,i)=>`<img src="${u}" alt="Prévia da imagem ${i+1} de ${bs.length}">`).join('')}</div><p class="ntcarh">Deslize pro lado: são ${bs.length} imagens, pra postar juntas no feed.</p>`:`<img src="${NSHURLS[0]}" alt="Prévia da arte pro Instagram">`;
+  const arq=`cine-piaui-${esc(n.id)}`;
+  const dl=bs.length>1?NSHURLS.map((u,i)=>`<a class="btn2 ghost" href="${u}" download="${arq}-${i+1}.png">Baixar ${i+1}/${bs.length}</a>`).join(''):`<a class="btn2 ghost" id="ntdl" href="${NSHURLS[0]}" download="${arq}.png">Baixar imagem</a>`;
+  const sha=$('.sha');sha.innerHTML=`<button class="btn2" data-ntgo>Compartilhar</button>${dl}<button class="btn2 ghost" data-ntlink="${esc(n.id)}">Copiar link</button>`;sha.hidden=false;
+  const fs=bs.map((b,i)=>new File([b],`${arq}-${i+1}.png`,{type:'image/png'}));
+  const pode=navigator.canShare&&navigator.canShare({files:fs});
   $('[data-ntgo]').hidden=!pode;
 }
 function copiaLinkN(id,quieto){
@@ -2535,10 +2648,10 @@ function copiaLinkN(id,quieto){
   p.then(()=>{if(!quieto)toast('Link copiado.')}).catch(()=>{if(!quieto)toast(u)});
 }
 function compartilharN(){
-  if(!NSH||!NSH.blob)return;
+  if(!NSH||!NSH.blobs)return;
   copiaLinkN(NSH.n.id,true);
-  const f=new File([NSH.blob],`cine-piaui-${NSH.n.id}.png`,{type:'image/png'});
-  navigator.share({files:[f]}).then(()=>toast('O link da matéria está copiado: cole no adesivo de Link.')).catch(()=>{});
+  const fs=NSH.blobs.map((b,i)=>new File([b],`cine-piaui-${NSH.n.id}${NSH.blobs.length>1?'-'+(i+1):''}.png`,{type:'image/png'}));
+  navigator.share({files:fs}).then(()=>toast(NSH&&NSH.fmt==='fd'?'O link da matéria está copiado: cole na legenda ou na bio.':'O link da matéria está copiado: cole no adesivo de Link.')).catch(()=>{});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -2547,7 +2660,7 @@ document.addEventListener('click',e=>{
   else if(d.ntshare){openShareN(d.ntshare)}
   else if(d.ntlink){copiaLinkN(d.ntlink)}
   else if(d.ntgo!==undefined){compartilharN()}
-  else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blob=null;document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
+  else if(d.ntfmt&&NSH){NSH.fmt=d.ntfmt;NSH.blobs=null;document.querySelectorAll('[data-ntfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ntfmt===d.ntfmt));$('.sha').hidden=true;$('.ntshp').innerHTML='<p class="mut">Montando a arte...</p>';desenhaN()}
 });
 
 /* na entrada do site (Palpites), a notícia mais recente fica no topo */
