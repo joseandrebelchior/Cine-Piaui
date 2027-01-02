@@ -129,10 +129,11 @@ details .f{margin-top:6px;font-size:14px}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;border:0}
 label.btn{position:relative}
 .sec2{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin:26px 0 4px}
+.sgb{border-top:2px solid var(--red);padding:14px 0 18px;margin-top:10px}.sgb h2{font-size:18px;margin:0 0 8px}.sgb .fld{max-width:280px;margin:6px 8px 6px 0}.sgk{font:700 18px ui-monospace,Menlo,monospace;letter-spacing:.06em;word-break:break-all;background:rgba(0,0,0,.06);padding:10px}.sgl{list-style:none;padding:0;margin:0;font-size:13.5px}.sgl li{padding:7px 0;border-bottom:1px solid rgba(0,0,0,.1)}.sgl .sgx b{color:#b3261e}
 </style>
 </head>
 <body>
-<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="noticias" aria-pressed="false">Notícias</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button><button data-tab="contas" aria-pressed="false">Contas</button><button data-tab="comunidade" aria-pressed="false">Comunidade</button><button data-tab="vencedores" aria-pressed="false">Vencedores</button></div></header>
+<header class="hd"><div class="in"><b>Cine Piauí</b><button data-tab="palpites" aria-pressed="true">Palpites</button><button data-tab="noticias" aria-pressed="false">Notícias</button><button data-tab="fotos" aria-pressed="false">Fotos</button><button data-tab="criticos" aria-pressed="false">Críticos</button><button data-tab="contas" aria-pressed="false">Contas</button><button data-tab="comunidade" aria-pressed="false">Comunidade</button><button data-tab="vencedores" aria-pressed="false">Vencedores</button><button data-tab="seguranca" aria-pressed="false">Segurança</button></div></header>
 <datalist id="filmes"></datalist><datalist id="criticos"></datalist>
 <main class="in" id="app"></main>
 <div class="st" id="st" hidden></div>
@@ -147,16 +148,17 @@ const store={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 
-/* a chave chega pelo link (#chave) e fica guardada só neste aparelho */
-if(location.hash.length>10){store.set('jb-admin',location.hash.slice(1));history.replaceState(null,'',location.pathname)}
-let key=store.get('jb-admin','');
+/* o painel só chega aqui com sessão válida (cookie HttpOnly); a chave não fica mais guardada no aparelho */
+try{localStorage.removeItem('jb-admin')}catch(e){}
+const key=true;
+const sessaoFim=()=>{alert('Sua sessão do painel acabou. Entre de novo.');location.replace('/admin.html')};
 let tab='palpites';
 
 function status(t,err){const s=$('#st');s.hidden=!t;s.textContent=t||'';s.classList.toggle('err',!!err)}
 async function put(path,body){
-  const r=await fetch(path,{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify(body)});
+  const r=await fetch(path,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'});
   const d=await r.json().catch(()=>({}));
-  if(r.status===401)throw new Error('A chave do painel não confere. Abra pelo link certo.');
+  if(r.status===401){sessaoFim();throw new Error('Sessão expirada.')}
   if(!r.ok)throw new Error('Não salvou: '+(d.erro||'erro '+r.status));
   return d;
 }
@@ -370,11 +372,11 @@ function parseCr(text){
 
 const novoPid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 async function adm(path,opt={}){
-  const o={method:opt.method||'GET',headers:{authorization:'Bearer '+key},cache:'no-store'};
+  const o={method:opt.method||'GET',headers:{},cache:'no-store',credentials:'same-origin'};
   if(opt.blob){o.body=opt.blob;o.headers['content-type']='image/jpeg'}
   else if(opt.body!==undefined){o.body=JSON.stringify(opt.body);o.headers['content-type']='application/json'}
   const r=await fetch(path,o);const d=await r.json().catch(()=>({}));
-  if(r.status===401)throw new Error('A chave do painel não confere. Abra pelo link certo.');
+  if(r.status===401){sessaoFim();throw new Error('Sessão expirada.')}
   if(!r.ok)throw new Error(d.erro?d.erro.charAt(0).toUpperCase()+d.erro.slice(1)+'.':'Erro '+r.status);
   return d;
 }
@@ -526,13 +528,45 @@ async function ntAcao(a,el){
     if(ok){ntEd=null;ntF=null;drawNotAdm()}
   }
 }
+
+/* ---------- segurança ---------- */
+let segD=null,segPend=null,segNova='';
+const quando=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function drawSeg(){
+  const el=$('#app');
+  if(!segD){el.innerHTML='<h1>Segurança</h1><p>Carregando...</p>';try{segD=await adm('/api/adm/seguranca')}catch(e){el.innerHTML='<h1>Segurança</h1><p>'+esc(e.message)+'</p>';return}}
+  const d=segD;
+  el.innerHTML=`<h1>Segurança</h1>
+  <section class="sgb"><h2>Verificação em duas etapas</h2>
+  ${d.totp?`<p><b>Ligada.</b> Pra entrar no painel, além da chave, precisa do código do app autenticador.</p><input class="fld" id="sgc" inputmode="numeric" maxlength="6" placeholder="Código do app pra desligar"><button class="btn" data-sg="off">Desligar</button>`
+  :segPend?`<p>1. Abra o Google Authenticator (ou outro app autenticador) e adicione uma conta com esta chave:</p><p class="sgk">${esc(segPend.segredo.replace(/(.{4})/g,'$1 ').trim())}</p><p><a href="${esc(segPend.uri)}">Ou toque aqui pra abrir direto no app</a></p><p>2. Digite o código de 6 números que aparecer:</p><input class="fld" id="sgc" inputmode="numeric" maxlength="6" placeholder="123456"><button class="btn red" data-sg="ok">Confirmar e ligar</button>`
+  :`<p><b>Desligada.</b> Ligando, ninguém entra no painel só com a chave: precisa também do código que muda a cada 30 segundos no seu celular.</p><button class="btn red" data-sg="on">Ligar</button>`}
+  </section>
+  <section class="sgb"><h2>Chave do painel</h2>
+  ${segNova?`<p><b>Sua chave nova:</b></p><p class="sgk">${esc(segNova)}</p><p>Guarde no gerenciador de senhas do celular agora. Ela não aparece de novo. A chave antiga parou de funcionar e os outros aparelhos foram desconectados.</p>`
+  :`<p>${d.chavePropria?'Você usa uma chave própria, guardada só no servidor.':'Você ainda usa a chave original do site. Trocar por uma nova é mais seguro.'}</p><input class="fld" id="sga" type="password" autocomplete="current-password" placeholder="Chave atual"><button class="btn" data-sg="chave">Gerar chave nova</button>`}
+  </section>
+  <section class="sgb"><h2>Sessões</h2><p>Cada login vale por ${d.horas} horas.</p><button class="btn" data-sg="sair">Sair deste aparelho</button> <button class="btn" data-sg="todos">Desconectar todos os aparelhos</button></section>
+  <section class="sgb"><h2>Últimos acessos</h2>${d.log.length?`<ul class="sgl">${d.log.map(x=>`<li class="${x.ok?'':'sgx'}"><b>${esc(x.e)}</b> · ${quando(x.t)} · ${esc(x.d)} · ${esc([x.cid,x.pais].filter(Boolean).join(', '))} · ${esc(x.ip)}</li>`).join('')}</ul>`:'<p>Nenhum acesso registrado ainda.</p>'}</section>`;
+}
+async function acaoSeg(a){
+  try{
+    if(a==='on'){segPend=await adm('/api/adm/2fa/iniciar',{method:'POST',body:{}});drawSeg();return}
+    if(a==='ok'){await adm('/api/adm/2fa/confirmar',{method:'POST',body:{codigo:$('#sgc').value}});segPend=null;segD=null;status('Verificação em duas etapas ligada.');drawSeg();return}
+    if(a==='off'){await adm('/api/adm/2fa/desligar',{method:'POST',body:{codigo:$('#sgc').value}});segD=null;status('Desligada.');drawSeg();return}
+    if(a==='chave'){if(!confirm('Gerar uma chave nova? A atual para de funcionar na hora.'))return;const r=await adm('/api/adm/chave/nova',{method:'POST',body:{atual:$('#sga').value}});segNova=r.chave;segD=null;drawSeg();return}
+    if(a==='sair'){await adm('/api/adm/sair',{method:'POST',body:{}});location.replace('/admin.html');return}
+    if(a==='todos'){if(!confirm('Desconectar todos os aparelhos, inclusive este?'))return;await adm('/api/adm/sair-todos',{method:'POST',body:{}});location.replace('/admin.html');return}
+  }catch(e){status(e.message,true)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(b)acaoSeg(b.dataset.sg)});
 /* ---------- eventos ---------- */
 function lockScreen(){$('#app').innerHTML=`<h1>Painel</h1><div class="lock"><p>Pra editar, abra o painel pelo link que tem a chave. Ou cole a chave aqui:</p><input class="fld" id="k" autocomplete="off" placeholder="Chave do painel"><button class="btn red" id="kok">Entrar</button></div>`}
-function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else if(tab==='contas'){drawContasAdm();loadContas()}else if(tab==='comunidade'){drawComuAdm();loadComu()}else if(tab==='vencedores'){drawVencAdm();loadVenc()}else if(tab==='noticias'){drawNotAdm();loadNotAdm()}else drawPalpites()}
+function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));if(!key){lockScreen();return}if(tab==='fotos')drawFotos();else if(tab==='criticos')drawCriticosAdm();else if(tab==='contas'){drawContasAdm();loadContas()}else if(tab==='comunidade'){drawComuAdm();loadComu()}else if(tab==='vencedores'){drawVencAdm();loadVenc()}else if(tab==='noticias'){drawNotAdm();loadNotAdm()}else if(tab==='seguranca'){drawSeg()}else drawPalpites()}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='kok'){const v=$('#k').value.trim();if(v){key=v;store.set('jb-admin',v);start()}return}
+  if(b.id==='kok')return;
   if(b.dataset.tab){tab=b.dataset.tab;draw();window.scrollTo(0,0);return}
   if(b.dataset.aw){awSel=b.dataset.aw;store.set('jb-adm-aw',awSel);showPaste=false;loadRows();drawPalpites();return}
   if(b.dataset.cat){catSel[awObj().id]=b.dataset.cat;showPaste=false;loadRows();drawPalpites();return}

@@ -2,6 +2,7 @@
 // Os arquivos de site/ são servidos direto; só as rotas /api/ passam por aqui.
 import { DurableObject } from 'cloudflare:workers';
 import { onRequestGet as poster } from '../functions/api/poster.js';
+import PAINEL from './admin.html';
 
 // Hash SHA-256 da chave do painel. A chave em si não fica no código.
 const ADMIN_HASH = '1ea10608d491317c03af920614f7f8ab48d01172fa59fb31adaebdcfc318ba03';
@@ -18,11 +19,231 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function autorizado(request) {
-  const h = request.headers.get('authorization') || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  if (!token) return false;
-  return (await sha256(token)) === ADMIN_HASH;
+// ---------- segurança do painel ----------
+// O painel só abre com sessão: a chave é conferida uma vez no login (com limite de tentativas
+// e, se estiver ligada, a verificação em duas etapas) e vira um cookie assinado que o
+// JavaScript não lê (HttpOnly), só vale neste site (__Host-, SameSite=Strict) e expira em 12 horas.
+const ADM_COOKIE = '__Host-cp_adm';
+const ADM_HORAS = 12;
+const enc = new TextEncoder();
+
+async function admCfg(env) {
+  let c = (await env.DADOS.get('adm:cfg', { type: 'json' })) || {};
+  if (!c.seg) {
+    c = { ...c, seg: hex(aleatorio(32)), ver: c.ver || 1 };
+    await env.DADOS.put('adm:cfg', JSON.stringify(c));
+  }
+  return c;
+}
+const salvaCfg = (env, c) => env.DADOS.put('adm:cfg', JSON.stringify(c));
+
+async function hmacHex(chaveHex, texto) {
+  const k = await crypto.subtle.importKey('raw', fromHex(chaveHex), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(texto))));
+}
+
+async function chaveConfere(env, cfg, chave) {
+  chave = String(chave || '').slice(0, 200);
+  if (!chave) return false;
+  if (cfg.hash) return iguais(await derivar(chave, fromHex(cfg.salt), cfg.iter), cfg.hash);
+  return iguais(await sha256(chave), ADMIN_HASH);
+}
+
+// verificação em duas etapas (TOTP, o mesmo do Google Authenticator)
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32enc = (bytes) => { let bits = '', out = ''; for (const b of bytes) bits += b.toString(2).padStart(8, '0'); for (let i = 0; i + 5 <= bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5), 2)]; return out; };
+const b32dec = (s) => { let bits = ''; for (const ch of s.replace(/[^A-Z2-7]/gi, '').toUpperCase()) bits += B32.indexOf(ch).toString(2).padStart(5, '0'); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(out); };
+async function totp(segredo, passo) {
+  const k = await crypto.subtle.importKey('raw', b32dec(segredo), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const msg = new Uint8Array(8); let x = passo;
+  for (let i = 7; i >= 0; i--) { msg[i] = x & 255; x = Math.floor(x / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, msg));
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1000000).padStart(6, '0');
+}
+async function codigoConfere(segredo, codigo) {
+  codigo = String(codigo || '').replace(/\D/g, '');
+  if (codigo.length !== 6) return false;
+  const p = Math.floor(Date.now() / 30000);
+  for (const d of [-1, 0, 1]) if (iguais(await totp(segredo, p + d), codigo)) return true;
+  return false;
+}
+
+async function sessaoAdm(request, env) {
+  const v = lerCookie(request, ADM_COOKIE);
+  const m = /^(\d{10,13})\.(\d{1,6})\.([0-9a-f]{64})$/.exec(v || '');
+  if (!m || +m[1] < Date.now()) return false;
+  const cfg = await admCfg(env);
+  if (+m[2] !== (cfg.ver || 1)) return false;
+  return iguais(await hmacHex(cfg.seg, `adm.${m[1]}.${m[2]}`), m[3]);
+}
+async function cookieAdm(cfg) {
+  const exp = Date.now() + ADM_HORAS * 3600000, ver = cfg.ver || 1;
+  const sig = await hmacHex(cfg.seg, `adm.${exp}.${ver}`);
+  return `${ADM_COOKIE}=${exp}.${ver}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${ADM_HORAS * 3600}`;
+}
+const cookieAdmFora = `${ADM_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+
+// pedidos do painel que mudam algo precisam vir do próprio site, com Origin
+function origemDoSite(request) {
+  if (['GET', 'HEAD'].includes(request.method)) return true;
+  const o = request.headers.get('origin');
+  return !!o && o === new URL(request.url).origin;
+}
+
+async function autorizado(request, env) {
+  if (!env || !env.DADOS) return false;
+  if (!origemDoSite(request)) return false;
+  return sessaoAdm(request, env);
+}
+
+// registro dos acessos ao painel (os 40 mais recentes)
+async function logAdm(env, request, evento, ok) {
+  try {
+    const ip = request.headers.get('cf-connecting-ip') || '';
+    const ipc = ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.split('.').slice(0, 2).join('.') + '.x.x';
+    const ua = (request.headers.get('user-agent') || '').replace(/\s+/g, ' ');
+    const disp = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'outro';
+    const l = (await env.DADOS.get('adm:log', { type: 'json' })) || [];
+    l.unshift({ t: Date.now(), e: evento, ok: !!ok, ip: ipc, pais: (request.cf && request.cf.country) || '', cid: (request.cf && request.cf.city) || '', d: disp });
+    await env.DADOS.put('adm:log', JSON.stringify(l.slice(0, 40)));
+  } catch {}
+}
+
+async function limiteAdm(request, env, tipo, max) {
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const r = await stubDe(env).fetch('https://do/lim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: 'adm-' + tipo + ':' + (await sha256('ip:' + ip)), n: max }) });
+  const r2 = await stubDe(env).fetch('https://do/lim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: 'adm-' + tipo + ':todos', n: max * 6 }) });
+  return (await r.json()).ok && (await r2.json()).ok;
+}
+
+const PAG_SEG = {
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-robots-tag': 'noindex, nofollow',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+};
+
+const LOGIN_HTML = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Entrar · Cine Piauí</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121f12;color:#f3ead6;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px}
+form{width:100%;max-width:360px;background:#1b2e1a;border:1px solid rgba(231,193,119,.35);padding:26px 22px}img{display:block;width:64px;height:64px;margin:0 auto 14px}
+h1{font-size:20px;text-align:center;margin:0 0 18px;letter-spacing:.04em;text-transform:uppercase}label{display:block;font-size:13px;margin:12px 0 6px;color:#e7c177;letter-spacing:.06em;text-transform:uppercase}
+input{width:100%;padding:12px;font:inherit;background:#121f12;color:#fff;border:1px solid rgba(231,193,119,.45);border-radius:0}input:focus{outline:2px solid #e7c177;outline-offset:1px}
+button{width:100%;margin-top:18px;padding:13px;font:700 15px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#e7c177;color:#121f12;border:0;cursor:pointer}button:disabled{opacity:.6}
+#m{min-height:1.4em;margin:12px 0 0;font-size:14px;color:#ffb4a8;text-align:center}[hidden]{display:none}</style></head>
+<body><form id="f" autocomplete="off"><img src="/a/logo-160.png" alt=""><h1>Painel</h1>
+<label for="k">Chave do painel</label><input id="k" type="password" autocomplete="current-password" required maxlength="200">
+<div id="cw" hidden><label for="c">Código do app autenticador</label><input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+<button id="b">Entrar</button><p id="m" role="alert"></p></form>
+<script>
+const f=document.getElementById('f'),k=document.getElementById('k'),c=document.getElementById('c'),m=document.getElementById('m'),b=document.getElementById('b');
+try{localStorage.removeItem('jb-admin')}catch(e){}
+if(location.hash.length>10){k.value=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'',location.pathname)}
+async function entrar(){b.disabled=true;m.textContent='';
+  try{const r=await fetch('/api/adm/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chave:k.value,codigo:c.value})});const d=await r.json().catch(()=>({}));
+    if(r.ok){location.replace('/admin.html');return}
+    if(d.codigo){document.getElementById('cw').hidden=false;c.focus()}
+    m.textContent=d.erro||'Não deu certo.';}catch(e){m.textContent='Sem conexão.'}
+  b.disabled=false}
+f.addEventListener('submit',e=>{e.preventDefault();entrar()});
+if(k.value)entrar();
+</script></body></html>`;
+
+async function paginaAdmin(request, env) {
+  if (await sessaoAdm(request, env)) return new Response(PAINEL, { headers: PAG_SEG });
+  return new Response(LOGIN_HTML, { headers: PAG_SEG });
+}
+
+async function rotasSeguranca(request, env, url) {
+  const p = url.pathname, m = request.method;
+  if (!p.startsWith('/api/adm/') || !env.DADOS) return null;
+  const corpo = async () => { try { return (await request.json()) || {}; } catch { return {}; } };
+
+  if (p === '/api/adm/entrar' && m === 'POST') {
+    if (!origemDoSite(request)) return json({ erro: 'origem não permitida' }, 403, NOSTORE);
+    if (!(await limiteAdm(request, env, 'entrar', 8))) {
+      await logAdm(env, request, 'bloqueado', false);
+      return json({ erro: 'Muitas tentativas. O acesso deste aparelho está travado por até 1 hora.' }, 429, NOSTORE);
+    }
+    const b = await corpo();
+    const cfg = await admCfg(env);
+    if (!(await chaveConfere(env, cfg, b.chave))) {
+      await logAdm(env, request, 'chave errada', false);
+      return json({ erro: 'Chave errada.' }, 401, NOSTORE);
+    }
+    if (cfg.totp) {
+      if (!String(b.codigo || '').trim()) return json({ erro: 'Digite o código de 6 números do app autenticador.', codigo: true }, 401, NOSTORE);
+      if (!(await codigoConfere(cfg.totp, b.codigo))) {
+        await logAdm(env, request, 'código errado', false);
+        return json({ erro: 'Código errado ou vencido.', codigo: true }, 401, NOSTORE);
+      }
+    }
+    await logAdm(env, request, 'entrou', true);
+    return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': await cookieAdm(cfg) });
+  }
+
+  if (p === '/api/adm/sair' && m === 'POST') {
+    if (!origemDoSite(request)) return json({ erro: 'origem não permitida' }, 403, NOSTORE);
+    return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': cookieAdmFora });
+  }
+
+  // daqui pra baixo, só com sessão
+  const seg = ['/api/adm/seguranca', '/api/adm/sair-todos', '/api/adm/2fa/iniciar', '/api/adm/2fa/confirmar', '/api/adm/2fa/desligar', '/api/adm/chave/nova'];
+  if (!seg.includes(p)) return null;
+  if (!(await autorizado(request, env))) return json({ erro: 'sessão expirada' }, 401, NOSTORE);
+  const cfg = await admCfg(env);
+
+  if (p === '/api/adm/seguranca' && m === 'GET') {
+    const log = (await env.DADOS.get('adm:log', { type: 'json' })) || [];
+    return json({ totp: !!cfg.totp, chavePropria: !!cfg.hash, horas: ADM_HORAS, log }, 200, NOSTORE);
+  }
+  if (p === '/api/adm/sair-todos' && m === 'POST') {
+    cfg.ver = (cfg.ver || 1) + 1;
+    await salvaCfg(env, cfg);
+    await logAdm(env, request, 'desconectou todos', true);
+    return json({ ok: true }, 200, { ...NOSTORE, 'set-cookie': cookieAdmFora });
+  }
+  if (p === '/api/adm/2fa/iniciar' && m === 'POST') {
+    const segredo = b32enc(aleatorio(20));
+    cfg.totpPend = segredo;
+    await salvaCfg(env, cfg);
+    const uri = `otpauth://totp/${encodeURIComponent('Cine Piauí:painel')}?secret=${segredo}&issuer=${encodeURIComponent('Cine Piauí')}&digits=6&period=30`;
+    return json({ segredo, uri }, 200, NOSTORE);
+  }
+  if (p === '/api/adm/2fa/confirmar' && m === 'POST') {
+    const b = await corpo();
+    if (!cfg.totpPend) return json({ erro: 'comece de novo a ativação' }, 400, NOSTORE);
+    if (!(await limiteAdm(request, env, 'codigo', 10))) return json({ erro: 'muitas tentativas, espera um pouco' }, 429, NOSTORE);
+    if (!(await codigoConfere(cfg.totpPend, b.codigo))) return json({ erro: 'código errado, confere o app e tenta de novo' }, 400, NOSTORE);
+    cfg.totp = cfg.totpPend; delete cfg.totpPend;
+    await salvaCfg(env, cfg);
+    await logAdm(env, request, 'ligou 2 etapas', true);
+    return json({ ok: true }, 200, NOSTORE);
+  }
+  if (p === '/api/adm/2fa/desligar' && m === 'POST') {
+    const b = await corpo();
+    if (!cfg.totp) return json({ ok: true }, 200, NOSTORE);
+    if (!(await limiteAdm(request, env, 'codigo', 10))) return json({ erro: 'muitas tentativas, espera um pouco' }, 429, NOSTORE);
+    if (!(await codigoConfere(cfg.totp, b.codigo))) return json({ erro: 'código errado' }, 400, NOSTORE);
+    delete cfg.totp;
+    await salvaCfg(env, cfg);
+    await logAdm(env, request, 'desligou 2 etapas', true);
+    return json({ ok: true }, 200, NOSTORE);
+  }
+  if (p === '/api/adm/chave/nova' && m === 'POST') {
+    const b = await corpo();
+    if (!(await chaveConfere(env, cfg, b.atual))) return json({ erro: 'a chave atual está errada' }, 400, NOSTORE);
+    const nova = b64url(aleatorio(24));
+    const salt = aleatorio(16);
+    cfg.hash = await derivar(nova, salt, ITER); cfg.salt = hex(salt); cfg.iter = ITER;
+    cfg.ver = (cfg.ver || 1) + 1; // derruba as outras sessões
+    await salvaCfg(env, cfg);
+    await logAdm(env, request, 'trocou a chave', true);
+    return json({ ok: true, chave: nova }, 200, { ...NOSTORE, 'set-cookie': await cookieAdm(cfg) });
+  }
+  return json({ erro: 'método não permitido' }, 405, NOSTORE);
 }
 
 // Fotos de atores e diretores: { "Nome": "https://link-da-foto" }
@@ -35,7 +256,7 @@ async function fotos(request, env) {
   }
 
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     let body;
     try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ erro: 'formato inválido' }, 400);
@@ -63,7 +284,7 @@ async function carreira(request, env) {
     return json(d || {}, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
   }
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     let body;
     try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ erro: 'formato inválido' }, 400);
@@ -121,7 +342,7 @@ async function palpites(request, env) {
     return json(d || {}, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
   }
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     const raw = await request.text();
     if (raw.length > 500000) return json({ erro: 'grande demais' }, 413);
     let body;
@@ -153,7 +374,7 @@ async function criticos(request, env) {
     return json(out, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=60' });
   }
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     const raw = await request.text();
     if (raw.length > 400000) return json({ erro: 'grande demais' }, 413);
     let body;
@@ -284,7 +505,7 @@ async function noticias(request, env) {
     return json({ itens: Array.isArray(d) ? d : [] }, 200, { 'cache-control': fresco ? 'no-store' : 'public, max-age=30' });
   }
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     const raw = await request.text();
     if (raw.length > 3000000) return json({ erro: 'grande demais' }, 413);
     let body;
@@ -394,7 +615,10 @@ async function paraDO(request, env, rota, { corpo, adm = false } = {}) {
 function mesmaOrigem(request) {
   if (['GET', 'HEAD'].includes(request.method)) return true;
   const o = request.headers.get('origin');
-  if (!o) return true;
+  if (!o) {
+    const sf = request.headers.get('sec-fetch-site');
+    return !sf || sf === 'same-origin' || sf === 'none';
+  }
   return o === new URL(request.url).origin;
 }
 
@@ -423,7 +647,7 @@ async function vencedores(request, env) {
     return json(d || {}, 200, { 'cache-control': 'public, max-age=60' });
   }
   if (request.method === 'PUT') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     let body;
     try { body = await request.json(); } catch { return json({ erro: 'formato inválido' }, 400); }
     const out = {};
@@ -607,7 +831,7 @@ async function rotasPublico(request, env, url, ctx) {
 
   // Painel (chave do admin)
   if (p.startsWith('/api/adm/') || p === '/api/criticos/foto') {
-    if (!(await autorizado(request))) return json({ erro: 'chave do painel inválida' }, 401);
+    if (!(await autorizado(request, env))) return json({ erro: 'chave do painel inválida' }, 401);
     if (p === '/api/adm/noticia-foto' && (m === 'PUT' || m === 'DELETE')) {
       const id = (url.searchParams.get('id') || '').toLowerCase();
       if (!NOT_ID_RE.test(id)) return json({ erro: 'notícia inválida' }, 400);
@@ -805,6 +1029,10 @@ export class Notas extends DurableObject {
     const p = url.pathname, m = request.method;
     const ip = request.headers.get('x-ip') || 'local';
     const adm = request.headers.get('x-adm') === '1';
+    if (p === '/lim' && m === 'POST') {
+      const b = await this.corpoJSON(request);
+      return json({ ok: this.pode(String(b.k || '').slice(0, 120), Math.max(1, Math.min(1000, +b.n || 1))) });
+    }
 
     // ---------- notas e críticas ----------
     if (p === '/lista') {
@@ -1211,6 +1439,34 @@ export class Notas extends DurableObject {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    return comCabecalhos(await rotear(request, env, ctx, url));
+  },
+};
+
+// cabeçalhos de segurança em tudo que o Worker responde
+const CABECALHOS = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin',
+};
+function comCabecalhos(r) {
+  const h = new Headers(r.headers);
+  for (const [k, v] of Object.entries(CABECALHOS)) if (!h.has(k)) h.set(k, v);
+  if (!h.has('x-frame-options')) h.set('x-frame-options', 'SAMEORIGIN');
+  if ((h.get('content-type') || '').includes('text/html') && !h.has('content-security-policy')) h.set('content-security-policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h, webSocket: r.webSocket });
+}
+
+async function rotear(request, env, ctx, url) {
+  {
+    if (url.pathname === '/admin.html' || url.pathname === '/admin' || url.pathname === '/admin/') {
+      if (!['GET', 'HEAD'].includes(request.method)) return json({ erro: 'método não permitido' }, 405);
+      return paginaAdmin(request, env);
+    }
+    const seg = await rotasSeguranca(request, env, url);
+    if (seg) return seg;
     if (url.pathname === '/api/poster' && request.method === 'GET') {
       return poster({ request, env, waitUntil: (p) => ctx.waitUntil(p) });
     }
@@ -1228,5 +1484,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     }
     return env.ASSETS.fetch(request);
-  },
-};
+  }
+}
